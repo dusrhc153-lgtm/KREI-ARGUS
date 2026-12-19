@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-19T14:37+09:00",
+ "fetched_at": "2026-12-20T07:23+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
@@ -372,6 +372,14 @@
   ],
   "mandarin": [
    {
+    "t": "제주 육성 만감류 4품종 출하 본격화… 올해 생산량 58% 증가",
+    "d": "",
+    "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=72945",
+    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE43SDFPeVNsNUUwLUdmNzJhaDgwNVdhZDliWlJsYy02TGlPRFAzZF83OGZxbHRvYWtsdmxIc2pJVG9qYWkyRTJiMzJhMG11VDQ5Nzk5SFdIaGxzVG5sM0MyVW9lbzZfRV9rMmtUYVFR?oc=5",
+    "s": "한국영농신문",
+    "at": "2026-12-19T23:03+09:00"
+   },
+   {
     "t": "청주 오창농협, 제주 감귤 공동구매로 우박 피해 농가 지원",
     "d": "",
     "u": "https://www.nongmin.com/article/20261218500456",
@@ -458,17 +466,17 @@
     "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5vTzh3eXUzanJfc0tkdnctcU8wOEtyWm05YVU3cjFqNG0yODNyZF9lbE84clFfektheHk5SFJFZmhIbG5VRWdjQTktRzQwd1FJaUlDOURobUVDQ1VTZ01kdzNHRTROTzM0OUI3MQ?oc=5",
     "s": "농수축산신문",
     "at": "2026-12-15T11:43+09:00"
-   },
-   {
-    "t": "위기를 기회로…제주 만감류 매취사업 ‘자율 수급안정’ 새 길 열다",
-    "d": "",
-    "u": "https://www.nongmin.com/article/20261214500685",
-    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1CeXVuQlZlMXhlVmtHRHZ2STlyRzVzd3VqU3owR2VUSGlfQ1dWQUY4NXJsZXJNSTE0c0ZyTnd0Nkd1OGduVW0wVzI1ZDJrUWpmTXJORHN2X2FnZw?oc=5",
-    "s": "농민신문",
-    "at": "2026-12-14T17:00+09:00"
    }
   ],
   "sweetpers": [
+   {
+    "t": "단감, 10kg당 차랑11천원~부유17천원 수준으로 거래되고 있으며, 일부 저가 거래 사례가 전체 가격을 대표하지 않습니다.",
+    "d": "",
+    "u": "https://m.korea.kr/briefing/actuallyView.do?newsId=148975690&repCode_F=A00008&pWiseMinistry=ministryNews&repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98",
+    "n": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQNkF4b3F3MU03TXVSTVViZERkLTBxQXA1ZFpfRFgtdGhDc1dQZ1FHY29aNDRUdFlaWU9yWGJicDJOVGItLWxlX2wyWW52Z3VZQmtZYWhvcXhLdDVYbEJWVkhPYzMxa3h5VjZwT1BCX3c5VldPbm14N3R3WWRINnRmRnBTYUlJeHhiQlozMEtsaGNuRng2SHpHNFp1dWk4dmRuQ2lVYW45SXM0RU9uUElyMkxBZXBfVTR6YThtNlR1VUM5clFTc0RXMTVPQkNFUkx0RW9lTXc0Y1U1T1p4cTE4Z3MtME1PN0xM?oc=5",
+    "s": "대한민국 정책브리핑",
+    "at": "2026-12-19T23:11+09:00"
+   },
    {
     "t": "단감 지역적응형 신품종 확대 보급한다",
     "d": "",
