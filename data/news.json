@@ -1,8 +1,16 @@
 {
- "fetched_at": "2026-12-20T14:37+09:00",
+ "fetched_at": "2026-12-21T07:36+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "가정 요리·식품 조리 수요에 힘입어 2035년까지 완만한 성장 예상되는 사과 껍질 제거기 시장",
+    "d": "",
+    "u": "https://www.indexbox.io/ko/blog/apple-peeler-market-demand-edges-higher-by-2035-as-home-cooking-and-food-preparation-sustain-sales/",
+    "n": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQdXY0TF91VXNfRkVOTkVTakhvejJDWU5adDJqempTVzYwdnFMQnNrcGMtNDlwOGZSQ3NEb3hZNXZFZ2xiWFpXdjhodFRCQm9BWkFxYjdoRmZIV3hiZHhYd2FRMDhRU3dfZ2ZFZHhfZFNEYTdnTkN6d2wzUUN3eGJpQnprN2V5YXNNa2RNanRWcGRNZno4Zmt1dWJUV241QzdCTmlWX2lPbmMtdHU0bFJEZXhWMWV1MElVYVJWNkJubkVBZ2FwRHNqMV9ocw?oc=5",
+    "s": "IndexBox",
+    "at": "2026-12-20T20:06+09:00"
+   },
    {
     "t": "전풍림 영주시의원 대표발의 '사과연구센터 영주 이전 건의안' 채택",
     "d": "",
@@ -90,14 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5aVXVLakJIZVRvZXBKVHFNNmt4eVQ5ZWhKQkRHOTlhUDU0R1lxaWV0VDQxWThBT2VmSXh0eXRRTmxPbEtzcWh3LVFBR3hEanU5?oc=5",
     "s": "뉴스미터",
     "at": "2026-12-17T16:40+09:00"
-   },
-   {
-    "t": "전국 사과 62.7% 생산하는 경북, 국가 사과연구기관은 ‘0곳’",
-    "d": "",
-    "u": "https://www.yjinews.com/news/articleView.html?idxno=93932",
-    "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE41Y2NkNW1oZWx6Q3BmWnFyNFZUUVk4TTJzQmxOemRDTHkya0I5SU5uaENYZ0QwdlhxQjk0S0kwUXExcmRWRWwzSTNEcGh0Qjg2ZzBva3NxNGhvajhVZ0I5MExyaTdpbUNv?oc=5",
-    "s": "영주시민신문",
-    "at": "2026-12-17T16:37+09:00"
    }
   ],
   "pear": [
@@ -192,12 +192,28 @@
     "at": "2026-12-18T18:12+09:00"
    },
    {
+    "t": "한밭대 산업경영공학과 학생팀 제22회 대학생 산업공학 프로젝트 경진대회 동상 수상.. 'AI 기반 포도 병해 모니터링 시스템'",
+    "d": "",
+    "u": "https://www.veritas-a.com/news/articleView.html?idxno=641189",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5vcmphNVdHTXdWNlhJZzNnMVB0ajk5NXpYNEo1ZzFRWW5nTGRqell5RWp4ZzlDemZjaGdzNndmXzRPbWVZdXFiT2JOel9FLVpvNnZYUmdObTdiUlQ0MTBRSUlGTmRWNGtObFJtbg?oc=5",
+    "s": "베리타스알파",
+    "at": "2026-12-18T17:28+09:00"
+   },
+   {
     "t": "국산 포도 페루 수출 한 발짝…검역 절차 5단계 진입 합의",
     "d": "",
     "u": "https://www.foodtoday.or.kr/news/article.html?no=210783",
     "n": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5BZUZVX1FMSGRBYXp6NGl0WVJBTEJYVmM5VE1ETzRzT09KMl9MNTVzSmgtdlR1NTg5VENzdVZ2cUFQREp1MzlCVzFDYXloc0ptTm96R3lhaUg4Q3FrNVpNRmszWVFPZw?oc=5",
     "s": "푸드투데이",
     "at": "2026-12-18T17:08+09:00"
+   },
+   {
+    "t": "정밀 살포 투자 확대에 글로벌 포도원용 분무기 시장 2035년까지 성장 전망 - 뉴스 및 통계",
+    "d": "",
+    "u": "https://www.indexbox.io/ko/blog/vineyard-sprayers-market-advances-toward-2035-as-precision-crop-protection-supports-demand/",
+    "n": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPM3hUd3RJRFRfYU5kdS03R3dyWEF1TEU4cXNXY0RudXBvWUpUcC0tS2UzUGNZQi1uZ1lMY0YwZFRRUlJjaFMzaGFmRi1Oc0xPX3k3RHQyZHBDMzJ1TnAzcG5KOEktLThCU0ZjYlRWM2VxUTFEM2dXQ08xaURiTWVzaWZNcjRkX1RodU9hcGxWbVdOM2VfanFOa21xal9HN1Nhd1IzZTVMZnBlcldDdThMY2VDOWNYRU9hMUxwOWROdW4?oc=5",
+    "s": "IndexBox",
+    "at": "2026-12-18T13:56+09:00"
    },
    {
     "t": "한국산 포도 페루 수출절차 5단계로 진전…기후변화·스마트농업 협력 확대",
@@ -262,22 +278,6 @@
     "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1HLUY5NU1aNGlvODB5N0V2RkJMNFBBYUktaTRIcF9GcWZlLW1aTTFFdks4eVMxQXRPbmxHeFBicTIwcjA4MG1SZUlMeHlQUW9LV2lDWUUtazdfTno4NU9FVXlqWHVsZ0FT?oc=5",
     "s": "당진신문",
     "at": "2026-12-16T09:03+09:00"
-   },
-   {
-    "t": "농촌진흥청, 포도 '코코볼' 해외 시장성 확인 국산 품종으로 수출 다변화",
-    "d": "",
-    "u": "https://medialife.kr/news/article.html?no=719531",
-    "n": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9BemVvNk5GRnZ2aFNsekZJeUZQWGtTdEdVUTZiay1hUUJTUWlCS0NfNVRnb1RLS3lqcDZNR2pUcnRpUmpGV1RRWW15THZ0dktadlNWa1VsMmdPVHE2?oc=5",
-    "s": "미디어라이프 중부신문",
-    "at": "2026-12-14T17:30+09:00"
-   },
-   {
-    "t": "천안시, 포도 수출 이끌 전문농업인 26명 배출…농업 경쟁력 강화",
-    "d": "",
-    "u": "https://www.aflnews.co.kr/news/articleView.html?idxno=333741",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBhMm5acTdQLUw2RVhYcDFLNS1RaVZSNXJxVW1KSUFJN09VdUlMUnAtdnhLVDZKZXBubXRjbXlQWUU0T2I5d3ZZRDVGa1IxdlRnRXZCcTQ1eFItcmZNUHUyaXVSX0cwZTFRaUFnZA?oc=5",
-    "s": "농수축산신문",
-    "at": "2026-12-14T15:55+09:00"
    }
   ],
   "peach": [
