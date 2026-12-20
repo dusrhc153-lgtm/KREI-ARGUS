@@ -1,8 +1,48 @@
 {
- "fetched_at": "2026-12-20T07:23+09:00",
+ "fetched_at": "2026-12-20T14:37+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "전풍림 영주시의원 대표발의 '사과연구센터 영주 이전 건의안' 채택",
+    "d": "",
+    "u": "https://www.kbsm.net/news/view.php?idx=546696",
+    "n": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE13QUhzWTdHZVMtQkoxSGctUEZFelBNYzJUclVFYkswdnhQblVvZkNxRjkyWng0dGVSS0Z2OU9vamNfZ3ZuVWZIYllUZHVRbEpuRlBYSFpIV0c?oc=5",
+    "s": "경북신문",
+    "at": "2026-12-20T11:24+09:00"
+   },
+   {
+    "t": "양구 사과시래기축제 방문객 10명 중 7명 외지인…27억5,000만원 소비",
+    "d": "",
+    "u": "https://www.kwnews.co.kr/article/20261218500450",
+    "n": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE0wV1ZtQm9FZzBEOGxLTnJ2UXROTFJJYWRJM0NWWF9POGdQTnJsQTI1V0IzNnNENU1MUXF5cTNueVdrLWNPeUxUZXVTb3lrV2l3ZnBhYkp6SzlvVEk?oc=5",
+    "s": "강원일보",
+    "at": "2026-12-20T10:50+09:00"
+   },
+   {
+    "t": "‘민폐 하객’ 사과한 이관희♥유시은, 3160만 원짜리 ‘평생 족쇄’ 맞췄다",
+    "d": "",
+    "u": "https://sports.donga.com/ent/article/all/20261220/135230587/1",
+    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5MUWxpYUhkUHNxLVBXUUV4bjdXZ2Vqd2dZZ3ozM19KTnJHZ3pETko3QWxSdnRvRW92QXJTbFh3ZmFYbHlYRTdRSEFfMlBKSW1DamNhX2xfUWlHUWppckJNR1dtZnlJcHFEMmJ5Vlln?oc=5",
+    "s": "스포츠동아",
+    "at": "2026-12-20T07:56+09:00"
+   },
+   {
+    "t": "'민폐 하객' 사과 후 근황…유시은♥이관희, 3160만 원 명품 커플템 자랑",
+    "d": "",
+    "u": "https://www.sportschosun.com/entertainment/2026-12-19/202612190100113270008715",
+    "n": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPOHlsMkVDVlJxQWU2cVgxbGpjWkdZdUtIRmtXdGRpZldHa0tVUTd3OFo5bm1kZXhqaEpENThjU2g1cXRGR1ZRM1A3YUJNWnhMaUloNWRfM29tVEZkY3ZiR2RfelREczZjbEtXSGJTRmZZcGwyM0FSWVRJbkRvOS1NYzR3U0o?oc=5",
+    "s": "스포츠조선",
+    "at": "2026-12-19T21:41+09:00"
+   },
+   {
+    "t": "12월 18일 시카고 과일 가격: 사과·배 상승 - 뉴스 및 통계",
+    "d": "",
+    "u": "https://www.indexbox.io/ko/blog/chicago-terminal-market-fruit-prices-december-18/",
+    "n": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQT21KRXJXeVZpWGtGdnNqY0VqaGtCZ1JkbHo1SUtnbTBpSjY5YjFtMkxIdjNPclNncFNsWkppNFlETmpkMXluazZreHVvMkZ0MVQ2aVpPeG1RZXQ1QUd0Ti1rNGRLc0REeE9jeDE5ZEFsejRPZW8wV3FtTVRiVHdyLWpyZVBQQ0pv?oc=5",
+    "s": "IndexBox",
+    "at": "2026-12-19T05:00+09:00"
+   },
    {
     "t": "청송군, ‘사과 유통 혁신’ 결실…경북도 산지유통평가 최우수상",
     "d": "",
@@ -58,49 +98,17 @@
     "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE41Y2NkNW1oZWx6Q3BmWnFyNFZUUVk4TTJzQmxOemRDTHkya0I5SU5uaENYZ0QwdlhxQjk0S0kwUXExcmRWRWwzSTNEcGh0Qjg2ZzBva3NxNGhvajhVZ0I5MExyaTdpbUNv?oc=5",
     "s": "영주시민신문",
     "at": "2026-12-17T16:37+09:00"
-   },
-   {
-    "t": "\"사과 주산지 북상했는데 연구기관은 옛 산지에 그대로\"…영주시의회, 사과연구센터 이전 촉구",
-    "d": "",
-    "u": "https://www.imaeil.com/page/view/2026121713530167667",
-    "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE02NkZpcHZFLUhqdzV6enpuNmhVMkh4MWlwVEJkWVlERUc2aTZSRkgybnJPcUJyRS1Calg4ZVFabTVBMVM1NnR1VDNXcG1ubDByRkF5eDlSQnpsQmJTQ2hlYTVn?oc=5",
-    "s": "매일신문",
-    "at": "2026-12-17T16:34+09:00"
-   },
-   {
-    "t": "내년 고품질 사과 생산 위해 적정 시비·겨울철 과원 관리 당부",
-    "d": "",
-    "u": "https://www.news-home.co.kr/news/articleView.html?idxno=82476",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE93Z0FfTExWTERza2xLMnZ5ZU0xYVA3cm1CWG4tenJjZExyT0JVbGNLU2dHWU9kSWkyekRGa3B6bHRUVkdsZzNOYlYzcnlrdTNIa09TNVJQUVhISXpRQ1V3QTFEOVRKVHc5Szg3N2xR?oc=5",
-    "s": "뉴스홈(newshome)",
-    "at": "2026-12-17T09:36+09:00"
-   },
-   {
-    "t": "충남도 사과 밑거름은 적정량, 월동관리는 철저히",
-    "d": "",
-    "u": "https://www.kotn.co.kr/news/articleView.html?idxno=121307",
-    "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1OQV93RkJybWRxR1l1VDRhUHRRX1A0akhVS2o3X2MwMmg5V2Y4cWJCV3NOVHF3emRrRDM1MU1lNjNsblBXWk5EckFxMk1aNExaRURWVy1pLXRUNnpFX21LMmRTLURNV3BB?oc=5",
-    "s": "OTN뉴스",
-    "at": "2026-12-17T06:35+09:00"
-   },
-   {
-    "t": "사과값 최대 37% 떨어졌지만…\"과일은 사치\"",
-    "d": "",
-    "u": "https://www.dailycc.net/news/articleView.html?idxno=880882",
-    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9YSnh2UkJjdVEzS0Jrdk9XcHJBVjdyb2R4X0t3a0FLamk1TjRQbWdRdFhveFFNdXB2OVRGLTBXUnJVUGd6eWlrYXZLd1RqRjR2SGZZb3FHZWJxcGFUbHEtVEx0ZjhOV1VlM1HSAW5BVV95cUxPYmVuOEdGWmpHbWdraXQzcm11NXJxNEY4Nklja0hhZHZGRWdUTmkxeU9VNXpka0hfYzEzMldhd1REVlBBTXZUNHhNVFBwUkc1NVBZams5c0VfNGFwWVptdkVXdmVzTjhoNmZySEhZUQ?oc=5",
-    "s": "충청신문",
-    "at": "2026-12-16T18:56+09:00"
-   },
-   {
-    "t": "차판다 ‘첫눈 캔디사과’ 웨이보 조회 1억 1,000만 회…노동 강도 논쟁으로 번졌다",
-    "d": "",
-    "u": "https://www.wikitree.co.kr/articles/1183809",
-    "n": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE55NmYtcHpZV1huREVhUFo4VGVpRV9yVE91cVRTSl9RVFFOQVUzUEROWUl3NFpyZHpnOTZVY1d0akYzSmdDWHcxSkJMdjN0b0lNNUFTeWxn?oc=5",
-    "s": "위키트리",
-    "at": "2026-12-16T15:36+09:00"
    }
   ],
   "pear": [
+   {
+    "t": "12월 18일 시카고 과일 가격: 사과·배 상승 - 뉴스 및 통계",
+    "d": "",
+    "u": "https://www.indexbox.io/ko/blog/chicago-terminal-market-fruit-prices-december-18/",
+    "n": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQT21KRXJXeVZpWGtGdnNqY0VqaGtCZ1JkbHo1SUtnbTBpSjY5YjFtMkxIdjNPclNncFNsWkppNFlETmpkMXluazZreHVvMkZ0MVQ2aVpPeG1RZXQ1QUd0Ti1rNGRLc0REeE9jeDE5ZEFsejRPZW8wV3FtTVRiVHdyLWpyZVBQQ0pv?oc=5",
+    "s": "IndexBox",
+    "at": "2026-12-19T05:00+09:00"
+   },
    {
     "t": "보은군, 사과·배 농가 420명 대상 과수화상병 예방교육",
     "d": "",
@@ -175,6 +183,14 @@
    }
   ],
   "grape": [
+   {
+    "t": "CJ프레시웨이, 상주 샤인머스캣 활용 메뉴 3종 출시…지역 농가 판로 확대",
+    "d": "",
+    "u": "https://kpinews.kr/newsView/1065603311408253",
+    "n": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE4yUGxkZnl1eTBIdWZwQXFid3YwaktLLUlEaklONXg3LXRvU2hRYnRVbTZnMWRJTUt5cFdfWXo5NnprdVhSWGdQRFhHUkk1dV9oNnRIUGRPVdIBU0FVX3lxTE5hS0hSLXFrZ2RxdWViZlZfRjJTRFF3clo0bDVuSGNvMXpZUXItRXhncFBLalRIcEoxVWhtLUU2Y0t3S0p0eVBKa3I5QkVsOElydHF3?oc=5",
+    "s": "KPI뉴스",
+    "at": "2026-12-18T18:12+09:00"
+   },
    {
     "t": "국산 포도 페루 수출 한 발짝…검역 절차 5단계 진입 합의",
     "d": "",
@@ -262,14 +278,6 @@
     "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBhMm5acTdQLUw2RVhYcDFLNS1RaVZSNXJxVW1KSUFJN09VdUlMUnAtdnhLVDZKZXBubXRjbXlQWUU0T2I5d3ZZRDVGa1IxdlRnRXZCcTQ1eFItcmZNUHUyaXVSX0cwZTFRaUFnZA?oc=5",
     "s": "농수축산신문",
     "at": "2026-12-14T15:55+09:00"
-   },
-   {
-    "t": "아삭한 식감 국산 포도 ’코코볼’…해외시장 개척",
-    "d": "",
-    "u": "https://www.yonhapnewstv.co.kr/news/MYH20261214055035dYM",
-    "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPNmhQb3J5TUNZVURsVGJKNXNqWHNYUl92c3M3VFFTQlZSMERnQ0hteEV0S19BZ3U2dzBGclJiUmE3blhVNDZJdmVPV2hoM2ZfeG1RdFQyU05vNE9wdzJDaFJTMW9HM28?oc=5",
-    "s": "연합뉴스TV",
-    "at": "2026-12-14T05:50+09:00"
    }
   ],
   "peach": [
@@ -372,6 +380,22 @@
   ],
   "mandarin": [
    {
+    "t": "청주 오창농협, ‘제주 감귤 공동구매’로 농가 지원",
+    "d": "",
+    "u": "http://www.nbnnews.co.kr/news/articleView.html?idxno=1079220",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTFB5bFpvUjNleUxoZmRQdUJ5VTY0dEszZWJUc09tUWlzN2stVWdOUENOeGtVVU9GYWg0cWgwTnZ5Y1RxYzhuTDB6NHpCc2VabG04Z0FHcm40Y2hidzg3NVFjM2Jyb3N1bTU5SHYtdNIBcEFVX3lxTE1tUDBqR2xrdld1WEFFdmFJWHVrMjgwVUdFdmE0aGFnbnpVaGFrNGpmV1o5SUIteFpPajlJaEs2cjNoNjZRRjBqREpnSHZtczJMbDR3YmFNdHBIUXNWQk02M2t2cGhpN051UUlhVV82dGs?oc=5",
+    "s": "내외뉴스통신",
+    "at": "2026-12-20T09:24+09:00"
+   },
+   {
+    "t": "우박 덮친 제주 감귤밭… 농가는 일손 부족, 농협은 보관난",
+    "d": "",
+    "u": "https://www.fnnews.com/news/202612200818457205",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9TeEc1a2M2TkhlY2NOSTRQMGxWanF6RFJjbFY4bkZ1aWkwOTZrNkJRdF9fbHUtUXQwRnRpUU1qRDZFbjMwZFQtMnoyeVZVZ1lOSndsaEZKX2tEZw?oc=5",
+    "s": "파이낸셜뉴스",
+    "at": "2026-12-20T08:22+09:00"
+   },
+   {
     "t": "제주 육성 만감류 4품종 출하 본격화… 올해 생산량 58% 증가",
     "d": "",
     "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=72945",
@@ -450,22 +474,6 @@
     "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE14V1ZFc3RVRTlEZnVWZjZTTTA0V2JKU1F0NWlGY2ZDS1Z2RWpNY3dzSF9mbWduTGJkN2t4MENYWFEyWFItZUl0YTM2T3dhMnRTU184SE9XaTZMdnZXVTZhNmdKVHc0dDA?oc=5",
     "s": "뉴스N제주",
     "at": "2026-12-15T22:35+09:00"
-   },
-   {
-    "t": "[기자수첩] 우박에 빼앗긴 ‘맛있는 감귤’의 시간",
-    "d": "",
-    "u": "https://www.agrinet.co.kr/news/articleView.html?idxno=409764",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE50Wk5GeDVyZThkR0dycTlVbW1HcFZlZGhhblhteC1KWGMtdUxEYUdqM0c4LXlyM3J3bFBPdlQ4R21WX1lmUG9IUnJueE5YU1JILTF1Qk5YeFVPTk1FcThnS3hoVktxaWppZlpWbw?oc=5",
-    "s": "한국농어민신문",
-    "at": "2026-12-15T17:08+09:00"
-   },
-   {
-    "t": "[2026년 12월 3주] 주요 농산물 경락가 상승·하락 품목 - 감귤 온주·감귤·수박(일반) 순",
-    "d": "",
-    "u": "https://www.aflnews.co.kr/news/articleView.html?idxno=333724",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5vTzh3eXUzanJfc0tkdnctcU8wOEtyWm05YVU3cjFqNG0yODNyZF9lbE84clFfektheHk5SFJFZmhIbG5VRWdjQTktRzQwd1FJaUlDOURobUVDQ1VTZ01kdzNHRTROTzM0OUI3MQ?oc=5",
-    "s": "농수축산신문",
-    "at": "2026-12-15T11:43+09:00"
    }
   ],
   "sweetpers": [
