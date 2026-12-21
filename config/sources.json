@@ -49,6 +49,7 @@
  },
  "weather": {
   "enabled": true,
+  "base_url": "https://apihub-pub.kma.go.kr/api/typ01/url/",
   "backfill_from": "2015-01-01"
  }
 }
