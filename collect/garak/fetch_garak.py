@@ -135,6 +135,41 @@ def day_fetch(gid, gpw, date, pummok):
     return out
 
 
+PAGE_ALL = 20000  # 품목을 비우고 법인별 하루치를 한 번에 (법인 하루 5~6천 건)
+
+
+def day_fetch_all(gid, gpw, date, wanted):
+    """법인마다 하루 모든 품목을 한 번에 받아 과일별로 나눔: 하루 6회 호출로 6개 과일 전부.
+    wanted: {fid: [품목명]} → {fid: [거래]}"""
+    name2fid = {nm: fid for fid, nms in wanted.items() for nm in nms}
+    out = {fid: [] for fid in wanted}
+    for code, name in BUBIN.items():
+        seen = set()
+        for page in range(1, 20):
+            q = {"id": gid, "passwd": gpw, "dataid": "data12", "pagesize": PAGE_ALL, "pageidx": page, "portal.templet": "false",
+                 "s_date": date.strftime("%Y%m%d"), "s_bubin": code, "s_pummok": "", "s_sangi": ""}
+            txt = get_url(q, gpw)
+            if "데이터가 없습니다" in txt or "LIST_COUNT: 0" in txt:
+                break
+            try:
+                rows = records(json.loads(txt))
+            except json.JSONDecodeError:
+                raise RuntimeError("JSON이 아닌 응답: " + txt.strip()[:120].replace(gpw, "***"))
+            key = json.dumps(rows[:2], ensure_ascii=False)
+            if not rows or key in seen:
+                break
+            seen.add(key)
+            for r in rows:
+                r = {k.upper(): v for k, v in r.items()}
+                fid = name2fid.get(str(r.get("PUMMOK") or "").strip())
+                if fid:
+                    r.setdefault("CORP_NM", name)
+                    out[fid].append(r)
+            if len(rows) < PAGE_ALL:
+                break
+    return out
+
+
 def unit_kg(uun):
     m = re.search(r"([\d.]+)\s*(kg|g)", str(uun or ""), re.I)
     if not m:
@@ -299,25 +334,32 @@ def main():
         if (time.monotonic() - t0) / 60 > budget:
             print(f"시간 한도로 멈춤. 다음 실행 때 이어서 받습니다. (호출 {calls}회)")
             break
+        in_raw = d >= today - dt.timedelta(days=RAW_DAYS) and d <= today
+        need = {}
         for fid, names in fruits.items():
+            dp = OUT / fid / done_name()
+            done = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
+            if backfill and d.isoformat() in done and not (in_raw and not (OUT / fid / "raw" / f"{d.isoformat()}.json").exists()):
+                continue
+            need[fid] = names
+        if not need:
+            continue
+        try:
+            got = day_fetch_all(gid, gpw, d, need)
+        except LimitHit as e:
+            stop = str(e)
+            print(f"멈춤 ({d}): {stop} (이번 실행 호출 {calls}회)")
+            if LIMIT_FLAG:
+                Path(LIMIT_FLAG).write_text(stop, encoding="utf-8")
+            break
+        except RuntimeError as e:
+            fails.append(f"{d}: {e}")
+            print(fails[-1])
+            continue
+        for fid, rows in got.items():
             mp = OUT / fid / f"{d:%Y-%m}.json"
             dp = OUT / fid / done_name()
             done = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
-            in_raw = d >= today - dt.timedelta(days=RAW_DAYS) and d <= today
-            if backfill and d.isoformat() in done and not (in_raw and not (OUT / fid / "raw" / f"{d.isoformat()}.json").exists()):
-                continue
-            try:
-                rows = [r for nm in names for r in day_fetch(gid, gpw, d, nm)]
-            except LimitHit as e:
-                stop = str(e)
-                print(f"멈춤 ({d} {fid}): {stop} (이번 실행 호출 {calls}회)")
-                if LIMIT_FLAG:
-                    Path(LIMIT_FLAG).write_text(stop, encoding="utf-8")
-                break
-            except RuntimeError as e:
-                fails.append(f"{d} {fid}: {e}")
-                print(fails[-1])
-                continue
             mp.parent.mkdir(parents=True, exist_ok=True)
             if in_raw:
                 save_raw(fid, d, rows, today)

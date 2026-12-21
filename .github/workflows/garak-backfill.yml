@@ -1,18 +1,27 @@
-name: 가락시장 공사 자료 지난 기간 채우기
+name: 가락시장 거래량(경매 결과) 지난 기간 채우기
 
+# 법인별 하루치 모든 품목을 한 번에 받음: 하루 자료당 6회 호출로 6개 과일 전부 (10년 ≈ 1만 9천 회)
+# 하루 조회 한도는 시세 갱신·등급별 가격 채우기와 나눠 씀
+#  - 00:30(한국, 한도 새로 시작) : 이번 실행 3,500회까지 (아침·오후 시세 갱신 몫 남김)
+#  - 14:30(한국, 오후 시세 갱신 뒤): 한도에 닿을 때까지
 on:
   schedule:
-    - cron: "30 22 * * *"   # 매일 아침 7시 30분(한국) 시세 갱신 뒤에 이어서 채움. 공사 자료는 하루 조회 건수 한도가 있음
+    - cron: "30 15 * * *"
+    - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
       from:
-        description: "시작일 (예: 2025-12-01)"
+        description: "시작일"
         required: true
         default: "2016-12-01"
       to:
         description: "끝일 (비우면 오늘)"
         required: false
         default: ""
+      cap:
+        description: "이번 실행 호출 상한 (0이면 한도까지)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -25,83 +34,34 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        fruit: [apple, pear, grape, peach, mandarin, sweetpers]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: ${{ matrix.fruit }} 1년씩 받고 1년마다 저장
+      - name: 3달씩 받고 3달마다 저장
         env:
           GARAK_ID: ${{ secrets.GARAK_ID }}
           GARAK_PW: ${{ secrets.GARAK_PW }}
           FROM: ${{ github.event.inputs.from || '2016-12-01' }}
           TO: ${{ github.event.inputs.to }}
-          GARAK_FRUITS: ${{ matrix.fruit }}
-          FRUIT: ${{ matrix.fruit }}
-          # 6개 품목이 같은 하루 한도를 나눠 씀. 품목당 900회(합 5400회)로 멈춰서 하루 2번 시세 갱신 몫을 남김
-          GARAK_MAX_CALLS: "900"
+          CAP: ${{ github.event.inputs.cap || (github.event.schedule == '30 15 * * *' && '3500' || '0') }}
           GARAK_LIMIT_FLAG: /tmp/garak_limit
         run: |
-          git config user.name "fruit-dashboard-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          save() {
-            [ -d "data/garak/$FRUIT" ] || return 0
-            git add "data/garak/$FRUIT"
-            python collect/garak/to_price.py >/dev/null 2>&1 && git add "data/price/$FRUIT.json" || true
-            git diff --cached --quiet && return 0
-            git commit -q -m "공사 자료 채우기: $FRUIT $1"
-            # 상태 파일 등 이 품목 밖의 변경은 저장하지 않음 (남아 있으면 pull 이 막힘)
-            git stash push -q --include-untracked || true
-            git stash drop -q || true
-            for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM % 20 + 5)); done
-            echo "저장 실패: $FRUIT $1"; return 1
-          }
           START=$(date +%s); USED=0
           END="${TO:-$(date +%F)}"
-          # 최근 1년부터 거꾸로: [END-1년+1일 ~ END], 그 다음 1년 ...
+          echo "이번 실행 호출 상한: ${CAP} (0이면 공사 한도까지)"
           while [ "$END" \> "$FROM" ] || [ "$END" = "$FROM" ]; do
-            S=$(date -d "$END -1 year +1 day" +%F); [ "$S" \< "$FROM" ] && S="$FROM"
-            LEFT=$(( 320 - ($(date +%s) - START) / 60 ))
+            S=$(date -d "$END -3 months +1 day" +%F); [ "$S" \< "$FROM" ] && S="$FROM"
+            LEFT=$(( 330 - ($(date +%s) - START) / 60 ))
             [ "$LEFT" -lt 10 ] && { echo "시간 한도. 다음 실행에서 이어서 받습니다."; break; }
-            echo "== $FRUIT $S ~ $END (남은 시간 ${LEFT}분)"
-            REM=$(( GARAK_MAX_CALLS - USED ))
-            [ "$REM" -le 0 ] && { echo "오늘 호출 몫(${GARAK_MAX_CALLS}회)을 다 씀"; break; }
-            GARAK_FROM="$S" GARAK_TO="$END" GARAK_MAX_MIN="$LEFT" GARAK_MAX_CALLS="$REM" python collect/garak/fetch_garak.py 2>&1 | tee /tmp/fetch.log || true
+            MAXC=0
+            if [ "$CAP" -gt 0 ]; then MAXC=$(( CAP - USED )); [ "$MAXC" -le 0 ] && { echo "이번 실행 몫(${CAP}회)을 다 씀"; break; }; fi
+            echo "== $S ~ $END (남은 시간 ${LEFT}분)"
+            GARAK_FROM="$S" GARAK_TO="$END" GARAK_MAX_MIN="$LEFT" GARAK_MAX_CALLS="$MAXC" python collect/garak/fetch_garak.py 2>&1 | grep -vE "^[0-9-]+ [a-z]+: [0-9]+건$" | tee /tmp/fetch.log || true
             N=$(grep -oE "이번 실행 호출 [0-9]+회" /tmp/fetch.log | tail -1 | grep -oE "[0-9]+" || echo 0); USED=$(( USED + ${N:-0} ))
             echo "== 누적 호출 ${USED}회"
-            save "$S~$END" || true
-            [ -f /tmp/garak_limit ] && { echo "조회 한도로 오늘은 여기까지: $(cat /tmp/garak_limit)"; break; }
+            bash collect/garak/save.sh "거래량 채우기: $S~$END" data/garak || true
+            [ -f /tmp/garak_limit ] && { echo "한도로 멈춤: $(cat /tmp/garak_limit)"; break; }
             END=$(date -d "$S -1 day" +%F)
           done
-          save "마무리" || true
-
-  build:
-    needs: fetch
-    if: always()
-    runs-on: ubuntu-latest
-    concurrency:
-      group: data-commit
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: 앱 가격 파일 만들기
-        run: |
-          python collect/garak/to_price.py
-          python collect/widget/summary.py || true
-      - name: 저장
-        run: |
-          git config user.name "fruit-dashboard-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/price data/widget.json; do [ -e "$f" ] && git add "$f"; done
-          git diff --cached --quiet && exit 0
-          git commit -m "가격 파일 다시 만들기 (공사 자료)"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
