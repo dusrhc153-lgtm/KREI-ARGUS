@@ -121,8 +121,8 @@ def kma(endpoint, params, tries=4):
             last = f'HTTP {e.code} {body}'
             if e.code in (401, 403):
                 raise KmaDenied(f'HTTP {e.code} - {body or "인증키가 틀렸거나 이 API 활용신청이 안 되어 있습니다"}')
-        except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 종류만 남김
-            last = e.__class__.__name__
+        except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 이유만 남김
+            last = f'{e.__class__.__name__}: {getattr(e, "reason", "")}'.replace(key, '***')[:120]
     raise RuntimeError(f'{endpoint} 호출 실패 ({tries}번): {last}')
 
 
@@ -458,7 +458,7 @@ def main():
     save_json(st_path, stations)
     log(f'끝. 총 호출 {CALLS["n"]}회')
     last = max((v.get('last', '') for n in ('asos', 'aws') for v in stations[n].values()), default='')
-    record(True, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회' + (' · 확인 필요: ' + ' / '.join(NOTES) if NOTES else ''),
+    record(bool(done.get('asos') or done.get('aws')) or not NOTES, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회' + (' · 확인 필요: ' + ' / '.join(NOTES) if NOTES else ''),
            enabled=True, data_end=last, data_start=min(done.get('asos', []) or [''])
            )
 
