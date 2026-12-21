@@ -132,6 +132,12 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
         <button data-agg="month">월</button>
         <button data-agg="year">연</button>
       </div>
+      <h3>여러 지점 볼 때</h3>
+      <div class="seg" id="avgSeg">
+        <button data-avg="both" class="on">지점별 + 평균</button>
+        <button data-avg="only">평균만</button>
+        <button data-avg="off">지점별만</button>
+      </div>
       <label class="row" style="margin-top:10px;font-size:14px"><input type="checkbox" id="showPrev"> 그래프에 전년 같은 기간 점선으로 겹쳐 보기</label>
     </section>
   </div>
@@ -187,7 +193,7 @@ const css = v => { _probe.style.color = `var(${v})`; return getComputedStyle(_pr
 const alpha = (c, a) => c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/, `rgba($1,$2,$3,${a})`);
 
 let stations = {asos:{}, aws:{}};
-let state = {net:'asos', st:['asos:108'], items:['tavg','tmax','tmin','rain','sunshine'], range:'d30', from:'', to:'', agg:'day', prev:false};
+let state = {net:'asos', st:['asos:108'], items:['tavg','tmax','tmin','rain','sunshine'], range:'d30', from:'', to:'', agg:'day', prev:false, avg:'both'};
 const cache = {};          // "asos:108" → [{date, ...}]
 const colorOf = {};        // 지점 키 → 색 (선택 순서대로 고정, 다시 칠하지 않음)
 let charts = [];
@@ -249,8 +255,8 @@ async function loadSeries(key){
   }
   return cache[key] = rows;
 }
-const stName = key => { const [n,s] = key.split(':'); const m = stations[n]?.[s]; return `${m?.name && m.name!==s ? m.name : s}(${s}) ${NET_L[n]}`; };
-const hasItem = (key, it) => { const n = key.split(':')[0]; return !ITEMS[it].only || ITEMS[it].only===n; };
+const stName = key => { if (key==='avg') return `선택 지점 평균(${state.st.length}곳)`; const [n,s] = key.split(':'); const m = stations[n]?.[s]; return `${m?.name && m.name!==s ? m.name : s}(${s}) ${NET_L[n]}`; };
+const hasItem = (key, it) => { if (key==='avg') return true; const n = key.split(':')[0]; return !ITEMS[it].only || ITEMS[it].only===n; };
 
 /* ── 계산 ─────────────────────────────── */
 function aggregate(rows, it, from, to, agg){
@@ -327,6 +333,7 @@ function renderRange(){
   document.querySelectorAll('#aggSeg button').forEach(b=>b.classList.toggle('on', b.dataset.agg===state.agg));
   document.querySelectorAll('#netSeg button').forEach(b=>b.classList.toggle('on', b.dataset.net===state.net));
   $('#showPrev').checked = state.prev;
+  document.querySelectorAll('#avgSeg button').forEach(b=>b.classList.toggle('on', b.dataset.avg===state.avg));
 }
 
 /* ── 조회 ─────────────────────────────── */
@@ -352,12 +359,25 @@ async function run(){
   // 요약
   const sum = [];
   let h = `<tr><th>지점 · 항목</th><th>${from} ~ ${to}</th><th>전년 같은 기간</th><th>전년 대비</th><th>평년</th><th>평년 대비</th></tr>`;
+  const mean = xs => { xs = xs.filter(v=>v!=null); return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null; };
+  const useAvg = state.avg!=='off' && keys.length>1;
+  const showKeys = state.avg==='only' && keys.length>1 ? ['avg'] : useAvg ? [...keys,'avg'] : keys;
+  colorOf.avg = '--ink';
+  const per = {};
   for (const k of keys) for (const it of state.items){
     if (!hasItem(k,it)) continue;
-    const v = periodValue(data[k],it,from,to), p = periodValue(data[k],it,pf,pt), [nv,ny] = normal(data[k],it,from,to);
-    const u = ITEMS[it].u;
-    sum.push({k,it,v,p,nv,ny});
-    h += `<tr><td><i class="dot" style="background:var(${colorOf[k]});margin-right:6px"></i>${stName(k)} · ${ITEMS[it].l}</td><td><b>${f1(v)}</b> ${u}</td><td>${f1(p)}</td><td>${diff(v,p)}</td><td>${f1(nv)}${ny?` <span class="muted">(${ny}년)</span>`:''}</td><td>${diff(v,nv)}</td></tr>`;
+    const [nv,ny] = normal(data[k],it,from,to);
+    (per[it] ??= []).push({k,it,v:periodValue(data[k],it,from,to), p:periodValue(data[k],it,pf,pt), nv, ny});
+  }
+  for (const it of state.items) if (useAvg && per[it]){
+    const xs = per[it]; const nys = xs.map(x=>x.ny).filter(Boolean);
+    xs.push({k:'avg', it, v:mean(xs.map(x=>x.v)), p:mean(xs.map(x=>x.p)), nv:mean(xs.map(x=>x.nv)), ny: nys.length ? Math.min(...nys) : 0});
+  }
+  for (const k of showKeys) for (const it of state.items){
+    const x = (per[it]||[]).find(x=>x.k===k); if (!x) continue;
+    const {v,p,nv,ny} = x, u = ITEMS[it].u;
+    sum.push(x);
+    h += `<tr${k==='avg'?' style="font-weight:700"':''}><td><i class="dot" style="background:var(${colorOf[k]});margin-right:6px"></i>${stName(k)} · ${ITEMS[it].l}</td><td><b>${f1(v)}</b> ${u}</td><td>${f1(p)}</td><td>${diff(v,p)}</td><td>${f1(nv)}${ny?` <span class="muted">(${ny}년)</span>`:''}</td><td>${diff(v,nv)}</td></tr>`;
   }
   $('#summary').innerHTML = h;
 
@@ -379,9 +399,16 @@ async function run(){
     }
   }
   const P = [...periods].sort();
-  result = {from,to,keys,series,P,sum};
-  drawCharts(series, prevSeries, P, keys);
-  drawTable(series, P, keys);
+  if (useAvg) for (const it of state.items){
+    const ks = Object.keys(series[it]); if (!ks.length) continue;
+    const avgMap = src => { const m = new Map(); for (const p of P) m.set(p, mean(ks.map(k=>src[k]?.get(p) ?? null))); return m; };
+    series[it].avg = avgMap(series[it]);
+    if (state.prev) prevSeries[it].avg = avgMap(prevSeries[it]);
+  }
+  for (const it of state.items) for (const k of Object.keys(series[it])) if (!showKeys.includes(k)){ delete series[it][k]; delete prevSeries[it][k]; }
+  result = {from,to,keys:showKeys,series,P,sum};
+  drawCharts(series, prevSeries, P, showKeys);
+  drawTable(series, P, showKeys);
 }
 function shiftPeriod(p, n){
   if (/^\d{4}-\d{2}-\d{2}$/.test(p)) return shiftYear(p,n);
@@ -404,7 +431,7 @@ function drawCharts(series, prevSeries, P, keys){
     for (const k of ks){
       const col = css(colorOf[k]);
       ds.push({label: stName(k), data: P.map(p=>series[it][k].get(p) ?? null), borderColor: col, backgroundColor: col,
-        borderWidth: 2, pointRadius: P.length>60?0:3, pointHoverRadius:5, spanGaps:false, type: isBar?'bar':'line',
+        borderWidth: k==='avg'?3:2, borderDash: k==='avg'&&!isBar?[]:undefined, pointRadius: P.length>60?0:3, pointHoverRadius:5, spanGaps:false, type: isBar?'bar':'line',
         borderRadius: isBar?4:0, borderSkipped: isBar?'start':false});
       if (state.prev && prevSeries[it][k]) ds.push({label: stName(k)+' 전년', data: P.map(p=>prevSeries[it][k].get(p) ?? null),
         borderColor: col, backgroundColor: alpha(col,.35), borderDash:[5,4], borderWidth: 1.5, pointRadius:0, type:'line', spanGaps:true});
@@ -447,19 +474,19 @@ function toExcel(){
   const head = ['관측망','지점번호','지점명', state.agg==='day'?'날짜':'기간', ...its.map(it=>`${ITEMS[it].l}(${ITEMS[it].u})`)];
   const rows = [head];
   for (const k of keys){
-    const [n,s] = k.split(':');
+    const [n,s] = k==='avg' ? ['avg','-'] : k.split(':');
     for (const p of P){
       const vals = its.map(it => { const v = series[it][k]?.get(p); return v==null ? null : Math.round(v*10)/10; });
       if (vals.every(v=>v==null)) continue;
-      rows.push([n==='asos'?'종관(ASOS)':'방재(AWS)', s, stations[n]?.[s]?.name||s, p, ...vals]);
+      rows.push([n==='avg'?'평균':n==='asos'?'종관(ASOS)':'방재(AWS)', s, n==='avg'?stName('avg'):(stations[n]?.[s]?.name||s), p, ...vals]);
     }
   }
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.aoa_to_sheet(rows); ws1['!cols'] = head.map((_,i)=>({wch: i<4?12:14})); ws1['!freeze']={xSplit:4,ySplit:1};
   XLSX.utils.book_append_sheet(wb, ws1, '자료');
   const r2 = [['관측망','지점번호','지점명','항목','단위','이번 기간','전년 같은 기간','전년 대비','평년','평년 대비','평년 연수']];
-  for (const x of sum){ const [n,s] = x.k.split(':'); const R = v => v==null?null:Math.round(v*10)/10;
-    r2.push([NET_L[n], s, stations[n]?.[s]?.name||s, ITEMS[x.it].l, ITEMS[x.it].u, R(x.v), R(x.p), x.v!=null&&x.p!=null?R(x.v-x.p):null, R(x.nv), x.v!=null&&x.nv!=null?R(x.v-x.nv):null, x.ny]); }
+  for (const x of sum){ const [n,s] = x.k==='avg' ? ['avg','-'] : x.k.split(':'); const R = v => v==null?null:Math.round(v*10)/10;
+    r2.push([n==='avg'?'평균':NET_L[n], s, n==='avg'?stName('avg'):(stations[n]?.[s]?.name||s), ITEMS[x.it].l, ITEMS[x.it].u, R(x.v), R(x.p), x.v!=null&&x.p!=null?R(x.v-x.p):null, R(x.nv), x.v!=null&&x.nv!=null?R(x.v-x.nv):null, x.ny]); }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(r2), '기간 요약');
   const r3 = [['조회 기간', `${from} ~ ${to}`], ['묶음 단위', {day:'일',week:'주',dekad:'순',month:'월',year:'연'}[state.agg]],
     ['지점', keys.map(stName).join(', ')], ['출처','기상청 API허브 종관기상관측(ASOS)·방재기상관측(AWS) 일자료'], ['내려받은 시각', new Date().toLocaleString('ko-KR')]];
@@ -471,14 +498,14 @@ function toExcel(){
 const PKEY = 'wxPresets.v1';
 const getPresets = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch { return []; } };
 const setPresets = p => { localStorage.setItem(PKEY, JSON.stringify(p)); renderPresets(); };
-const snap = () => ({st:state.st, items:state.items, range:state.range, from:state.from, to:state.to, agg:state.agg, prev:state.prev});
+const snap = () => ({st:state.st, items:state.items, range:state.range, from:state.from, to:state.to, agg:state.agg, prev:state.prev, avg:state.avg});
 function renderPresets(){
   const p = getPresets();
   $('#presets').innerHTML = p.length ? p.map((x,i)=>`<span class="preset"><button data-load="${i}">${x.name.replace(/</g,'&lt;')}</button><button data-del="${i}" aria-label="지우기">×</button></span>`).join('')
     : '<span class="muted">저장된 즐겨찾기가 없습니다. 지점·항목·기간을 고른 뒤 이름을 붙여 저장하세요.</span>';
 }
 function applySnap(s){
-  Object.assign(state, {st:s.st||[], items:s.items||[], range:s.range||'d30', from:s.from||'', to:s.to||'', agg:s.agg||'day', prev:!!s.prev});
+  Object.assign(state, {st:s.st||[], items:s.items||[], range:s.range||'d30', from:s.from||'', to:s.to||'', agg:s.agg||'day', prev:!!s.prev, avg:s.avg||'both'});
   if (state.st[0]) state.net = state.st[0].split(':')[0];
   renderAll(); run();
 }
@@ -487,6 +514,7 @@ function saveHash(){
   const q = new URLSearchParams({s:s.st.join(','), i:s.items.join(','), r:s.range, a:s.agg});
   if (s.range==='custom'){ q.set('f',s.from); q.set('t',s.to); }
   if (s.prev) q.set('p','1');
+  if (s.avg!=='both') q.set('v', s.avg);
   history.replaceState(null,'','#'+q.toString());
 }
 function readHash(){
@@ -494,7 +522,7 @@ function readHash(){
   const q = new URLSearchParams(location.hash.slice(1));
   if (!q.get('s')) return false;
   state.st = q.get('s').split(',').filter(Boolean); state.items = (q.get('i')||'').split(',').filter(k=>ITEMS[k]);
-  state.range = q.get('r')||'d30'; state.agg = q.get('a')||'day'; state.from = q.get('f')||''; state.to = q.get('t')||''; state.prev = q.get('p')==='1';
+  state.range = q.get('r')||'d30'; state.agg = q.get('a')||'day'; state.from = q.get('f')||''; state.to = q.get('t')||''; state.prev = q.get('p')==='1'; state.avg = q.get('v')||'both';
   state.net = state.st[0]?.split(':')[0] || 'asos';
   return true;
 }
@@ -506,6 +534,7 @@ document.addEventListener('click', e => {
   if (b.dataset.net){ state.net = b.dataset.net; renderRange(); renderStations(); }
   else if (b.dataset.rm){ state.st = state.st.filter(k=>k!==b.dataset.rm); renderStations(); renderItems(); run(); }
   else if (b.dataset.q){ state.range = b.dataset.q; renderRange(); run(); }
+  else if (b.dataset.avg){ state.avg = b.dataset.avg; renderRange(); run(); }
   else if (b.dataset.agg){ state.agg = b.dataset.agg; renderRange(); run(); }
   else if (b.dataset.ti){ tblItem = b.dataset.ti; if (result) drawTable(result.series, result.P, result.keys); }
   else if (b.dataset.load){ applySnap(getPresets()[+b.dataset.load]); }
