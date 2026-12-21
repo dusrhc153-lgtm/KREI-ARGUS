@@ -53,56 +53,73 @@ def grades():
         g = json.loads((ROOT / "config" / "sources.json").read_text("utf-8")).get("garak_official", {}).get("grades")
     except Exception:
         g = None
-    return g or ["상"]
+    return g or ["상"]  # "all" 이면 모든 등급
+
+
+GORDER = ["특", "상", "보통", "4등", "5등", "등외", "없음"]
+
+
+def gshort(ddd):
+    """'특(1등)'→'특', '상(2등)'→'상', '보통(3등)'→'보통', '9등(등외)'→'등외', '없음'→'없음'"""
+    x = str(ddd or "").strip()
+    if "등외" in x:
+        return "등외"
+    return re.sub(r"\(.*$", "", x).strip() or "없음"
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     G = grades()
+    allg = G in ("all", ["all"], ["*"])
     meta = {"fetched_at": dt.datetime.now(KST).isoformat(timespec="minutes"), "market": "서울 가락시장",
-            "source": "서울시농수산식품공사 오픈데이터 법인별 경락가 (6개 청과법인)", "grades": None, "fruits": []}
-    meta["grades"] = G
+            "source": "서울시농수산식품공사 오픈데이터 법인별 경락가 (6개 청과법인)", "grades": "all" if allg else G, "fruits": []}
     total = 0
     for fid, name, box in FRUITS:
         days = {}
         for f in sorted((SRC / fid).glob("20*.json")) if (SRC / fid).exists() else []:
             days.update(json.loads(f.read_text("utf-8")))
-        by = {}  # 단위 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]
+        by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]  ('전체'는 모든 등급 합)
         for d in sorted(days):
             for r in days[d]:
-                if not any(str(r[1]).startswith(g) for g in G):
+                if not allg and not any(str(r[1]).startswith(g) for g in G):
                     continue
                 k, a = float(r[8] or 0), float(r[7] or 0)
                 u = unit_label(r[5])
                 if k <= 0 or not u:
                     continue
-                t = by.setdefault(u, {}).setdefault(d, [0.0, 0.0, {}])
-                t[0] += k
-                t[1] += a
-                v = t[2].setdefault(canon(r[0], name), [0.0, 0.0])
-                v[0] += k
-                v[1] += a
+                for gk in ("전체", gshort(r[1])):
+                    t = by.setdefault(u, {}).setdefault(gk, {}).setdefault(d, [0.0, 0.0, {}])
+                    t[0] += k
+                    t[1] += a
+                    v = t[2].setdefault(canon(r[0], name), [0.0, 0.0])
+                    v[0] += k
+                    v[1] += a
         units = []
-        lastd = max((d for dd in by.values() for d in dd), default="")
+        lastd = max((d for gg in by.values() for d in gg.get("전체", {})), default="")
         cut = (dt.date.fromisoformat(lastd) - dt.timedelta(days=120)).isoformat() if lastd else ""
-        for u, dd in by.items():
-            rows = [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}]
-                    for d, t in sorted(dd.items())]
+        pack = lambda dd: [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}]
+                           for d, t in sorted(dd.items())]
+        for u, gg in by.items():
+            g = {gk: pack(dd) for gk, dd in sorted(gg.items(), key=lambda x: (x[0] != "전체", GORDER.index(x[0]) if x[0] in GORDER else 99))}
+            if not allg:  # 한 등급만 쓸 때는 '전체'와 그 등급이 같으므로 '전체'만 남김
+                g = {"전체": g["전체"]}
+            rows = g["전체"]
             recent = sum(r[1] for r in rows if r[0] >= cut)
-            units.append({"u": u, "kg": unit_kg(u), "days": len(rows), "kg_total": round(sum(r[1] for r in rows)), "_recent": recent, "rows": rows})
+            units.append({"u": u, "kg": unit_kg(u), "days": len(rows), "kg_total": round(sum(r[1] for r in rows)), "_recent": recent, "g": g})
         # 최근 거래가 많은 단위 순서 (거래가 아주 적은 단위는 뒤로)
         units.sort(key=lambda x: (-x["_recent"], -x["kg_total"]))
         for x in units:
             x.pop("_recent")
-        main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "rows": []}
-        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": main["rows"], "units": units}
+        main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "g": {"전체": []}}
+        rows = main["g"]["전체"]
+        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units}
         (OUT / f"{fid}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
-        rows = main["rows"]
+        alld = sorted({r[0] for x in units for r in x["g"]["전체"]})
         meta["fruits"].append({"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": [x["u"] for x in units],
-                               "days": len({r[0] for x in units for r in x["rows"]}),
-                               "first": min((x["rows"][0][0] for x in units), default=None), "last": max((x["rows"][-1][0] for x in units), default=None)})
+                               "grades": sorted({gk for x in units for gk in x["g"]}, key=lambda k: (k != "전체", GORDER.index(k) if k in GORDER else 99)),
+                               "days": len(alld), "first": alld[0] if alld else None, "last": alld[-1] if alld else None})
         total += len(rows)
-        print(f"{fid}: " + ", ".join(f"{x['u']} {x['days']}일" for x in units))
+        print(f"{fid}: " + ", ".join(f"{x['u']} {x['days']}일" for x in units[:6]))
     if total:
         (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), "utf-8")
 

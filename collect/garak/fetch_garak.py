@@ -138,7 +138,18 @@ def unit_kg(uun):
     return v / 1000 if m.group(2).lower() == "g" else v
 
 
+def store_all():
+    return config().get("garak_official", {}).get("grades") in ("all", ["all"], ["*"])
+
+
+def done_name():
+    # 저장 등급 기준이 바뀌면 받은 날 기록도 따로 (모든 등급으로 다시 받아야 하므로)
+    return "_done_all.json" if store_all() else "_done.json"
+
+
 def grade_ok(g):
+    if store_all():
+        return True
     G = config().get("garak_official", {}).get("grades") or ["상"]
     return any(str(g or "").strip().startswith(x) for x in G)
 
@@ -261,9 +272,9 @@ def main():
         for fid in fruits:
             if not (OUT / fid).is_dir():
                 continue
-            dp = OUT / fid / "_done.json"
+            dp = OUT / fid / done_name()
             seen = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
-            first = not dp.exists()
+            first = not dp.exists() and not store_all()
             for mp in sorted((OUT / fid).glob("20*.json")):
                 raw = json.loads(mp.read_text("utf-8"))
                 if first:
@@ -285,7 +296,7 @@ def main():
             break
         for fid, names in fruits.items():
             mp = OUT / fid / f"{d:%Y-%m}.json"
-            dp = OUT / fid / "_done.json"
+            dp = OUT / fid / done_name()
             done = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
             in_raw = d >= today - dt.timedelta(days=RAW_DAYS) and d <= today
             if backfill and d.isoformat() in done and not (in_raw and not (OUT / fid / "raw" / f"{d.isoformat()}.json").exists()):
