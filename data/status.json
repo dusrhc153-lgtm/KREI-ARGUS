@@ -31,13 +31,13 @@
   "last_ok": "2026-12-21T14:50+09:00"
  },
  "weather": {
-  "last_run": "2026-12-21T16:56+09:00",
+  "last_run": "2026-12-21T17:26+09:00",
   "ok": true,
-  "message": "ASOS 0일 · AWS 0일 보관, 호출 32회 · 확인 필요: ASOS 연속 실패로 중단: kma_sfcdd3.php 호출 실패 (4번): URLError / AWS 연속 실패로 중단: sfc_aws_day.php 호출 실패 (4번): URLError",
+  "message": "접속 확인: ASOS 기간조회 97줄, ASOS 일자료 97줄, AWS 일자료 735줄, AWS 매시 활용신청 필요",
   "enabled": true,
   "data_end": "",
   "data_start": "",
-  "last_ok": "2026-12-21T16:56+09:00"
+  "last_ok": "2026-12-21T17:26+09:00"
  },
  "garak_grade": {
   "last_run": "2026-12-21T14:51+09:00",
