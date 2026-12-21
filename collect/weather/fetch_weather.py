@@ -36,6 +36,11 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = os.path.join(ROOT, 'data', 'weather')
 BASE = 'https://apihub.kma.go.kr/api/typ01/url/'
+try:  # 회원 유형에 따라 API허브 호출 주소(도메인)가 다를 수 있어 설정으로 바꿀 수 있게 함
+    with open(os.path.join(ROOT, 'config', 'sources.json'), encoding='utf-8') as _f:
+        BASE = (json.load(_f).get('weather', {}).get('base_url') or BASE).rstrip('/') + '/'
+except (OSError, ValueError):
+    pass
 KST = dt.timezone(dt.timedelta(hours=9))
 
 # ── ASOS (kma_sfcdd3) 열 번호 → 저장 열 ───────────────────────────
@@ -261,6 +266,7 @@ def main():
     end = dt.date.fromisoformat(a.end) if a.end else yesterday
 
     if a.probe:
+        log(f'호출 주소: {BASE}')
         D = ymd(end)
         tx = kma('kma_sfcdd3.php', {'tm1': D, 'tm2': D, 'stn': 0, 'disp': 0})
         r = rows(tx)
