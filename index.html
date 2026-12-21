@@ -488,7 +488,7 @@ async function load(){
  try{
   const r=await fetch("data/price/meta.json",{cache:"no-cache"});if(!r.ok)throw 0;meta=await r.json();
   const all=await Promise.all(FRUITS.map(([id])=>fetch(`data/price/${id}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{rows:[]})));
-  FRUITS.forEach(([id,n,b],i)=>store[id]={id,name:n,box_kg:b,...all[i]});
+  FRUITS.forEach(([id,n,b],i)=>{store[id]={id,name:n,box_kg:b,...all[i]};for(const t of store[id].units||[{rows:store[id].rows||[]}]){const l=t.rows.at(-1)?.[0];if(l&&l>LASTD)LASTD=l}});
   if(!Object.values(store).some(s=>s.rows?.length))throw 0;
  }catch(e){sample=true;makeSample()}
  $("sampleBar").hidden=!sample;
@@ -498,7 +498,8 @@ async function load(){
 
 /* ── 포장 단위(단량): 같은 품종도 10kg·5kg 값이 달라 합치지 않고 하나를 골라 봅니다 ── */
 function unitsOf(id){return store[id]?.units||[]}
-const vtot=(rows,v,n=320)=>{let t=0;for(const r of rows.slice(-n))t+=v?(r[3]?.[v]?.[0]||0):r[1];return t};
+let LASTD="";// 모든 자료 중 가장 늦은 날짜 (단위 고르기 기준)
+const vtot=(rows,v,days=120)=>{const from=LASTD&&days<1e4?new Date(Date.parse(LASTD)-days*864e5).toISOString().slice(0,10):"";let t=0;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(r[0]<from)break;t+=v?(r[3]?.[v]?.[0]||0):r[1]}return t};
 // 품종별로 고른 무게 단위. 고른 적 없거나 그 품종 거래가 없는 단위면 최근 거래가 가장 많은 단위
 function unitFor(id,v=""){const U=unitsOf(id);if(!U.length)return null;st.usel??={};
  const has=U.filter(t=>vtot(t.rows,v,100000)>0);const pick=U.find(t=>t.u===st.usel[id+"|"+v]&&has.includes(t));if(pick)return pick;
@@ -557,7 +558,8 @@ function buckets(id,variety,u,count,all=false){
    const c=val(cur,u,false);
    const prevYears=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,e,u,k);const S=sum(D,a,b);return val(S,u,u==="day")});
    out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
-    pn:normal(prevYears.map(x=>x.p)),vn:normal(prevYears.map(x=>x.v)),ny:prevYears.filter(x=>x.p!=null).length});
+    ny:prevYears.filter(x=>x.p!=null).length});
+   const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
   }
   s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
  }
@@ -740,7 +742,7 @@ function render(){
  $("heroName").textContent=name+(st.variety?` · ${vn(st.variety)}`:"")+(UC?` ${UC}`:"");
  if(!b){$("bigPrice").textContent="자료 없음";$("boxLine").textContent="";$("pricePills").innerHTML="";$("period").textContent="";$("volNum").textContent="–";$("volPills").innerHTML=""}
  else{
-  $("period").textContent=`${longLabel(b,u)}${b.ny<5?` · 평년 ${b.ny}년 평균`:""}`;
+  $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
   $("boxLine").textContent=`${BASIS} · kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn));

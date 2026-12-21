@@ -83,10 +83,12 @@ def main():
                 v[0] += k
                 v[1] += a
         units = []
+        lastd = max((d for dd in by.values() for d in dd), default="")
+        cut = (dt.date.fromisoformat(lastd) - dt.timedelta(days=120)).isoformat() if lastd else ""
         for u, dd in by.items():
             rows = [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}]
                     for d, t in sorted(dd.items())]
-            recent = sum(r[1] for r in rows[-120:])
+            recent = sum(r[1] for r in rows if r[0] >= cut)
             units.append({"u": u, "kg": unit_kg(u), "days": len(rows), "kg_total": round(sum(r[1] for r in rows)), "_recent": recent, "rows": rows})
         # 최근 거래가 많은 단위 순서 (거래가 아주 적은 단위는 뒤로)
         units.sort(key=lambda x: (-x["_recent"], -x["kg_total"]))
