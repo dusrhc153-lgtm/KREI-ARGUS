@@ -70,6 +70,10 @@ dialog[open]{animation:dlg 0.4s cubic-bezier(.2,.8,.2,1)}
 .tip b{display:block;margin-bottom:2px}
 .volnum{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
 .volnum small{font-size:15px;color:var(--mute);font-weight:600;margin-left:3px}
+.ax{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.ax th{position:sticky;top:0;background:#e3f1f8;color:var(--ink);font-weight:600;padding:6px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ax td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
+.ax td.r{text-align:right}.ax td.l{text-align:left}
 .gkhead{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.gkhead b{font-size:26px;letter-spacing:-.5px}.gkhead span{color:var(--mute);font-size:14px}
 #gkTab button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.08);color:var(--ink)}
 .vrow{display:grid;grid-template-columns:minmax(0,124px) minmax(0,1fr) 64px 46px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
@@ -267,6 +271,16 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="eyebrow" id="varTitle">품종별</div>
    <h2 style="font-size:18px">품종별 거래량과 가격</h2>
    <div id="varList"></div>
+  </div>
+  <div class="card" id="axCard" hidden>
+   <div class="eyebrow" id="axWhen">서울 가락시장 · 경매 결과</div>
+   <h2 style="font-size:18px">경매 결과 <small class="eyebrow" id="axCount"></small></h2>
+   <div class="chiprow" id="axDays" role="group" aria-label="날짜" style="margin:6px 0 6px"></div>
+   <div class="chiprow" id="axGrade" role="group" aria-label="등급" style="margin:0 0 8px"></div>
+   <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="axMine"> 고른 품종·무게 단위만</label>
+   <div class="scroll" style="max-height:520px;overflow:auto"><table class="ax" id="axTbl"></table></div>
+   <div class="btns" style="margin-top:10px"><button class="btn" id="axCsv" type="button">이 날 경매 결과 CSV</button></div>
+   <p class="eyebrow" style="margin:8px 0 0">서울시농수산식품공사 오픈데이터 경락 건 그대로(모든 등급). 경락은 단위(한 상자)당 값입니다. 최근 약 두 달만 보관합니다.</p>
   </div>
   <div class="card" id="gkCard" hidden>
    <div class="eyebrow" id="gkWhen">가락시장 공사 · 법인별 경락가</div>
@@ -721,7 +735,7 @@ async function renderGarak(){const id=st.fruit,f=fruitOf(id,st.variety),[,name,b
  const T=sum(rows);const prev=days[days.indexOf(gkSt.day)+1],P=prev?sum(D[prev].filter(r=>gradeOk(r)&&uok(r)&&(!want||gvCanon(r[0],name)===want))):null;
  $("gkWhen").textContent=`서울 가락시장 · ${gradeTxt()}${U?` · ${U}`:""} · ${gkSt.day}${want?` · ${vn(st.variety)}`:""}`;
  $("gkHead").innerHTML=T.p?`<b>${fmt(T.p*box)}<small style="font-size:14px;font-weight:500"> 원 / ${U||box+"kg"}</small></b><span>kg당 ${fmt(T.p)}원 · 거래 ${fmt(T.k/1000,1)}톤</span>${P&&P.p?pill("전 거래일",pct(T.p,P.p)):""}`:`<span>이날 ${want?"이 품종 ":""}거래가 없습니다</span>`;
- const key={ddd:r=>r[1]||"미상",corp:r=>r[2]||"미상",sangi:r=>sangiShort(r[3]),var:r=>gvCanon(r[0],name)}[gkSt.tab];
+ const key={ddd:r=>r[1]||"미상",corp:r=>CORPN(r[2])||"미상",sangi:r=>sangiShort(r[3]),var:r=>gvCanon(r[0],name)}[gkSt.tab];
  const g={};for(const r of rows){(g[key(r)]??=[]).push(r)}
  let list=Object.entries(g).map(([k,rs])=>[k,sum(rs)]).filter(x=>x[1].k>0);
  if(gkSt.tab==="ddd")list.sort((a,b)=>{const n=s=>+(s.match(/(\d+)등/)||[0,9])[1];return n(a[0])-n(b[0])});else list.sort((a,b)=>b[1].k-a[1].k);
@@ -731,6 +745,30 @@ async function renderGarak(){const id=st.fruit,f=fruitOf(id,st.variety),[,name,b
 $("gkDays").onclick=e=>{const b=e.target.closest("button");if(b){gkSt.day=b.dataset.d;renderGarak()}};
 $("gkTab").onclick=e=>{const b=e.target.closest("button");if(!b)return;gkSt.tab=b.dataset.g;$("gkTab").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderGarak()};
 
+/* ── 경매 결과 (원자료 그대로) ── */
+const AX={idx:{},day:{}},axSt={day:null,grade:"",mine:false};
+const CORPN=n=>({"동부팜청과":"동화청과"})[n]||n;
+async function axIdx(id){if(AX.idx[id])return AX.idx[id];try{const r=await fetch(`data/garak/${id}/raw/_index.json`,{cache:"no-cache"});AX.idx[id]=r.ok?await r.json():[]}catch(e){AX.idx[id]=[]}return AX.idx[id]}
+async function axDay(id,d){const k=id+d;if(AX.day[k])return AX.day[k];try{const r=await fetch(`data/garak/${id}/raw/${d}.json`,{cache:"no-cache"});AX.day[k]=r.ok?await r.json():[]}catch(e){AX.day[k]=[]}return AX.day[k]}
+function axRows(id,rows){const name=FRUITS.find(f=>f[0]===id)[1],want=st.variety?gvCanon(st.variety,name):null,U=unitTxt(id,st.variety);
+ return rows.filter(r=>(!axSt.grade||String(r[3]).startsWith(axSt.grade))&&(!axSt.mine||((!want||gvCanon(r[1],name)===want)&&(!U||ulab(r[2])===U))))}
+async function renderAx(){const id=st.fruit,days=(await axIdx(id)).slice().reverse();if(st.fruit!==id)return;$("axCard").hidden=!days.length;if(!days.length)return;
+ if(!days.includes(axSt.day))axSt.day=days[0];const all=await axDay(id,axSt.day);if(st.fruit!==id)return;
+ $("axDays").innerHTML=days.slice(0,14).map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===axSt.day}">${+d.slice(5,7)}/${+d.slice(8)}</button>`).join("");
+ const gs=[...new Set(all.map(r=>String(r[3]).replace(/\(.*$/,"")))].sort((a,b)=>"특상보5등9없".indexOf(a[0])-"특상보5등9없".indexOf(b[0]));
+ if(axSt.grade&&!gs.includes(axSt.grade))axSt.grade="";
+ $("axGrade").innerHTML=[["","전체 등급"],...gs.map(g=>[g,g])].map(([g,t])=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===axSt.grade}">${esc(t)}</button>`).join("");
+ $("axMine").checked=axSt.mine;
+ const rows=axRows(id,all),name=FRUITS.find(f=>f[0]===id)[1];
+ $("axWhen").textContent=`[일자] ${axSt.day} · 서울 가락시장 · 경매 결과`;$("axCount").textContent=`${fmt(rows.length)}건`;
+ $("axTbl").innerHTML=`<thead><tr><th>법인</th><th>품목</th><th>품종</th><th>단위</th><th>등급</th><th>수량</th><th>경락</th><th>출하지</th><th>친환경구분</th></tr></thead><tbody>`+
+  (rows.slice(0,600).map(r=>`<tr><td>${esc(CORPN(r[0]))}</td><td>${name}</td><td class="l">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="r">${fmt(r[4])}</td><td class="r">${fmt(r[5])}</td><td class="l">${esc(r[6])}</td><td>${esc(r[7])}</td></tr>`).join("")||`<tr><td colspan="9">이 조건의 경매 건이 없습니다</td></tr>`)+`</tbody>`;
+}
+$("axDays").onclick=e=>{const b=e.target.closest("button");if(b){axSt.day=b.dataset.d;renderAx()}};
+$("axGrade").onclick=e=>{const b=e.target.closest("button");if(b){axSt.grade=b.dataset.g;renderAx()}};
+$("axMine").onchange=e=>{axSt.mine=e.target.checked;renderAx()};
+$("axCsv").onclick=async()=>{const id=st.fruit,name=FRUITS.find(f=>f[0]===id)[1],rows=axRows(id,await axDay(id,axSt.day));
+ download(`가락_경매결과_${name}_${axSt.day}.csv`,[["일자","법인","품목","품종","단위","등급","수량","경락(원)","출하지","친환경구분"],...rows.map(r=>[axSt.day,CORPN(r[0]),name,r[1],r[2],r[3],r[4],r[5],r[6],r[7]])])};
 function render(){
  if(!fruitOf(st.fruit))st.fruit=FRUITS[0][0];const id=st.fruit,name=FRUITS.find(f=>f[0]===id)[1];
  const u=st.unit,unitWord={day:"일",week:"주",month:"달"}[u];
@@ -745,7 +783,7 @@ function render(){
  $("unitBar").innerHTML=US.map(t=>`<button type="button" data-u="${esc(t.u)}" aria-pressed="${t.u===UC}">${esc(t.u)} <small>${fmt(dcount(t))}일</small></button>`).join("");
  $("varBar").innerHTML=`<button type="button" data-v="" aria-pressed="${!st.variety}">전체</button>`+vars.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===st.variety}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("");
  renderList();
- $("heroImg").src=VIMG(id,st.variety);renderGarak();syncFav();
+ $("heroImg").src=VIMG(id,st.variety);renderGarak();renderAx();syncFav();
  cur=buckets(id,st.variety,u,+st.span);
  const b=cur.at(-1),prev=cur.at(-2);
  $("heroName").textContent=name+(st.variety?` · ${vn(st.variety)}`:"")+(UC?` ${UC}`:"");
@@ -850,14 +888,14 @@ function dRange(){const L=lastDay();if(!isFinite(L))return[0,-1];
  return[from,to]}
 function dRows(limit){
  const {u,fruits}=st.d,[from,to]=dRange(),cmp=st.d.cmp,out=[];
- const head=["품목","품종","포장 단위","기간 단위","시작일","끝일","가격(원/kg)","거래량(kg)"].concat(cmp?["전년 가격","평년 가격","가격 전년비(%)","가격 평년비(%)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"]:[]);
+ const head=["품목","품종","등급","포장 단위","기간 단위","시작일","끝일","가격(원/상자)","가격(원/kg)","거래량(상자)","거래량(kg)"].concat(cmp?["전년 가격(원/상자)","평년 가격(원/상자)","가격 전년비(%)","가격 평년비(%)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"]:[]);
  for(const [id,name0] of FRUITS){if(!fruits.includes(id))continue;const name=name0;
   let vars=[""];if(st.d.vm==="sel")vars=[(st.vsel||{})[id]||""];if(st.d.vm==="each"){const t={};for(const r of allRows(id)){const n=dn(r[0]);if(n<from||n>to)continue;for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0]}vars=Object.keys(t).sort((a,b)=>t[b]-t[a])}
   for(const v of vars){const D=daily(id,v);if(D.last==null)continue;
    for(let s=bucketStart(from,u);s<=to;s=nextStart(s,u)){
     const b=bucketAt(D,Math.max(s,from),u,Math.min(to,D.last));if(!b||b.empty)continue;
-    const row=[name,v?vn(v):"전체",unitTxt(id,v),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),r1(b.p),r1(b.v)];
-    if(cmp)row.push(r1(b.py),r1(b.pn),r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy)));
+    const bx=boxOf(id,v),row=[name,v?vn(v):"전체",gradeTxt(),unitTxt(id,v),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),Math.round(b.p*bx),r1(b.p),Math.round(b.v/bx),r1(b.v)];
+    if(cmp)row.push(b.py!=null?Math.round(b.py*bx):"",b.pn!=null?Math.round(b.pn*bx):"",r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy)));
     out.push(row);if(limit&&out.length>=limit)return[head,out]}}}
  return[head,out]}
 function renderData(){

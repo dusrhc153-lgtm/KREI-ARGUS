@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "garak"
 URL = "http://www.garak.co.kr/homepage/publicdata/dataJsonOpen.do"
 KST = dt.timezone(dt.timedelta(hours=9))
-BUBIN = {"11000101": "서울청과", "11000102": "농협", "11000103": "중앙청과", "11000104": "동부팜청과", "11000105": "한국청과", "11000106": "대아청과"}
+BUBIN = {"11000101": "서울청과", "11000102": "농협", "11000103": "중앙청과", "11000104": "동화청과", "11000105": "한국청과", "11000106": "대아청과"}
 FRUITS = {"apple": ["사과"], "pear": ["배"], "grape": ["포도"], "peach": ["복숭아"], "mandarin": ["감귤"], "sweetpers": ["단감"]}
 PAGE = 1000
 calls = 0
@@ -178,6 +178,35 @@ def compact(rows):
     return [[*k, round(v[0], 1), round(v[1]), round(v[2], 1)] for k, v in sorted(g.items(), key=lambda x: -x[1][1])]
 
 
+RAW_DAYS = 62  # 최근 이만큼은 경매 한 건 한 건(모든 등급)을 그대로 남겨 '경매 결과' 표로 보여줌
+
+
+def raw_rows(rows):
+    """공사 '경매 결과' 표와 같은 순서: [법인, 품종, 단위, 등급, 수량, 경락(원/단위), 출하지, 친환경구분]"""
+    out = []
+    for r in sorted(rows, key=lambda r: (str(r.get("CORP_NM") or ""), int(r.get("ROWNO") or 0))):
+        try:
+            qty, price = float(r.get("QTY") or 0), float(str(r.get("PPRICE") or 0).replace(",", ""))
+        except ValueError:
+            continue
+        nm = str(r.get("CORP_NM") or "").strip()
+        out.append([{"동부팜청과": "동화청과"}.get(nm, nm), str(r.get("PUMJONG") or "").strip(), str(r.get("UUN") or "").strip(),
+                    str(r.get("DDD") or "").strip(), qty if qty % 1 else int(qty), int(price) if price % 1 == 0 else price,
+                    str(r.get("SSANGI") or "").strip(), str(r.get("INJUNG_GUBUN") or "").strip()])
+    return out
+
+
+def save_raw(fid, d, rows, today):
+    rd = OUT / fid / "raw"
+    rd.mkdir(parents=True, exist_ok=True)
+    (rd / f"{d.isoformat()}.json").write_text(json.dumps(raw_rows(rows), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    cut = (today - dt.timedelta(days=RAW_DAYS)).isoformat()
+    for f in rd.glob("20*.json"):
+        if f.stem < cut:
+            f.unlink()
+    (rd / "_index.json").write_text(json.dumps(sorted(f.stem for f in rd.glob("20*.json")), separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     conf = config().get("garak_official", {})
     gid, gpw = os.environ.get("GARAK_ID", "").strip(), os.environ.get("GARAK_PW", "").strip()
@@ -258,7 +287,8 @@ def main():
             mp = OUT / fid / f"{d:%Y-%m}.json"
             dp = OUT / fid / "_done.json"
             done = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
-            if backfill and d.isoformat() in done:
+            in_raw = d >= today - dt.timedelta(days=RAW_DAYS) and d <= today
+            if backfill and d.isoformat() in done and not (in_raw and not (OUT / fid / "raw" / f"{d.isoformat()}.json").exists()):
                 continue
             try:
                 rows = [r for nm in names for r in day_fetch(gid, gpw, d, nm)]
@@ -273,6 +303,8 @@ def main():
                 print(fails[-1])
                 continue
             mp.parent.mkdir(parents=True, exist_ok=True)
+            if in_raw:
+                save_raw(fid, d, rows, today)
             month = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
             month = {k: [r for r in v if grade_ok(r[1])] for k, v in month.items()}
             month = {k: v for k, v in month.items() if v}
