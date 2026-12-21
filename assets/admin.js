@@ -197,12 +197,15 @@
         <div class="msg">${esc(msg)}</div></div>`;
     }).join("");
     $("adSaveCfg").disabled = ro;
-    $("adSecrets").innerHTML = Object.entries(SECRETS).map(([name, [label, url]]) => {
+    const rp = repo || store.get(RP) || guessRepo();
+    const ghNew = n => rp ? `https://github.com/${rp}/settings/secrets/actions/new?name=${encodeURIComponent(n)}` : "";
+    $("adSecrets").innerHTML = (on ? "" : `<p class="eyebrow" style="margin:0 0 10px">키를 붙여 넣은 뒤 <b>저장</b>을 누르면, 위 'GitHub 연결'이 안 돼 있을 때는 연결부터 안내합니다. 토큰 없이 넣으려면 각 키 아래 <b>GitHub 화면에서 바로 넣기</b>를 누르세요(Name 칸에 아래 영문 이름을 그대로 넣습니다).</p>`) +
+      Object.entries(SECRETS).map(([name, [label, url]]) => {
       const set = secretsSet && secretsSet[name];
-      return `<div class="sec"><div class="h"><span><b>${esc(label)}</b> <code>${name}</code></span><span class="eyebrow">${!on ? "–" : secretsSet == null ? "확인 불가" : set ? `저장됨 · ${esc(when(set))}` : "없음"}</span></div>
-        <div class="row2"><input type="password" autocomplete="new-password" data-sec="${name}" placeholder="${set ? "새 값으로 바꾸기" : "값 붙여넣기"}"${ro ? " disabled" : ""} aria-label="${esc(label)}">
-        <button class="btn primary" type="button" data-save="${name}"${ro ? " disabled" : ""}>저장</button><button class="btn" type="button" data-del="${name}"${ro || !set ? " disabled" : ""}>삭제</button></div>
-        <div class="eyebrow" style="margin-top:4px"><a href="${url}" target="_blank" rel="noopener">발급받는 곳 ›</a></div></div>`;
+      return `<div class="sec"><div class="h"><span><b>${esc(label)}</b> <code>${name}</code></span><span class="eyebrow">${!on ? "연결하면 저장 여부가 보입니다" : secretsSet == null ? "확인 불가" : set ? `저장됨 · ${esc(when(set))}` : "없음"}</span></div>
+        <div class="row2"><input type="password" autocomplete="new-password" data-sec="${name}" placeholder="${set ? "새 값으로 바꾸기" : "값 붙여넣기"}" aria-label="${esc(label)}">
+        <button class="btn primary" type="button" data-save="${name}">저장</button><button class="btn" type="button" data-del="${name}"${ro || !set ? " disabled" : ""}>삭제</button></div>
+        <div class="eyebrow" style="margin-top:4px"><a href="${url}" target="_blank" rel="noopener">발급받는 곳 ›</a>${rp ? ` · <a href="${ghNew(name)}" target="_blank" rel="noopener">GitHub 화면에서 바로 넣기 ›</a>` : ""}</div></div>`;
     }).join("");
     document.querySelectorAll("[data-run]").forEach(b => b.disabled = ro);
     $("adBackfillGo").disabled = ro; document.querySelectorAll("[data-wx]").forEach(b => b.disabled = ro);
@@ -225,6 +228,10 @@
     if (s) {
       const inp = document.querySelector(`[data-sec="${s.dataset.save}"]`), v = inp.value.trim();
       if (!v) return toast("값을 넣어 주세요");
+      if (!connected()) {
+        $("adToken").scrollIntoView({ behavior: "smooth", block: "center" }); $("adToken").focus();
+        return toast("먼저 위에서 GitHub 토큰으로 '연결'을 눌러 주세요. 붙여 넣은 키는 그대로 남아 있습니다");
+      }
       s.disabled = true;
       try { await saveSecret(s.dataset.save, v); inp.value = ""; await loadSecrets(); render(); toast(`${s.dataset.save} 저장했습니다`); }
       catch (err) { toast("저장 실패: " + err.message); s.disabled = false; }
