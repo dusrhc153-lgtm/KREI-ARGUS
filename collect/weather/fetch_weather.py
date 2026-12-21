@@ -28,6 +28,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -86,6 +87,17 @@ def kma(endpoint, params, tries=4):
                     msg = '인증키가 틀렸거나 이 API 활용신청이 아직 승인되지 않았습니다'
                 raise SystemExit(f'{endpoint}: 기상청 API허브 오류 - {msg}')
             return text
+        except urllib.error.HTTPError as e:  # 오류 본문에 이유가 옴 (키 오류, 미신청 API, 호출 한도)
+            body = ''
+            try:
+                body = e.read().decode('utf-8', errors='replace')
+                body = json.loads(body).get('result', {}).get('message', body)
+            except Exception:
+                pass
+            body = ' '.join(str(body).split())[:160].replace(key, '***')
+            last = f'HTTP {e.code} {body}'
+            if e.code in (401, 403):
+                raise SystemExit(f'{endpoint}: 기상청 API허브 거부 (HTTP {e.code}) - {body or "인증키가 틀렸거나 이 API 활용신청이 안 되어 있습니다"}')
         except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 종류만 남김
             last = e.__class__.__name__
     raise RuntimeError(f'{endpoint} 호출 실패 ({tries}번): {last}')
