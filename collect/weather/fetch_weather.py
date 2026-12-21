@@ -65,6 +65,12 @@ MIN_HOURS = 18
 ASOS_NAMES = {'90': '속초', '93': '북춘천', '95': '철원', '98': '동두천', '99': '파주', '100': '대관령', '101': '춘천', '102': '백령도', '104': '북강릉', '105': '강릉', '106': '동해', '108': '서울', '112': '인천', '114': '원주', '115': '울릉도', '119': '수원', '121': '영월', '127': '충주', '129': '서산', '130': '울진', '131': '청주', '133': '대전', '135': '추풍령', '136': '안동', '137': '상주', '138': '포항', '140': '군산', '143': '대구', '146': '전주', '152': '울산', '155': '창원', '156': '광주', '159': '부산', '162': '통영', '165': '목포', '168': '여수', '169': '흑산도', '170': '완도', '172': '고창', '174': '순천', '175': '진도', '177': '홍성', '184': '제주', '185': '고산', '188': '성산', '189': '서귀포', '192': '진주', '201': '강화', '202': '양평', '203': '이천', '211': '인제', '212': '홍천', '216': '태백', '217': '정선군', '221': '제천', '226': '보은', '232': '천안', '235': '보령', '236': '부여', '238': '금산', '239': '세종', '243': '부안', '244': '임실', '245': '정읍', '247': '남원', '248': '장수', '251': '고창군', '252': '영광군', '253': '김해시', '254': '순창군', '255': '북창원', '257': '양산시', '258': '보성군', '259': '강진군', '260': '장흥', '261': '해남', '262': '고흥', '263': '의령군', '264': '함양군', '266': '광양시', '268': '진도군', '271': '봉화', '272': '영주', '273': '문경', '276': '청송군', '277': '영덕', '278': '의성', '279': '구미', '281': '영천', '283': '경주시', '284': '거창', '285': '합천', '288': '밀양', '289': '산청', '294': '거제', '295': '남해'}
 
 CALLS = {'n': 0}
+T0 = time.time()
+TIME_BUDGET = float(os.environ.get('TIME_BUDGET_MIN', 100)) * 60   # 워크플로 제한(120분) 전에 저장하고 끝냄
+
+
+def out_of_time():
+    return time.time() - T0 > TIME_BUDGET
 NOTES = []          # 상태에 남길 안내 (예: 활용신청 안 된 API)
 
 
@@ -178,7 +184,12 @@ def fetch_asos(d1, d2):
     if not ASOS_MODE['range']:
         res = {}
         for d in daterange(d1, d2):
-            for stn, v in asos_day(d).items():
+            try:
+                day = asos_day(d)
+            except RuntimeError as e:      # 하루 실패는 건너뛰고 다음 실행 때 다시 받음
+                log(f'  ASOS {d} 실패: {e}')
+                continue
+            for stn, v in day.items():
                 res.setdefault(stn, {}).update(v)
         return res
     try:
@@ -366,35 +377,65 @@ def main():
                     chunks.append((s, prev))
                     s = d
                 prev = d
-            got = {}
+            fetched, fails = set(), 0
             for c1, c2 in chunks:
-                for stn, v in fetch_asos(c1, c2).items():
-                    got.setdefault(stn, {}).update(v)
-                log(f'  ASOS {c1}~{c2} 완료 (누적 호출 {CALLS["n"]})')
-            for stn, v in got.items():
-                merge_station(os.path.join(DATA, 'asos', f'{stn}.csv'), ASOS_FIELDS, v)
-                stations['asos'].setdefault(stn, {})
-            fetched = {d for v in got.values() for d in v}
+                if out_of_time():
+                    log('  시간이 다 돼서 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
+                    break
+                try:
+                    got = fetch_asos(c1, c2)
+                except RuntimeError as e:
+                    fails += 1
+                    log(f'  ASOS {c1}~{c2} 실패: {e}')
+                    if fails >= 3:
+                        NOTES.append(f'ASOS 연속 실패로 중단: {e}')
+                        break
+                    continue
+                fails = 0
+                for stn, v in got.items():       # 구간마다 바로 저장 (중간에 끊겨도 받은 만큼 남음)
+                    merge_station(os.path.join(DATA, 'asos', f'{stn}.csv'), ASOS_FIELDS, v)
+                    stations['asos'].setdefault(stn, {})
+                fetched |= {d for v in got.values() for d in v}
+                done[net] = sorted(have | fetched)
+                save_json(done_path, done, compact=True)
+                log(f'  ASOS {c1}~{c2} 저장 (누적 호출 {CALLS["n"]})')
         else:
-            got_days = {}
+            got_days, fetched, fails = {}, set(), 0
+
+            def flush():
+                per_stn = {}
+                for dd, v in got_days.items():
+                    for stn, rec in v.items():
+                        per_stn.setdefault(stn, {})[dd] = rec
+                for stn, v in per_stn.items():
+                    merge_station(os.path.join(DATA, 'aws', f'{stn}.csv'), AWS_FIELDS, v)
+                fetched.update(dd for dd, v in got_days.items() if len(v) > 50)
+                got_days.clear()
+                done[net] = sorted(have | fetched)
+                save_json(done_path, done, compact=True)
+
             for d in sorted(need):
+                if out_of_time():
+                    log('  시간이 다 돼서 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
+                    break
+                if len(got_days) >= 30:
+                    flush()
                 try:
                     got_days[d.isoformat()] = fetch_aws_day(d, meta, hourly=not a.no_hourly)
+                    fails = 0
                     log(f'  AWS {d} {len(got_days[d.isoformat()])}지점 (누적 호출 {CALLS["n"]})')
                 except KmaDenied as e:
                     denied_note('AWS(sfc_aws_day/awsh)', e)
                     break
                 except RuntimeError as e:
+                    fails += 1
                     log(f'  AWS {d} 실패: {e}')
-            per_stn = {}
-            for d, v in got_days.items():
-                for stn, rec in v.items():
-                    per_stn.setdefault(stn, {})[d] = rec
-            for stn, v in per_stn.items():
-                merge_station(os.path.join(DATA, 'aws', f'{stn}.csv'), AWS_FIELDS, v)
-            fetched = {d for d, v in got_days.items() if len(v) > 50}
-        done[net] = sorted(have | fetched)
-        save_json(done_path, done, compact=True)
+                    if fails >= 5:
+                        NOTES.append(f'AWS 연속 실패로 중단: {e}')
+                        break
+                    continue
+                fails = 0
+            flush()
 
     # 지점 정보: AWS 응답의 위경도·이름. ASOS 지점도 같은 번호로 AWS 목록에 있음.
     for stn, m in meta.items():
