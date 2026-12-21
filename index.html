@@ -217,6 +217,9 @@ body[data-mode=list] #v-home .main{display:none!important}body[data-mode=detail]
 .vsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
 .vsplit h4{margin:4px 0 2px;font-size:12px;color:var(--mute);font-weight:600}
 .tile.empty{cursor:default;grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.6}
+.repbtn{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--ink2)}
+.repbtn[aria-pressed=true]{background:var(--accent);color:#fff}
+.pill.thin{background:#fff4e5;color:#b45309}
 .star{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
 .star svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
 .star[aria-pressed=true] svg{fill:#f5b400;stroke:#f5b400}
@@ -242,7 +245,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="main" id="detail">
   <div class="card">
    <div class="pick"><div class="chiprow" id="fruitBar" role="group" aria-label="품목"></div><div class="chiprow" id="varBar" role="group" aria-label="품종"></div><div class="chiprow" id="unitBar" role="group" aria-label="무게 단위"></div></div>
-   <div class="hero-top"><a class="back" href="#home" aria-label="시세 목록으로">‹</a><img class="ava" id="heroImg" alt=""><div class="t"><b id="heroName">불러오는 중…</b><span class="eyebrow" id="period"></span></div><button class="star" id="favBtn" type="button" aria-pressed="false" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg></button></div>
+   <div class="hero-top"><a class="back" href="#home" aria-label="시세 목록으로">‹</a><img class="ava" id="heroImg" alt=""><div class="t"><b id="heroName">불러오는 중…</b><span class="eyebrow" id="period"></span></div><button class="repbtn" id="repBtn" type="button" aria-pressed="false" title="홈 화면 '전체 품목'에 이 품종을 대표로 보여줍니다">대표</button><button class="star" id="favBtn" type="button" aria-pressed="false" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg></button></div>
    <div class="big" id="bigPrice">–</div>
    <div class="eyebrow" id="boxLine"></div>
    <div class="pills" id="pricePills"></div>
@@ -590,13 +593,16 @@ st.fav??=[];st.groups??=[];st.grp??="all";
 const keyOf=(id,v)=>`${id}|${v||""}`;
 const parseKey=k=>{const [id,v]=k.split("|");return[id,v||""]};
 const fruitOf=(id,v="")=>{const f=FRUITS.find(f=>f[0]===id);return f&&[f[0],f[1],boxOf(id,v)]};
-function groupItems(g){if(g==="all")return FRUITS.map(f=>keyOf(f[0],""));if(g==="fav")return st.fav;const x=st.groups[+g.slice(1)];return x?x.items:[]}
+st.rep??={};
+// 홈 '전체 품목'에 보일 품종: 대표로 정한 품종 → 즐겨찾기한 첫 품종 → 품목 전체
+const repOf=id=>st.rep[id]??(st.fav.map(parseKey).find(([f,v])=>f===id&&v)||[])[1]??"";
+function groupItems(g){if(g==="all")return FRUITS.map(f=>keyOf(f[0],repOf(f[0])));if(g==="fav")return st.fav;const x=st.groups[+g.slice(1)];return x?x.items:[]}
 function tile(k,i=0){
  const [id,v]=parseKey(k),f=fruitOf(id,v);if(!f)return"";const [,name0,box]=f,name=name0;
  const bs=buckets(id,v,"week",26),b=bs.at(-1),py=b&&pct(b.p,b.py),pn=b&&pct(b.p,b.pn);
  return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):""}</b><small>${b?`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial?" 진행 중":""}`:"자료 없음"}</small></span></span>
   <span class="p">${b?fmt(b.p*box):"–"}<small>원/${esc(unitTxt(id,v)||box+"kg")}</small></span>
-  <span class="pills">${pill("전년",py)}${pill("평년",pn)}</span>
+  <span class="pills">${pill("전년",py)}${pill("평년",pn)}${thinPill(b,box)}</span>
   <span class="tv"><span>거래량 <b>${b?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(bs,(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
 function renderList(){
  if(st.grp!=="all"&&st.grp!=="fav"&&!st.groups[+st.grp.slice(1)])st.grp="all";
@@ -616,7 +622,10 @@ $("lockGo").onclick=()=>{location.hash="lock"};
 $("grpBar").onclick=e=>{const b=e.target.closest("button");if(b){st.grp=b.dataset.g;save();renderList()}};
 $("cards").onclick=e=>{const t=e.target.closest(".tile[data-k]");if(!t)return;const [id,v]=parseKey(t.dataset.k);st.vsel??={};st.vsel[id]=v;if(location.hash==="#fruit-"+id)route();else location.hash="fruit-"+id};
 $("favBtn").onclick=()=>{const k=keyOf(st.fruit,st.variety),i=st.fav.indexOf(k);if(i>=0)st.fav.splice(i,1);else st.fav.push(k);save();syncFav();toast(i>=0?"즐겨찾기에서 뺐습니다":"즐겨찾기에 넣었습니다")};
-function syncFav(){$("favBtn").setAttribute("aria-pressed",st.fav.includes(keyOf(st.fruit,st.variety)))}
+function syncFav(){$("favBtn").setAttribute("aria-pressed",st.fav.includes(keyOf(st.fruit,st.variety)));const r=repOf(st.fruit)===(st.variety||"");$("repBtn").setAttribute("aria-pressed",r);$("repBtn").textContent=r?"홈 대표":"대표로"}
+$("repBtn").onclick=()=>{st.rep[st.fruit]=st.variety||"";save();syncFav();toast(st.variety?`홈 화면에 ${vn(st.variety)}을(를) 대표로 보여줍니다`:"홈 화면에 품목 전체를 보여줍니다")};
+// 상자 수가 적으면 한두 건 값이라 대표성이 낮음을 표시
+const THIN=20,boxes=(b,box)=>b&&box?b.v/box:0,thinPill=(b,box)=>{const n=boxes(b,box);return n&&n<THIN?`<span class="pill thin">거래 적음 ${fmt(n)}상자</span>`:""};
 /* 그룹 편집 */
 let eg="fav";
 function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
@@ -744,8 +753,8 @@ function render(){
  else{
   $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
-  $("boxLine").textContent=`${BASIS} · kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
-  $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn));
+  $("boxLine").textContent=`${BASIS} · ${fmt(boxes(b,box))}상자 거래 · kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
+  $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+thinPill(b,box);
   $("volTitle").textContent=u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`;
   $("volNum").innerHTML=`${fmt(b.v/1000,1)}<small>톤</small>`;
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+pill("전년",pct(b.v,b.vy))+pill("평년",pct(b.v,b.vn));
