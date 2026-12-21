@@ -7,6 +7,18 @@ on:
         description: "확인할 dataid (쉼표, 비우면 data1~data60)"
         required: false
         default: ""
+      s_date:
+        description: "조회일 YYYYMMDD"
+        required: false
+        default: ""
+      s_date_p:
+        description: "전일 YYYYMMDD"
+        required: false
+        default: ""
+      pummok:
+        description: "품목명"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,4 +38,9 @@ jobs:
           GARAK2_ID: ${{ secrets.GARAK2_ID }}
           GARAK2_PW: ${{ secrets.GARAK2_PW }}
           DATAIDS: ${{ github.event.inputs.dataids }}
+          S_DATE: ${{ github.event.inputs.s_date }}
+          S_DATE_P: ${{ github.event.inputs.s_date_p }}
+          PUMMOK: ${{ github.event.inputs.pummok }}
+          PAGESIZE: "200"
+          FULL: "60000"
         run: python collect/garak/probe_api.py
