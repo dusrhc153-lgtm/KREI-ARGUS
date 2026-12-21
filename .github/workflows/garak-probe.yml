@@ -19,6 +19,14 @@ on:
         description: "품목명"
         required: false
         default: ""
+      extra:
+        description: "추가 인자 (예: s_bubin=&pagesize=1000)"
+        required: false
+        default: ""
+      summary:
+        description: "1이면 행 수·법인별 개수만"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -41,6 +49,8 @@ jobs:
           S_DATE: ${{ github.event.inputs.s_date }}
           S_DATE_P: ${{ github.event.inputs.s_date_p }}
           PUMMOK: ${{ github.event.inputs.pummok }}
+          EXTRA: ${{ github.event.inputs.extra }}
+          SUMMARY: ${{ github.event.inputs.summary }}
           PAGESIZE: "200"
           FULL: "60000"
         run: python collect/garak/probe_api.py

@@ -11,6 +11,10 @@ q0 = {"pagesize": int(E("PAGESIZE") or 20), "pageidx": 1, "portal.templet": "fal
       "s_date_p": E("S_DATE_P") or "20261218", "s_date_p7": E("S_DATE_P7") or "20261212",
       "s_pum_nm": "2", "p_pos_gubun": "1", "s_pummok": E("PUMMOK") or "포도", "date": E("S_DATE") or "20261219"}
 FULL = int(E("FULL") or 1500)
+for kv in (E("EXTRA") or "").split("&"):  # 예: s_bubin=&pagesize=1000
+    if "=" in kv:
+        k, v = kv.split("=", 1); q0[k.strip()] = v.strip()
+SUMMARY = E("SUMMARY") == "1"
 for n, i, p in pairs:
     if not i or not p:
         continue
@@ -23,4 +27,18 @@ for n, i, p in pairs:
             t = "ERR " + type(e).__name__
         t = re.sub(r"\s+", " ", t).replace(p, "***").replace(i, "***")
         bad = any(k in t for k in ("권한", "ApiErrorMsg", "인증", "존재하지", "ERROR"))
+        if SUMMARY and not bad:
+            import json, collections
+            try:
+                j = json.loads(t)
+                rows = next((v for v in j.values() if isinstance(v, list)), []) if isinstance(j, dict) else j
+                while isinstance(rows, dict):
+                    rows = next((v for v in rows.values() if isinstance(v, (list, dict))), [])
+                rows = [{k.upper(): v for k, v in r.items()} for r in rows if isinstance(r, dict)]
+                c = collections.Counter(str(r.get("CORP_NM") or r.get("BUBIN") or "?") for r in rows)
+                print(f"{n} {d}: O 행 {len(rows)}개, 법인별 {dict(c)}, 키 {list(rows[0].keys()) if rows else []}")
+                print("  앞부분", t[:400])
+            except Exception as e:
+                print(f"{n} {d}: 요약 실패 {type(e).__name__} {t[:400]}")
+            continue
         print(f"{n} {d}: {'X' if bad else 'O'} {t[:260 if bad else FULL]}")
