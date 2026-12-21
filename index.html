@@ -418,6 +418,8 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><div class="eyebrow">수집 실행</div><h3 class="h3">지금 받기</h3>
   <div class="btns"><button class="btn primary" data-run="all" type="button">가격+뉴스 지금 받기</button><button class="btn" data-run="price" type="button">가격만</button><button class="btn" data-run="news" type="button">뉴스만</button><button class="btn" data-run="garak" type="button">공사 자료만</button></div>
   <div class="two" style="align-items:end"><label class="inp"><span>지난 가격 자료 채우기 시작일</span><input type="date" id="adBackfill"></label><button class="btn" id="adBackfillGo" type="button">지난 자료 채우기</button></div>
+  <div class="btns" style="margin-top:12px"><button class="btn primary" data-wx="run" type="button">기상 지금 받기</button><button class="btn" data-wx="probe" type="button">기상청 접속 확인</button></div>
+  <div class="two" style="align-items:end"><label class="inp"><span>지난 기상 자료 채우기 시작일</span><input type="date" id="adWxFrom"></label><button class="btn" data-wx="backfill" type="button">지난 기상 자료 채우기</button></div>
   <h3 class="h3" style="margin-top:18px">최근 실행</h3><div id="adRuns"><p class="eyebrow">연결하면 보입니다</p></div></div>
  <div class="card"><div class="eyebrow">수집 설정</div><h3 class="h3">뉴스 검색어와 범위</h3>
   <p class="eyebrow" style="margin:0 0 8px">품목마다 쉼표로 구분, 최대 5개</p><div id="adKw"></div>

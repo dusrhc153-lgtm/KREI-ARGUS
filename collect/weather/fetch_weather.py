@@ -69,7 +69,7 @@ def log(*a):
 def kma(endpoint, params, tries=4):
     key = os.environ.get('KMA_API_KEY', '').strip()
     if not key:
-        sys.exit('환경변수 KMA_API_KEY 가 없습니다. (저장소 Settings › Secrets › Actions 에 등록)')
+        raise SystemExit('인증키 없음: 관리자 메뉴 › API 인증키에서 KMA_API_KEY 를 넣어 주세요')
     url = BASE + endpoint + '?' + urllib.parse.urlencode({**params, 'help': 0, 'authKey': key})
     last = ''
     for i in range(tries):
@@ -79,11 +79,11 @@ def kma(endpoint, params, tries=4):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
                 text = r.read().decode('euc-kr', errors='replace')
-            if text.lstrip().startswith('{'):   # 오류는 JSON 으로 옴 (예: 인증키 오류, 호출 한도)
+            if text.lstrip().startswith('{') or '<html' in text[:300].lower():   # 오류는 JSON 으로 옴 (예: 인증키 오류, 호출 한도)
                 try:
                     msg = json.loads(text).get('result', {}).get('message', text[:100])
                 except ValueError:
-                    msg = text[:100]
+                    msg = '인증키가 틀렸거나 이 API 활용신청이 아직 승인되지 않았습니다'
                 raise SystemExit(f'{endpoint}: 기상청 API허브 오류 - {msg}')
             return text
         except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 종류만 남김
@@ -255,11 +255,13 @@ def main():
         log(f'ASOS {D}: {len(r)}줄, 열 {len(r[0]) if r else 0}개')
         for l in r[:2]:
             log('  ', ' '.join(l)[:200])
+        n_asos = len(r)
         for _, obs in AWS_DAY_OBS:
             r = rows(kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0}))
             log(f'AWS {obs}: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
         r = rows(kma('awsh.php', {'tm': D + '1500', 'stn': 0}))
         log(f'AWS 매시 15시: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
+        record(n_asos > 0, f'접속 확인: ASOS {D} {n_asos}개 지점' if n_asos else f'접속은 됐지만 {D} ASOS 자료가 비어 있음', enabled=True)
         return
 
     os.makedirs(os.path.join(DATA, 'asos'), exist_ok=True)
@@ -347,7 +349,43 @@ def main():
     stations['updated'] = dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')
     save_json(st_path, stations)
     log(f'끝. 총 호출 {CALLS["n"]}회')
+    last = max((v.get('last', '') for n in ('asos', 'aws') for v in stations[n].values()), default='')
+    record(True, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회',
+           enabled=True, data_end=last, data_start=min(done.get('asos', []) or [''])
+           )
+
+
+def record(ok, message, **extra):
+    """관리자 화면용 상태 기록 (collect/status.py). 비밀 값은 넣지 않음."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'collect'))
+        import status
+        status.record('weather', ok, message, **extra)
+    except Exception as e:  # 상태 기록 실패가 수집을 막지 않게
+        log(f'상태 기록 실패: {e.__class__.__name__}')
+
+
+def enabled():
+    try:
+        with open(os.path.join(ROOT, 'config', 'sources.json'), encoding='utf-8') as f:
+            return json.load(f).get('weather', {}).get('enabled', True) is not False
+    except (OSError, ValueError):
+        return True
 
 
 if __name__ == '__main__':
-    main()
+    if not enabled() and '--probe' not in sys.argv:
+        log('기상 수집이 관리자 설정에서 꺼져 있습니다')
+        record(True, '꺼짐(관리자 설정)', enabled=False)
+        sys.exit(0)
+    try:
+        main()
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            log(str(e.code))
+            record(False, str(e.code), enabled=True)
+            sys.exit(1)
+    except Exception as e:
+        log(f'오류: {e}')
+        record(False, f'오류: {e}'[:200], enabled=True)
+        sys.exit(1)

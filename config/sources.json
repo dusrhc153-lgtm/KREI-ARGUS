@@ -48,6 +48,7 @@
   }
  },
  "weather": {
-  "enabled": false
+  "enabled": true,
+  "backfill_from": "2015-01-01"
  }
 }

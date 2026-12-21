@@ -46,16 +46,16 @@ jobs:
           IN_NET: ${{ inputs.network || 'all' }}
           IN_PROBE: ${{ inputs.probe }}
         run: |
-          if [ "$IN_PROBE" = "true" ]; then python collect/weather/fetch_weather.py --probe; exit 0; fi
+          if [ "$IN_PROBE" = "true" ]; then python collect/weather/fetch_weather.py --probe; exit $?; fi
           ARGS=(--max-days "$IN_MAX" --network "$IN_NET")
           if [ -n "$IN_START" ]; then ARGS+=(--start "$IN_START"); fi
           python collect/weather/fetch_weather.py "${ARGS[@]}"
       - name: 저장소에 저장
-        if: ${{ inputs.probe != true }}
+        if: always()
         run: |
           git config user.name "weather-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/weather
+          git add data/weather data/status.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "기상 자료 갱신 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done

@@ -9,7 +9,7 @@
     { id: "price", name: "aT 정산정보 (사용 안 함)", sub: "가격은 아래 공사 자료(서울 가락시장)로만 만듭니다", secrets: ["DATA_GO_KR_KEY"] },
     { id: "news", name: "과일 뉴스", sub: "구글 뉴스 RSS(키 없음) · 네이버 키는 선택", secrets: ["NAVER_CLIENT_ID", "NAVER_CLIENT_SECRET"] },
     { id: "garak_official", name: "서울 가락시장 가격·거래량 (공사)", sub: "서울시농수산식품공사 오픈데이터 (6개 청과법인 · 등급·산지별)", secrets: ["GARAK_ID", "GARAK_PW"] },
-    { id: "weather", name: "기상청 관측자료", sub: "기상청 API허브 (준비 중)", secrets: ["KMA_API_KEY"], soon: true },
+    { id: "weather", name: "기상청 관측자료", sub: "기상청 API허브 · 종관(ASOS)·방재(AWS) 전 지점 일자료", secrets: ["KMA_API_KEY"] },
   ];
   const SECRETS = {
     DATA_GO_KR_KEY: ["공공데이터포털 인증키", "https://www.data.go.kr/data/15141809/openapi.do"],
@@ -82,8 +82,8 @@
     const r = await gh(`/repos/${repo}/contents/config/sources.json`, { method: "PUT", body: JSON.stringify(body) });
     cfgSha = r.content.sha; dirty = false; $("adCfgMsg").textContent = "저장했습니다. 다음 수집부터 적용됩니다.";
   }
-  async function dispatch(inputs) {
-    await gh(`/repos/${repo}/actions/workflows/price.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: info.default_branch, inputs }) });
+  async function dispatch(inputs, wf = "price.yml") {
+    await gh(`/repos/${repo}/actions/workflows/${wf}/dispatches`, { method: "POST", body: JSON.stringify({ ref: info.default_branch, inputs }) });
     toast("수집을 시작했습니다. 몇 분 뒤 기록에 보입니다"); setTimeout(loadRuns, 4000);
   }
   const b64url = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -205,7 +205,8 @@
         <div class="eyebrow" style="margin-top:4px"><a href="${url}" target="_blank" rel="noopener">발급받는 곳 ›</a></div></div>`;
     }).join("");
     document.querySelectorAll("[data-run]").forEach(b => b.disabled = ro);
-    $("adBackfillGo").disabled = ro; $("adBackfill").value ||= cfg?.price?.backfill_from || "2020-01-01";
+    $("adBackfillGo").disabled = ro; document.querySelectorAll("[data-wx]").forEach(b => b.disabled = ro);
+    if ($("adWxFrom")) $("adWxFrom").value ||= cfg?.weather?.backfill_from || "2015-01-01"; $("adBackfill").value ||= cfg?.price?.backfill_from || "2020-01-01";
     const kw = cfg?.news?.keywords || {};
     $("adKw").innerHTML = FRUITS.map(([id, name]) => `<label class="kw"><span><img src="${IMG(id)}" alt="" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">${name}</span><input data-f="${id}" value="${esc((kw[id] || []).join(", "))}"${ro ? " disabled" : ""} aria-label="${name} 뉴스 검색어"></label>`).join("");
     $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.price?.recent_days || 14;
@@ -234,6 +235,11 @@
     }
   };
   document.querySelectorAll("[data-run]").forEach(b => b.onclick = async () => { try { await dispatch({ only: b.dataset.run, backfill: "" }); } catch (e) { toast("실행 실패: " + e.message); } });
+  document.querySelectorAll("[data-wx]").forEach(b => b.onclick = async () => {
+    const w = b.dataset.wx, inputs = w === "probe" ? { probe: true } : w === "backfill" ? { start: $("adWxFrom").value || "2015-01-01", max_days: "400" } : {};
+    if (w === "backfill" && !$("adWxFrom").value) return toast("시작일을 골라 주세요");
+    try { await dispatch(inputs, "weather.yml"); } catch (e) { toast("실행 실패: " + e.message); }
+  });
   $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); try { await dispatch({ only: "price", backfill: d }); } catch (e) { toast("실행 실패: " + e.message); } };
   $("adPushReady").onclick = async e => { e.target.disabled = true; try { await pushReady(); } catch (err) { toast("준비 실패: " + err.message); e.target.disabled = false; } };
   $("adPushAdd").onclick = async () => { try { const n = await addPush($("adPushCode").value); $("adPushCode").value = ""; toast(`휴대폰을 등록했습니다 (${n})`); } catch (err) { toast("등록 실패: " + err.message); } };
