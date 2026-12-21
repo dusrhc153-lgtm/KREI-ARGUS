@@ -65,6 +65,18 @@ MIN_HOURS = 18
 ASOS_NAMES = {'90': '속초', '93': '북춘천', '95': '철원', '98': '동두천', '99': '파주', '100': '대관령', '101': '춘천', '102': '백령도', '104': '북강릉', '105': '강릉', '106': '동해', '108': '서울', '112': '인천', '114': '원주', '115': '울릉도', '119': '수원', '121': '영월', '127': '충주', '129': '서산', '130': '울진', '131': '청주', '133': '대전', '135': '추풍령', '136': '안동', '137': '상주', '138': '포항', '140': '군산', '143': '대구', '146': '전주', '152': '울산', '155': '창원', '156': '광주', '159': '부산', '162': '통영', '165': '목포', '168': '여수', '169': '흑산도', '170': '완도', '172': '고창', '174': '순천', '175': '진도', '177': '홍성', '184': '제주', '185': '고산', '188': '성산', '189': '서귀포', '192': '진주', '201': '강화', '202': '양평', '203': '이천', '211': '인제', '212': '홍천', '216': '태백', '217': '정선군', '221': '제천', '226': '보은', '232': '천안', '235': '보령', '236': '부여', '238': '금산', '239': '세종', '243': '부안', '244': '임실', '245': '정읍', '247': '남원', '248': '장수', '251': '고창군', '252': '영광군', '253': '김해시', '254': '순창군', '255': '북창원', '257': '양산시', '258': '보성군', '259': '강진군', '260': '장흥', '261': '해남', '262': '고흥', '263': '의령군', '264': '함양군', '266': '광양시', '268': '진도군', '271': '봉화', '272': '영주', '273': '문경', '276': '청송군', '277': '영덕', '278': '의성', '279': '구미', '281': '영천', '283': '경주시', '284': '거창', '285': '합천', '288': '밀양', '289': '산청', '294': '거제', '295': '남해'}
 
 CALLS = {'n': 0}
+NOTES = []          # 상태에 남길 안내 (예: 활용신청 안 된 API)
+
+
+class KmaDenied(Exception):
+    """API허브가 거부 (인증키 오류·활용신청 안 됨). 메시지에 이유가 들어 있음."""
+
+
+def denied_note(endpoint, e):
+    n = f'{endpoint}: {e}'
+    if n not in NOTES:
+        NOTES.append(n)
+    log('  ' + n)
 
 
 def log(*a):
@@ -102,7 +114,7 @@ def kma(endpoint, params, tries=4):
             body = ' '.join(str(body).split())[:160].replace(key, '***')
             last = f'HTTP {e.code} {body}'
             if e.code in (401, 403):
-                raise SystemExit(f'{endpoint}: 기상청 API허브 거부 (HTTP {e.code}) - {body or "인증키가 틀렸거나 이 API 활용신청이 안 되어 있습니다"}')
+                raise KmaDenied(f'HTTP {e.code} - {body or "인증키가 틀렸거나 이 API 활용신청이 안 되어 있습니다"}')
         except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 종류만 남김
             last = e.__class__.__name__
     raise RuntimeError(f'{endpoint} 호출 실패 ({tries}번): {last}')
@@ -154,9 +166,27 @@ def parse_asos(text):
     return out
 
 
+ASOS_MODE = {'range': True}   # kma_sfcdd3(기간조회) 활용신청이 없으면 kma_sfcdd(하루씩)로 받음
+
+
+def asos_day(d):
+    return parse_asos(kma('kma_sfcdd.php', {'tm': ymd(d), 'stn': 0, 'disp': 0}))
+
+
 def fetch_asos(d1, d2):
     """d1~d2 전 지점. 한 번에 기간조회, 비면 하루씩."""
-    res = parse_asos(kma('kma_sfcdd3.php', {'tm1': ymd(d1), 'tm2': ymd(d2), 'stn': 0, 'disp': 0}))
+    if not ASOS_MODE['range']:
+        res = {}
+        for d in daterange(d1, d2):
+            for stn, v in asos_day(d).items():
+                res.setdefault(stn, {}).update(v)
+        return res
+    try:
+        res = parse_asos(kma('kma_sfcdd3.php', {'tm1': ymd(d1), 'tm2': ymd(d2), 'stn': 0, 'disp': 0}))
+    except KmaDenied as e:
+        log(f'  kma_sfcdd3(기간조회) 사용 불가({e}) → kma_sfcdd(하루씩)로 받습니다')
+        ASOS_MODE['range'] = False
+        return fetch_asos(d1, d2)
     days = {d for v in res.values() for d in v}
     if d1 != d2 and len(days) < (d2 - d1).days + 1:
         res = {}
@@ -169,6 +199,9 @@ def fetch_asos(d1, d2):
 
 
 # ── AWS ─────────────────────────────────────────────────────────
+AWS_NO_HOURLY = {'on': False}
+
+
 def fetch_aws_day(day, meta, hourly=True):
     """하루 전 지점 → {stn: {col: val}}"""
     D = ymd(day)
@@ -186,11 +219,16 @@ def fetch_aws_day(day, meta, hourly=True):
                 pass
             lo = 0 if col in ('rain', 'ws_max', 'ws_ins') else -60
             out.setdefault(stn, {})[col] = num(t[5], lo=lo)
-    if hourly:
+    if hourly and not AWS_NO_HOURLY['on']:
         base = dt.datetime(day.year, day.month, day.day)
         tms = [(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)]
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            texts = list(ex.map(lambda tm: kma('awsh.php', {'tm': tm, 'stn': 0}), tms))
+        try:
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                texts = list(ex.map(lambda tm: kma('awsh.php', {'tm': tm, 'stn': 0}), tms))
+        except KmaDenied as e:   # 매시자료 활용신청이 없으면 평균기온·습도·풍속 없이 진행
+            denied_note('awsh.php(AWS 평균기온·습도·풍속)', e)
+            AWS_NO_HOURLY['on'] = True
+            texts = []
         acc = {}
         for tx in texts:
             for t in rows(tx):
@@ -268,18 +306,26 @@ def main():
     if a.probe:
         log(f'호출 주소: {BASE}')
         D = ymd(end)
-        tx = kma('kma_sfcdd3.php', {'tm1': D, 'tm2': D, 'stn': 0, 'disp': 0})
-        r = rows(tx)
-        log(f'ASOS {D}: {len(r)}줄, 열 {len(r[0]) if r else 0}개')
-        for l in r[:2]:
-            log('  ', ' '.join(l)[:200])
-        n_asos = len(r)
+        ok = {}
+        def tryrows(ep, params):
+            try:
+                r = rows(kma(ep, params)); ok[ep] = len(r); return r
+            except KmaDenied as e:
+                denied_note(ep, e); ok[ep] = None; return []
+        for ep, prm in (('kma_sfcdd3.php', {'tm1': D, 'tm2': D}), ('kma_sfcdd.php', {'tm': D})):
+            r = tryrows(ep, {**prm, 'stn': 0, 'disp': 0})
+            log(f'{ep} {D}: {len(r)}줄, 열 {len(r[0]) if r else 0}개')
+            for l in r[:2]:
+                log('  ', ' '.join(l)[:200])
         for _, obs in AWS_DAY_OBS:
-            r = rows(kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0}))
+            r = tryrows('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})
             log(f'AWS {obs}: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
-        r = rows(kma('awsh.php', {'tm': D + '1500', 'stn': 0}))
+        r = tryrows('awsh.php', {'tm': D + '1500', 'stn': 0})
         log(f'AWS 매시 15시: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
-        record(n_asos > 0, f'접속 확인: ASOS {D} {n_asos}개 지점' if n_asos else f'접속은 됐지만 {D} ASOS 자료가 비어 있음', enabled=True)
+        lab = {'kma_sfcdd3.php': 'ASOS 기간조회', 'kma_sfcdd.php': 'ASOS 일자료', 'sfc_aws_day.php': 'AWS 일자료', 'awsh.php': 'AWS 매시'}
+        parts = [f'{lab[k]} {"활용신청 필요" if v is None else f"{v}줄"}' for k, v in ok.items()]
+        n_asos = max(ok.get('kma_sfcdd3.php') or 0, ok.get('kma_sfcdd.php') or 0)
+        record(n_asos > 0, '접속 확인: ' + ', '.join(parts), enabled=True)
         return
 
     os.makedirs(os.path.join(DATA, 'asos'), exist_ok=True)
@@ -335,6 +381,9 @@ def main():
                 try:
                     got_days[d.isoformat()] = fetch_aws_day(d, meta, hourly=not a.no_hourly)
                     log(f'  AWS {d} {len(got_days[d.isoformat()])}지점 (누적 호출 {CALLS["n"]})')
+                except KmaDenied as e:
+                    denied_note('AWS(sfc_aws_day/awsh)', e)
+                    break
                 except RuntimeError as e:
                     log(f'  AWS {d} 실패: {e}')
             per_stn = {}
@@ -368,7 +417,7 @@ def main():
     save_json(st_path, stations)
     log(f'끝. 총 호출 {CALLS["n"]}회')
     last = max((v.get('last', '') for n in ('asos', 'aws') for v in stations[n].values()), default='')
-    record(True, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회',
+    record(True, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회' + (' · 확인 필요: ' + ' / '.join(NOTES) if NOTES else ''),
            enabled=True, data_end=last, data_start=min(done.get('asos', []) or [''])
            )
 
