@@ -42,8 +42,8 @@ jobs:
           TO: ${{ github.event.inputs.to }}
           GARAK_FRUITS: ${{ matrix.fruit }}
           FRUIT: ${{ matrix.fruit }}
-          # 6개 품목이 같은 하루 한도를 나눠 씀. 품목당 1300회(합 7800회)로 멈춰서 하루 2번 시세 갱신 몫을 남김
-          GARAK_MAX_CALLS: "1300"
+          # 6개 품목이 같은 하루 한도를 나눠 씀. 품목당 900회(합 5400회)로 멈춰서 하루 2번 시세 갱신 몫을 남김
+          GARAK_MAX_CALLS: "900"
           GARAK_LIMIT_FLAG: /tmp/garak_limit
         run: |
           git config user.name "fruit-dashboard-bot"

@@ -9,10 +9,8 @@
  "garak_official": {
   "enabled": true,
   "recent_days": 7,
-  "grades": [
-   "상"
-  ],
-  "_등급": "앱에 게시할 등급(이 글자로 시작하는 등급): 특, 상, 보통 …"
+  "grades": "all",
+  "_등급": "경매 자료(data12)는 모든 등급을 저장(반입량·경매 결과용). 앱 가격은 품목별등급별가격(data36, 특·상·보통·하)"
  },
  "news": {
   "enabled": true,

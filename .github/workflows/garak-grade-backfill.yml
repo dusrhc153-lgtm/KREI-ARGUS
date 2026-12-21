@@ -1,0 +1,71 @@
+name: 가락시장 등급별 가격 지난 기간 채우기
+
+on:
+  schedule:
+    - cron: "20 22 * * *"   # 매일 아침 7시 20분(한국). 품목당 하루 1번 호출이라 10년치도 며칠이면 채워짐
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "시작일"
+        required: true
+        default: "2016-12-01"
+      to:
+        description: "끝일 (비우면 오늘)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garak-grade-backfill
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 1년씩 받고 1년마다 저장
+        env:
+          GARAK_ID: ${{ secrets.GARAK_ID }}
+          GARAK_PW: ${{ secrets.GARAK_PW }}
+          FROM: ${{ github.event.inputs.from || '2016-12-01' }}
+          TO: ${{ github.event.inputs.to }}
+          CAP: "2500"   # 하루 조회 한도를 경매 자료 채우기·시세 갱신과 나눠 씀
+          GARAK_LIMIT_FLAG: /tmp/garak_limit
+        run: |
+          git config user.name "fruit-dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          save() {
+            [ -d data/gprice ] || return 0
+            python collect/garak/to_price.py >/dev/null 2>&1 || true
+            git add data/gprice
+            for f in data/price; do [ -e "$f" ] && git add "$f"; done
+            git diff --cached --quiet && return 0
+            git commit -q -m "등급별 가격 채우기: $1"
+            git stash push -q --include-untracked || true
+            git stash drop -q || true
+            for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM % 20 + 5)); done
+            echo "저장 실패: $1"; return 1
+          }
+          START=$(date +%s); USED=0
+          END="${TO:-$(date +%F)}"
+          while [ "$END" \> "$FROM" ] || [ "$END" = "$FROM" ]; do
+            S=$(date -d "$END -1 year +1 day" +%F); [ "$S" \< "$FROM" ] && S="$FROM"
+            LEFT=$(( 320 - ($(date +%s) - START) / 60 ))
+            [ "$LEFT" -lt 10 ] && { echo "시간 한도"; break; }
+            REM=$(( CAP - USED ))
+            [ "$REM" -le 0 ] && { echo "오늘 호출 몫(${CAP}회)을 다 씀"; break; }
+            echo "== $S ~ $END (남은 호출 ${REM}회)"
+            GARAK_FROM="$S" GARAK_TO="$END" GARAK_MAX_MIN="$LEFT" GARAK_MAX_CALLS="$REM" python collect/garak/fetch_grade.py 2>&1 | tee /tmp/f.log || true
+            N=$(grep -oE "이번 실행 호출 [0-9]+회" /tmp/f.log | tail -1 | grep -oE "[0-9]+" || echo 0); USED=$(( USED + ${N:-0} ))
+            echo "== 누적 호출 ${USED}회"
+            save "$S~$END" || true
+            [ -f /tmp/garak_limit ] && { echo "한도로 멈춤: $(cat /tmp/garak_limit)"; break; }
+            END=$(date -d "$S -1 day" +%F)
+          done

@@ -67,61 +67,81 @@ def gshort(ddd):
     return re.sub(r"\(.*$", "", x).strip() or "없음"
 
 
+GSRC = ROOT / "data" / "gprice"
+GRADE4 = ["특", "상", "보통", "하"]
+
+
 def main():
+    """가격: 공사 '품목별등급별가격'(data36) 품종·단위·등급별 평균가 그대로.
+    거래량(반입량): 공사 경매 자료(data12) 모든 등급 합 (공사 화면의 반입물량과 같은 값).
+    rows: [날짜, kg, 금액, {품종: [kg, 금액]}] 에서 kg = 그 품종·단위 반입량, 금액 = 평균가 ÷ 단위kg × kg
+    → 품종 하나는 공사 평균가와 똑같고, '전체'는 품종 평균가를 반입량으로 가중한 값."""
     OUT.mkdir(parents=True, exist_ok=True)
-    G = grades()
-    allg = G in ("all", ["all"], ["*"])
     meta = {"fetched_at": dt.datetime.now(KST).isoformat(timespec="minutes"), "market": "서울 가락시장",
-            "source": "서울시농수산식품공사 오픈데이터 법인별 경락가 (6개 청과법인)", "grades": "all" if allg else G, "fruits": []}
-    total = 0
+            "source": "서울시농수산식품공사 오픈데이터: 품목별등급별가격(도매시장법인거래) + 경매결과(반입량)",
+            "grades": GRADE4, "grade_default": "상", "fruits": []}
+    total, docs = 0, []
     for fid, name, box in FRUITS:
-        days = {}
+        gp = {}
+        for f in sorted((GSRC / fid).glob("20*.json")) if (GSRC / fid).exists() else []:
+            gp.update(json.loads(f.read_text("utf-8")))
+        vol = {}  # 날짜 -> (품종, 단위) -> kg  (모든 등급)
         for f in sorted((SRC / fid).glob("20*.json")) if (SRC / fid).exists() else []:
-            days.update(json.loads(f.read_text("utf-8")))
-        by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]  ('전체'는 모든 등급 합)
-        for d in sorted(days):
-            for r in days[d]:
-                if not allg and not any(str(r[1]).startswith(g) for g in G):
+            for d, rs in json.loads(f.read_text("utf-8")).items():
+                t = vol.setdefault(d, {})
+                for r in rs:
+                    k = (canon(r[0], name), unit_label(r[5]))
+                    t[k] = t.get(k, 0.0) + float(r[8] or 0)
+        by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]
+        novol = set()
+        for d in sorted(gp):
+            for var, u, g, av, mx, mn in gp[d]:
+                u = unit_label(u)
+                uk = unit_kg(u) or 1
+                v = canon(var, name)
+                if g not in GRADE4 or not av:
                     continue
-                k, a = float(r[8] or 0), float(r[7] or 0)
-                u = unit_label(r[5])
-                if k <= 0 or not u:
-                    continue
-                for gk in ("전체", gshort(r[1])):
-                    t = by.setdefault(u, {}).setdefault(gk, {}).setdefault(d, [0.0, 0.0, {}])
-                    t[0] += k
-                    t[1] += a
-                    v = t[2].setdefault(canon(r[0], name), [0.0, 0.0])
-                    v[0] += k
-                    v[1] += a
+                w = vol.get(d, {}).get((v, u))
+                if not w:
+                    w = uk  # 반입량을 모르면 한 상자 무게로 가중 (가격만 쓰임)
+                    novol.add(d)
+                t = by.setdefault(u, {}).setdefault(g, {}).setdefault(d, [0.0, 0.0, {}])
+                a = av / uk * w
+                t[0] += w
+                t[1] += a
+                x = t[2].setdefault(v, [0.0, 0.0])
+                x[0] += w
+                x[1] += a
         units = []
-        lastd = max((d for gg in by.values() for d in gg.get("전체", {})), default="")
+        lastd = max((d for gg in by.values() for dd in gg.values() for d in dd), default="")
         cut = (dt.date.fromisoformat(lastd) - dt.timedelta(days=120)).isoformat() if lastd else ""
         pack = lambda dd: [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}]
                            for d, t in sorted(dd.items())]
         for u, gg in by.items():
-            g = {gk: pack(dd) for gk, dd in sorted(gg.items(), key=lambda x: (x[0] != "전체", GORDER.index(x[0]) if x[0] in GORDER else 99))}
-            if not allg:  # 한 등급만 쓸 때는 '전체'와 그 등급이 같으므로 '전체'만 남김
-                g = {"전체": g["전체"]}
-            rows = g["전체"]
-            recent = sum(r[1] for r in rows if r[0] >= cut)
-            units.append({"u": u, "kg": unit_kg(u), "days": len(rows), "kg_total": round(sum(r[1] for r in rows)), "_recent": recent, "g": g})
-        # 최근 거래가 많은 단위 순서 (거래가 아주 적은 단위는 뒤로)
+            g = {k: pack(gg[k]) for k in GRADE4 if k in gg}
+            ref = g.get("상") or next(iter(g.values()))
+            units.append({"u": u, "kg": unit_kg(u), "days": len({r[0] for rs in g.values() for r in rs}),
+                          "kg_total": round(sum(r[1] for r in ref)), "_recent": sum(r[1] for r in ref if r[0] >= cut), "g": g})
         units.sort(key=lambda x: (-x["_recent"], -x["kg_total"]))
         for x in units:
             x.pop("_recent")
-        main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "g": {"전체": []}}
-        rows = main["g"]["전체"]
-        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units}
-        (OUT / f"{fid}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
-        alld = sorted({r[0] for x in units for r in x["g"]["전체"]})
+        main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "g": {}}
+        rows = main["g"].get("상") or next(iter(main["g"].values()), [])
+        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units,
+               "novol": sorted(novol)}
+        docs.append(doc)
+        alld = sorted(gp)
         meta["fruits"].append({"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": [x["u"] for x in units],
-                               "grades": sorted({gk for x in units for gk in x["g"]}, key=lambda k: (k != "전체", GORDER.index(k) if k in GORDER else 99)),
+                               "grades": [k for k in GRADE4 if any(k in x["g"] for x in units)],
                                "days": len(alld), "first": alld[0] if alld else None, "last": alld[-1] if alld else None})
-        total += len(rows)
-        print(f"{fid}: " + ", ".join(f"{x['u']} {x['days']}일" for x in units[:6]))
+        total += len(alld)
+        print(f"{fid}: 가격 {len(alld)}일, 단위 " + ", ".join(f"{x['u']}" for x in units[:6]))
     if total:
+        for doc in docs:
+            (OUT / f"{doc['id']}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
         (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), "utf-8")
+    else:
+        print("등급별 가격(data/gprice)이 아직 없어 가격 파일을 바꾸지 않습니다.")
 
 
 if __name__ == "__main__":

@@ -508,7 +508,8 @@ async function load(){
   const r=await fetch("data/price/meta.json",{cache:"no-cache"});if(!r.ok)throw 0;meta=await r.json();
   const all=await Promise.all(FRUITS.map(([id])=>fetch(`data/price/${id}.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{rows:[]})));
   FRUITS.forEach(([id,n,b],i)=>{store[id]={id,name:n,box_kg:b,...all[i]};for(const t of store[id].units||[]){if(t.g){const g=t.g;Object.defineProperty(t,"rows",{get(){return st.gsel&&st.gsel!=="전체"?(g[st.gsel]||[]):(g["전체"]||[])}})}}
-   for(const t of store[id].units||[{rows:store[id].rows||[]}]){const r=t.g?t.g["전체"]:t.rows,l=r?.at(-1)?.[0];if(l&&l>LASTD)LASTD=l}});
+   for(const t of store[id].units||[{rows:store[id].rows||[]}]){for(const r of t.g?Object.values(t.g):[t.rows]){const l=r?.at(-1)?.[0];if(l&&l>LASTD)LASTD=l}}});
+  if(meta?.grade_default&&!(meta.grades||[]).includes(st.gsel))st.gsel=meta.grade_default;
   if(!Object.values(store).some(s=>s.rows?.length))throw 0;
  }catch(e){sample=true;makeSample()}
  $("sampleBar").hidden=!sample;
@@ -642,7 +643,7 @@ $("favBtn").onclick=()=>{const k=keyOf(st.fruit,st.variety),i=st.fav.indexOf(k);
 function syncFav(){$("favBtn").setAttribute("aria-pressed",st.fav.includes(keyOf(st.fruit,st.variety)));const r=repOf(st.fruit)===(st.variety||"");$("repBtn").setAttribute("aria-pressed",r);$("repBtn").textContent=r?"홈 대표":"대표로"}
 $("repBtn").onclick=()=>{st.rep[st.fruit]=st.variety||"";save();syncFav();toast(st.variety?`홈 화면에 ${vn(st.variety)}을(를) 대표로 보여줍니다`:"홈 화면에 품목 전체를 보여줍니다")};
 // 상자 수가 적으면 한두 건 값이라 대표성이 낮음을 표시
-const THIN=20,boxes=(b,box)=>b&&box?b.v/box:0,thinPill=(b,box)=>{const n=boxes(b,box);return n&&n<THIN?`<span class="pill thin">거래 적음 ${fmt(n)}상자</span>`:""};
+const THIN=20,boxes=(b,box)=>b&&box?b.v/box:0,thinPill=(b,box)=>{if(GMODE())return"";const n=boxes(b,box);return n&&n<THIN?`<span class="pill thin">거래 적음 ${fmt(n)}상자</span>`:""};
 /* 그룹 편집 */
 let eg="fav";
 function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
@@ -719,11 +720,12 @@ const BASIS_=()=>`서울 가락시장 ${gradeTxt()} 기준`;
 const GK={},gkSt={day:null,tab:"corp"};
 const ulab=u=>{const m=String(u||"").trim().toLowerCase().match(/^([\d.]+)\s*(kg|g)/);if(!m)return String(u||"").trim();const v=m[2]==="g"?+m[1]/1000:+m[1];return `${+v.toFixed(1)}kg`};
 const ALLG=()=>meta?.grades==="all";
-const GRADES=()=>ALLG()?(st.gsel&&st.gsel!=="전체"?[st.gsel]:null):(meta?.grades||["상"]);
+const GMODE=()=>!!meta?.grade_default; // 공사 품목별등급별가격(특·상·보통·하) 기준
+const GRADES=()=>GMODE()?[st.gsel||meta.grade_default]:ALLG()?(st.gsel&&st.gsel!=="전체"?[st.gsel]:null):(meta?.grades||["상"]);
 const gshort=x=>{x=String(x||"").trim();return /등외/.test(x)?"등외":(x.replace(/\(.*$/,"").trim()||"없음")};
 const gradeOk=r=>{const G=GRADES();return !G||G.includes(gshort(r[1]))||G.some(g=>String(r[1]).startsWith(g))};
 const GL={"특":"특(1등)","상":"상(2등)","보통":"보통(3등)"};
-const gradeTxt=()=>{const G=GRADES();return G?G.map(g=>GL[g]||g).join("·"):"전체 등급"};
+const gradeTxt=()=>{const G=GRADES();if(GMODE())return `${G[0]} 등급 평균가`;return G?G.map(g=>GL[g]||g).join("·"):"전체 등급"};
 const SIDO={"경상북도":"경북","경상남도":"경남","전라북도":"전북","전북특별자치도":"전북","전라남도":"전남","충청북도":"충북","충청남도":"충남","강원도":"강원","강원특별자치도":"강원","제주특별자치도":"제주","제주도":"제주","경기도":"경기","서울특별시":"서울","세종특별자치시":"세종","전남광주통합특별시":"전남","대구경북통합특별시":"경북"};
 const sangiShort=t=>{const [a,b]=String(t||"").split(/\s+/);if(!a)return"미상";const s=SIDO[a]||a.replace(/(광역시|특별시)$/,"");return b?`${s} ${b}`:s};
 function gvCanon(n,fruit){let x=String(n||"").replace(new RegExp(`\\(?${fruit}\\)?`,"g"),"").replace(/\s+/g,"");
@@ -783,10 +785,10 @@ function render(){
  document.querySelectorAll("#unit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
  if(!SPANS[u].some(s=>s[0]===st.span))st.span=DEF[u];
  $("span").innerHTML=SPANS[u].map(([v,t])=>`<option value="${v}"${v===st.span?" selected":""}>${t}</option>`).join("");
- st.gsel??="전체";const GS=meta?.fruits?.find(f=>f.id===id)?.grades||[];
- if(ALLG()&&!GS.includes(st.gsel))st.gsel="전체";
- $("gradeBar").hidden=!ALLG()||GS.length<2;
- $("gradeBar").innerHTML=GS.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${g==="전체"?"전체 등급":esc(GL[g]||g)}</button>`).join("");
+ const GS=meta?.fruits?.find(f=>f.id===id)?.grades||[];
+ if(GMODE()){if(!meta.grades.includes(st.gsel))st.gsel=meta.grade_default}else{st.gsel??="전체";if(ALLG()&&!GS.includes(st.gsel))st.gsel="전체"}
+ $("gradeBar").hidden=!(GMODE()||ALLG())||GS.length<2;
+ $("gradeBar").innerHTML=GS.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${g==="전체"?"전체 등급":GMODE()?esc(g):esc(GL[g]||g)}</button>`).join("");
  const vars=varsOf(id);
  st.vsel??={};st.variety=st.vsel[id]||"";if(st.variety&&!vars.includes(st.variety))st.variety=st.vsel[id]="";
  $("fruitBar").innerHTML=FRUITS.map(([fid,fn])=>`<button type="button" data-f="${fid}" aria-pressed="${fid===id}"><img src="${IMG(fid)}" alt="">${fn}</button>`).join("");
@@ -803,7 +805,8 @@ function render(){
  else{
   $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
-  $("boxLine").textContent=`${BASIS_()} · ${fmt(boxes(b,box))}상자 거래 · kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
+  const nv=new Set(store[id]?.novol||[]);
+  $("boxLine").textContent=`${BASIS_()} · ${nv.has(ds(Math.min(b.e,lastDay())))?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+thinPill(b,box);
   $("volTitle").textContent=u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`;
   $("volNum").innerHTML=`${fmt(b.v/1000,1)}<small>톤</small>`;

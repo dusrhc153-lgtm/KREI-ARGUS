@@ -42,9 +42,14 @@ class LimitHit(RuntimeError):
 
 
 def get(gid, gpw, date, bubin, pummok, page):
-    global calls
     q = {"id": gid, "passwd": gpw, "dataid": "data12", "pagesize": PAGE, "pageidx": page, "portal.templet": "false",
          "s_date": date.strftime("%Y%m%d"), "s_bubin": bubin, "s_pummok": pummok, "s_sangi": ""}
+    return get_url(q, gpw)
+
+
+def get_url(q, gpw):
+    """공사 오픈데이터 호출 (재시도, 하루 한도·호출 상한 감지). 주소에 비밀번호가 있으므로 주소는 출력하지 않음."""
+    global calls
     req = urllib.request.Request(URL + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "Mozilla/5.0 (KREI-FAIOS)"})
     last = None
     if MAX_CALLS and calls >= MAX_CALLS:

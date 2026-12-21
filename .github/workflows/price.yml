@@ -49,6 +49,13 @@ jobs:
           GARAK_ID: ${{ secrets.GARAK_ID }}
           GARAK_PW: ${{ secrets.GARAK_PW }}
         run: python collect/garak/fetch_garak.py
+      - name: 가락시장 품목별 등급별 가격 받기 (공사 가격정보와 같은 값)
+        if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' && github.event.inputs.only != 'price' }}
+        continue-on-error: true
+        env:
+          GARAK_ID: ${{ secrets.GARAK_ID }}
+          GARAK_PW: ${{ secrets.GARAK_PW }}
+        run: python collect/garak/fetch_grade.py
       - name: 앱 가격 파일 만들기 (서울 가락시장 공사 자료)
         if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' }}
         run: python collect/garak/to_price.py
@@ -85,7 +92,7 @@ jobs:
         run: |
           git config user.name "fruit-dashboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/price data/garak data/news.json data/status.json data/widget.json; do [ -e "$f" ] && git add "$f"; done
+          for f in data/price data/garak data/gprice data/news.json data/status.json data/widget.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet && exit 0
           git commit -m "가락시장 시세 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
