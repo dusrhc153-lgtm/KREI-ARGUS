@@ -31,13 +31,13 @@
   "last_ok": "2026-12-21T14:50+09:00"
  },
  "weather": {
-  "last_run": "2026-12-21T17:26+09:00",
+  "last_run": "2026-12-21T17:30+09:00",
   "ok": true,
-  "message": "접속 확인: ASOS 기간조회 97줄, ASOS 일자료 97줄, AWS 일자료 735줄, AWS 매시 활용신청 필요",
+  "message": "ASOS 30일 · AWS 30일 보관, 호출 159회 · 확인 필요: awsh.php(AWS 평균기온·습도·풍속): HTTP 403 - 활용신청이 필요한 API 입니다. 활용신청 후 다시 시도해 주십시오.",
   "enabled": true,
-  "data_end": "",
-  "data_start": "",
-  "last_ok": "2026-12-21T17:26+09:00"
+  "data_end": "2026-12-20",
+  "data_start": "2026-11-21",
+  "last_ok": "2026-12-21T17:30+09:00"
  },
  "garak_grade": {
   "last_run": "2026-12-21T14:51+09:00",
