@@ -29,5 +29,11 @@
   "rows": 24709,
   "calls": 289,
   "last_ok": "2026-12-21T10:36+09:00"
+ },
+ "weather": {
+  "last_run": "2026-12-21T14:42+09:00",
+  "ok": false,
+  "message": "kma_sfcdd3.php: 기상청 API허브 거부 (HTTP 403) - 일반사용자용 도메인입니다.",
+  "enabled": true
  }
 }
