@@ -22,18 +22,26 @@
   "last_ok": "2026-12-21T07:31+09:00"
  },
  "garak_official": {
-  "last_run": "2026-12-21T10:36+09:00",
+  "last_run": "2026-12-21T14:50+09:00",
   "ok": true,
-  "message": "거래 24709건, 호출 289회",
+  "message": "거래 24710건, 호출 289회",
   "enabled": true,
-  "rows": 24709,
+  "rows": 24710,
   "calls": 289,
-  "last_ok": "2026-12-21T10:36+09:00"
+  "last_ok": "2026-12-21T14:50+09:00"
  },
  "weather": {
   "last_run": "2026-12-21T14:46+09:00",
   "ok": false,
   "message": "kma_sfcdd3.php: 기상청 API허브 거부 (HTTP 403) - 활용신청이 필요한 API 입니다. 활용신청 후 다시 시도해 주십시오.",
   "enabled": true
+ },
+ "garak_grade": {
+  "last_run": "2026-12-21T14:51+09:00",
+  "ok": true,
+  "message": "등급별 가격 2646줄, 호출 42회",
+  "enabled": true,
+  "rows": 2646,
+  "last_ok": "2026-12-21T14:51+09:00"
  }
 }
