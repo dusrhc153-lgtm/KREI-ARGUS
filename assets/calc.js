@@ -61,6 +61,10 @@ function daily(id,variety,all=false){
  let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(variety?r[3]?.[variety]:all||hasAll(r)){last=dn(r[0]);break}}
  return cache[k]={n0,n1,kg,amt,cnt,pr,ph,last,id,vv:variety};
 }
+// a..b에서 거래가 없어 공사가 앞 거래일 값을 그대로 이어 올린 날 수(같은 품종이라도 다른 무게 상자만 거래된 날 포함) (경매 자료를 받은 날만 알 수 있음). 가격 계산에는 쓰지 않고 표시만 함
+function carried(id,v,a,b){if(!v)return 0;const nov=new Set(store[id].novol||[]),from=ds(a),to=ds(b);let n=0,p0=null;
+ for(const r of rowsOf(id,v)){const x=r[3]?.[v];if(!x)continue;if(r[0]>to)break;const p=x[1]/x[0];if(r[0]>=from&&x[2]&&!nov.has(r[0])&&p0!=null&&Math.abs(p-p0)<.2)n++;p0=p}
+ return n}
 // 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
 const VC={};
 function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null;const k=id+"|"+variety;if(VC[k])return VC[k];

@@ -119,6 +119,7 @@ summary::-webkit-details-marker{display:none}
 .cropsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.cropnote{margin-top:6px;word-break:keep-all}.cropnote:empty{display:none}
 #vcVar,.pickm{flex-wrap:wrap;overflow:visible}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
 .fcvars{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.fcvars label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.fcvars i{width:14px;height:3px;border-radius:2px;background:var(--c)}.fcvars select{min-height:40px;max-width:150px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}#fcOne{margin-top:10px}#fcMany{margin-top:14px}#fcMany h2{margin:0}
+.carry{display:block;color:var(--mute);font-size:12px;font-weight:500;white-space:normal;word-break:keep-all;text-align:left}
 .mixsum td:first-child{white-space:nowrap;font-weight:600}.mixsum td i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}@media(max-width:600px){.mixsum th,.mixsum td{padding:10px 3px;font-size:13px}.mixsum td i{width:10px;margin-right:5px}}
 .yvtop{display:flex;align-items:center;gap:10px}.yvtop img{width:36px;height:36px;flex:none}.yvtop h2{margin:0;flex:1;min-width:0;word-break:keep-all}
 .yvtop a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
@@ -938,7 +939,7 @@ function render(){
  $("heroName").textContent=name+(st.variety?` · ${vn(st.variety)}`:"")+(UC?` ${UC}`:"");
  if(!b){$("bigPrice").textContent="자료 없음";$("boxLine").textContent="";$("pricePills").innerHTML="";$("period").textContent="";$("volNum").textContent="–";$("volPills").innerHTML=""}
  else{
-  $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}${b.nt?" · 이 기간 거래 없음, 공사가 이어 올린 마지막 값":""}`;
+  $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}${b.nt?` · 이 기간 ${UC} 거래 없음, 공사가 이어 올린 마지막 값`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
   const noV=(store[id]?.novol||[]).some(d=>d>=ds(b.s)&&d<=ds(b.e));
   $("boxLine").textContent=`${BASIS_()} · ${noV||!(boxes(b,box)>0)?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · ${yearOfB(b,u)-1}년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
@@ -1112,7 +1113,7 @@ function renderHoliday(){
  $("hoCsv").disabled=!r;hoS=null;
  if(!r){$("hoWhen").textContent=`${H.n} 앞 ${H.b}일 ~ 뒤 ${H.a}일`;$("hoBig").innerHTML=`<small style="margin:0">이 기간에 ${esc(name)}${v?" "+esc(vn(v)):""} ${esc(ut)} 거래 자료가 없습니다</small>`;$("hoPills").innerHTML=$("hoTbl").innerHTML=$("lgH").innerHTML=$("chH").innerHTML="";return}
  const c=holCmp(list,r,H.b),end=r.d+r.cap,rest=sel.ys.slice(1);
- $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""} 평균`;
+ $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""} 평균`;{const t=carryTxt(id,v,r.d-H.b,end);if(t)$("hoWhen").textContent+=` · ${t}`}
  $("hoBig").innerHTML=`${won(c.p)}<small>원/${esc(ut)}</small>`;
  $("hoPills").innerHTML=rest.map(y=>pill(`${y}년 대비`,c.vs(y))).join("")+(sel.norm?pill(`${sel.normL} 대비`,c.pn):"")+rest.map(y=>c.vvs(y)!=null?pill(`거래량 ${y}년 대비`,c.vvs(y)):"").join("");
  const spans=[H.b&&[`앞 ${H.b}일`,-H.b,-1],H.a&&[`뒤 ${H.a}일`,1,H.a],["전체 기간",-H.b,H.a]].filter(Boolean),row=f=>spans.map(([,a,b],i)=>`<td>${i===spans.length-1?`<b>${won(f(a,b))}</b>`:won(f(a,b))}</td>`).join("");
@@ -1177,10 +1178,11 @@ function renderYears(){
  if(st.crop)$("yvNote").textContent=sm===1?`${name}는 한 해 안에 출하가 끝나 년산과 연도가 같습니다.`:`${r}년산: ${cropSpan(r,sm)} 출하분${v?"":" (품종마다 시작 달이 달라, 품종을 고르면 더 정확합니다)"}`;
  $("yvWhen").textContent=`${st.crop?r+"년산 · ":""}${when} ${isP?"평균":"거래량 합계"}`;
  $("yvBig").innerHTML=x0==null?`<small style="margin:0">${isP?"이 기간에 거래가 없습니다":"거래량을 아직 채우는 중입니다"}</small>`:`${show(x0)}<small>${isP?"원/"+esc(ut):"톤"}</small>`;
+ {const t=isP&&x0!=null&&carryTxt(id,v,...rng(r));if(t)$("yvWhen").textContent+=` · ${t}`}
  $("yvPills").innerHTML=sel.ys.slice(1).map(y=>pill(`${y}년${sfx} 대비`,pct(x0,main(y)))).join("")+(sel.norm?pill(`${sel.normL} 대비`,pct(x0,nrm(main))):"");
  $("yvSumT").textContent=`같은 기간 비교 · ${when}`;
  $("yvSum").innerHTML=`<thead><tr><th>${st.crop?"년산":"연도"}</th><th>평균 가격(원/${esc(ut)})</th><th>전년비</th><th>거래량</th></tr></thead><tbody>`+
-  sel.ys.map(y=>`<tr${y===r?' class="on"':""}><td><b>${y}년${sfx}</b></td><td>${pv(y)==null?"–":fmt(pv(y)*box)}</td><td>${pctHtml(pct(pv(y),pv(y-1)))}</td><td>${hoTon(vv(y))}</td></tr>`).join("")+
+  sel.ys.map(y=>`<tr${y===r?' class="on"':""}><td><b>${y}년${sfx}</b>${pv(y)==null?"":carrySub(carryTxt(id,v,...rng(y)))}</td><td>${pv(y)==null?"–":fmt(pv(y)*box)}</td><td>${pctHtml(pct(pv(y),pv(y-1)))}</td><td>${hoTon(vv(y))}</td></tr>`).join("")+
   (sel.norm?`<tr><td><b>${sel.normL}</b></td><td>${nrm(pv)==null?"–":fmt(nrm(pv)*box)}</td><td>–</td><td>${nrm(vf)==null?"자료 없음":fmt(nrm(vf)/1000,0)+"톤"}</td></tr>`:"")+"</tbody>";
  const sc=p=>p.map(([k,x])=>[k,isP?x*box:x/1000]);
  yvS={id,v,name,ut,sel,isP,sm,set:overSet(sel,y=>({y,name:`${y}년${sfx}`,pts:sc(yearLine(id,v,u,y,m,sm)),sub:u==="week"?k=>md(ds(yrStart(y,k,"week",sm)))+"~":null}),sel.norm?sc(normLine(id,v,u,r,m,sm)):[])};
@@ -1216,10 +1218,13 @@ function mixOf(items,r,u,idx=false){
  for(let k=lo;k<=hi;k++)if(lines.some(q=>cell(q,k)!=null))rows.push([k,lines.map(q=>cell(q,k))]);
  return{lines,lo,hi,at,rows,r,s0,u,lab:k=>u==="week"?md(ds(at(k)))+"~":`${+ds(at(k)).slice(5,7)}월`};
 }
+// 평균에 거래 없는 날의 마지막 값이 들어 있으면 며칠인지 적음
+const carryTxt=(id,v,a,b)=>{const n=carried(id,v,a,b);return n?`${unitTxt(id,v)} 거래 없는 날의 마지막 값 ${n}일 포함`:""};
+const carrySub=t=>t?`<small class="carry">${t}</small>`:"";
 // 고른 해의 평균과 전년비·평년비, 마지막 값
 const mixSum=(S,head)=>`<thead><tr><th>${head}</th><th>평균</th><th>전년비</th><th>평년비</th><th>마지막 ${S.u==="week"?"주":"달"}</th></tr></thead><tbody>`+
  S.lines.map(q=>{const rng=yrSpan(S.r,q.sm),pv=y=>cropFull(q.id,y,q.sm)?dayAvg(q.id,q.v,...rng(y)):null,p=pv(S.r),z=yearLine(q.id,q.v,S.u,S.r,"p",q.sm).at(-1),off=S.u==="month"?q.sm-S.s0:(yrStart(S.r,0,S.u,q.sm)-S.at(0))/7;
-  return`<tr><td><i style="background:${q.c}"></i>${esc(q.name)}</td><td>${p==null?"–":fmt(p*q.box)}</td><td>${pctHtml(pct(p,pv(S.r-1)))}</td><td>${pctHtml(pct(p,norm3([1,2,3,4,5].map(k=>pv(S.r-k)))))}</td><td>${z?`${fmt(z[1]*q.box)}<small style="display:block;color:var(--mute);font-size:12px">${S.lab(z[0]+off)}</small>`:"–"}</td></tr>`}).join("")+"</tbody>";
+  return`<tr><td><i style="background:${q.c}"></i>${esc(q.name)}${p==null?"":carrySub(carryTxt(q.id,q.v,...rng(S.r)))}</td><td>${p==null?"–":fmt(p*q.box)}</td><td>${pctHtml(pct(p,pv(S.r-1)))}</td><td>${pctHtml(pct(p,norm3([1,2,3,4,5].map(k=>pv(S.r-k)))))}</td><td>${z?`${fmt(z[1]*q.box)}<small style="display:block;color:var(--mute);font-size:12px">${S.lab(z[0]+off)}</small>`:"–"}</td></tr>`}).join("")+"</tbody>";
 const mixTbl=(S,head)=>`<thead><tr><th>${esc(head)}</th>${S.lines.map(q=>`<th>${esc(q.name)}</th>`).join("")}</tr></thead><tbody>${S.rows.map(([k,c])=>`<tr><td>${S.lab(k)}</td>${c.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 function drawMix(S,svg,tip,lg,val){const {r,s0,u,lines,lo,hi,at}=S,n=u==="month"?hi+1:Math.ceil((hi+5)/4.3);
  drawOver({svg,tip,lg,x:[lo,hi],gap:u==="week"?3:1,legend:lines,lines:lines.slice().reverse(),val,
