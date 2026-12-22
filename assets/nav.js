@@ -1,4 +1,4 @@
-/* KREI FAIOS 공통 이동 메뉴. PC는 상단 #tabs, 휴대폰은 아래 탭 바(자동으로 붙음).
+/* KREI ARGUS 공통 이동 메뉴. PC는 상단 #tabs, 휴대폰은 아래 탭 바(자동으로 붙음).
    시세 앱 안의 화면은 index.html#home 처럼 주소 끝(#)으로 구분합니다. */
 {
   const I = {

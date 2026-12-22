@@ -18,9 +18,8 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 /* 상단 바 */
 .appbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);padding-top:env(safe-area-inset-top)}
 .appbar .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.08em;white-space:nowrap;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:var(--ink);text-decoration:none;margin-right:auto}
 .brand i{width:30px;height:30px;background:url("argus-mark.svg") center/contain no-repeat;display:inline-block}
-.brand small{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:2px}
 .upd{font-size:12px;color:var(--mute);white-space:nowrap}
 #tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:light-dark(#e5e8eb,#26262b)}
 #tabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
@@ -59,3 +58,6 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 .scroll{overflow-x:auto}
 .foot{font-size:13px;color:var(--mute);line-height:1.6;max-width:72ch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 관리자 메뉴 잠금: 비밀번호를 확인하기 전에는 잠금 카드만 보입니다(assets/admin.js) */
+#v-admin:not(.unlocked)>.card:not(.gate){display:none}#v-admin.unlocked>.gate{display:none}
+#v-admin.forgot>#adConnCard,#v-admin.forgot>#adPwCard{display:block}

@@ -4,7 +4,7 @@
    화면이 그려지기 전에 인트로가 덮이도록 index.html의 <body> 바로 아래에서 부릅니다. */
 {
   const KEY = "argusIntro";
-  const HOLD = 3000;       // 인트로가 머무는 시간(ms)
+  const HOLD = 3800;       // 인트로가 머무는 시간(ms)
   const HOLD_STILL = 1500; // 움직임 줄이기 설정일 때
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
@@ -23,10 +23,10 @@
     ["M111 -63H204L240 -99H304", 304, -99],
     ["M127 0H234L270 36H325", 325, 36],
   ];
-  const lines = LINES.map(([d, x, y]) => `<path class="ag-line" pathLength="1" d="${d}"/><circle class="ag-node" cx="${x}" cy="${y}" r="6"/>`).join("");
+  const lines = LINES.map(([d, x, y]) => `<path class="ag-line" pathLength="1" d="${d}"/><path class="ag-pulse" pathLength="1" d="${d}"/><circle class="ag-node" cx="${x}" cy="${y}" r="6"/>`).join("");
 
   const emblem = full => `<svg class="ag" viewBox="${full ? "-335 -132 670 264" : "-132 -132 264 264"}" aria-hidden="true">
-    ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/>${outer}
+    ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/><g class="ag-outer">${outer}</g>
     <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-gaze"><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g></g></svg>`;
 
   const play = () => {
@@ -34,7 +34,7 @@
     const el = document.createElement("div");
     el.id = "intro";
     el.innerHTML = `<div class="in-body">${emblem(true)}
-      <p class="in-name">ARGUS</p><p class="in-sys">FRUIT INTELLIGENCE SYSTEM</p><p class="in-ko">과일산업 통합 관측정보 시스템</p>
+      <p class="in-name"><span>KREI</span> ARGUS</p><p class="in-sys">FRUIT INTELLIGENCE SYSTEM</p><p class="in-ko">과일산업 통합 관측정보 시스템</p>
       <div class="in-foot"><p class="in-motto" lang="en">See Everything. Miss Nothing.</p><p class="in-team" lang="en">AGRICULTURAL OUTLOOK CENTER · FRUIT TEAM</p></div></div>
       <button type="button" class="in-skip">건너뛰기</button>`;
     document.body.prepend(el);
