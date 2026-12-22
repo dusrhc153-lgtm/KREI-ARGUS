@@ -42,10 +42,33 @@ BLOCK_SRC = re.compile(r"toss\.im|vietnam\.vn|blog|cafe|coupang|11st|gmarket|auc
 BLOCK_TITLE = re.compile(r"\d+\s*(kg|g|ml)\s*,|\d+\s*박스|\d+\s*개입|블로그", re.I)
 
 
-def ok(row: dict, must: list[str]) -> bool:
+# 과일 이름이 다른 뜻으로도 쓰이는 품목: 농업·과일 쪽 낱말이 함께 있어야 하고, 다른 뜻으로 쓴 기사는 뺍니다.
+AGRI = ["과일", "과수", "농가", "농업", "농민", "농협", "재배", "수확", "출하", "작황", "가격", "값", "시세", "경매", "도매", "산지",
+        "품종", "수출", "수입", "과원", "생산", "저장", "병해", "화상병", "냉해", "우박", "판로", "직거래", "소비", "유통", "선별",
+        "공판장", "가락시장", "명절", "선물", "묘목", "전정", "개화", "착과", "열과", "농촌", "농식품", "농산물", "특산"]
+AMBIG = {
+    # 사과(謝過): 사과문·사과 편지·논란에 사과 같은 기사
+    "apple": {"neg": re.compile(r"사과\s*(문|편지|성명|요구|드립|드린|드려|했|하며|하고|합니|하겠|할\s*것|받)|"
+                                r"(논란|의혹|잘못|실수|사태|발언|물의|갑질|파문|막말|해명|피해자|국민|유족|팬|고객|시청자)(에|에게|께|들에게)?\s*(공식\s*)?사과|"
+                                r"공식\s*사과|대국민\s*사과|사과\s*방송"),
+              "ctx": AGRI + ["사과연구", "사과원", "사과밭", "사과나무", "사과즙", "햇사과", "부사", "홍로", "감홍", "시나노", "후지",
+                             "청송", "영주", "충주", "문경", "안동", "밀양", "거창", "장수", "예산", "포천"]},
+    "grape": {"neg": re.compile(r"포도(호텔|뮤지엄|당|막|청|나무\s*의자)|포도알\s*(캠페인|스티커)"),
+              "ctx": AGRI + ["샤인머스캣", "캠벨", "거봉", "청포도", "포도원", "포도밭"]},
+    # 감(느낌·줄임말): '단감' 이 없는 기사만 해당
+    "sweetpers": {"neg": re.compile(r"(?!)"), "ctx": AGRI + ["단감", "부유", "차랑", "태추", "곶감", "홍시"]},
+}
+
+
+def ok(row: dict, must: list[str], fid: str | None = None) -> bool:
     text = row["t"] + " " + row.get("d", "")
-    return (any(m in text for m in must) and not BLOCK_SRC.search(row.get("s", "") + " " + (row.get("u") or ""))
-            and not BLOCK_TITLE.search(row["t"]))
+    if not (any(m in text for m in must) and not BLOCK_SRC.search(row.get("s", "") + " " + (row.get("u") or ""))
+            and not BLOCK_TITLE.search(row["t"])):
+        return False
+    a = AMBIG.get(fid or "")
+    if a and (a["neg"].search(text) or not any(w in text for w in a["ctx"])):
+        return False
+    return True
 PER_FRUIT = 12
 
 
@@ -141,7 +164,7 @@ def main():
     for fid, t in TOPICS.items():
         seen, rows = set(), []
         for it in old.get("items", {}).get(fid, []):
-            if not ok(it, t["must"]):
+            if not ok(it, t["must"], fid):
                 continue
             if "news.google.com" in (it.get("u") or "") and fixes[0] < 80:
                 fixes[0] += 1
@@ -164,7 +187,7 @@ def main():
                 d = email.utils.parsedate_to_datetime(it["pubDate"]).astimezone(KST)
                 link = it.get("originallink") or it.get("link")
                 row = {"t": title, "d": desc[:160], "u": link, "n": it.get("link"), "s": it.get("press") or source_of(link), "at": d.isoformat(timespec="minutes")}
-                if ok(row, t["must"]):
+                if ok(row, t["must"], fid):
                     if "news.google.com" in (row["u"] or ""):
                         row["u"] = google_real_url(row["u"]) or row["u"]
                     rows.append(row)
