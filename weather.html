@@ -75,11 +75,11 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
 <script src="assets/argus.js"></script>
 <header class="appbar"><div class="in"><a class="brand" href="index.html"><i></i>KREI ARGUS</a><nav id="tabs"><a href="index.html">가격</a><a href="weather.html" aria-current="page">기상</a></nav><span class="upd" id="updated"></span></div></header>
 <main class="page">
-  <div class="title"><h1>기상 관측자료</h1><p>기상청 종관(ASOS)·방재(AWS) 일자료 · 매일 자동 저장</p></div>
+  <div class="title"><h1>기상 관측자료</h1><p>기상청 종관(ASOS)·방재(AWS) 일자료</p></div>
 
   <!-- 즐겨찾기 -->
   <section class="card">
-    <h2>내 즐겨찾기 <small>지점·항목·기간 묶음을 저장해 두고 한 번에 불러옵니다</small></h2>
+    <h2>내 즐겨찾기</h2>
     <div class="presets" id="presets"></div>
     <div class="row" style="margin-top:10px">
       <input type="text" id="presetName" placeholder="예: 홍길동-사과 주산지" style="flex:1;min-width:180px">
@@ -91,7 +91,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
       <button class="link" id="importPresetsBtn">즐겨찾기 파일 가져오기</button>
       <input type="file" id="importPresets" accept=".json" class="hidden">
     </div>
-    <p class="muted" style="margin:6px 0 0">즐겨찾기는 이 기기 브라우저에 저장됩니다. 휴대폰과 PC에서 같이 쓰려면 링크로 복사하거나 파일로 옮기세요.</p>
+    <p class="muted" style="margin:6px 0 0">이 기기에만 저장됩니다. 다른 기기에서는 링크나 파일로 옮겨 쓰세요.</p>
   </section>
 
   <details id="cond" open>
@@ -148,7 +148,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
   <div id="status"></div>
 
   <section class="card" id="summaryCard">
-    <h2>기간 요약 <small>기온·습도·풍속은 평균, 강수·일조·일사·생육도일은 합계 · 평년 = 보유 자료의 같은 기간 평균</small></h2>
+    <h2>기간 요약 <small>강수·일조·일사·생육도일은 합계, 나머지는 평균 · 평년은 보유 자료의 같은 기간 평균</small></h2>
     <div class="tbl-wrap" style="max-height:none"><table id="summary"></table></div>
   </section>
 
@@ -163,7 +163,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
     <div class="tbl-wrap"><table id="table"></table></div>
   </section>
 
-  <p class="foot">출처: 기상청 API허브(종관기상관측 일자료, 방재기상관측 일자료). AWS 평균기온·평균습도·평균풍속은 매시 자료(18시간 이상)로 계산한 값입니다.</p>
+  <p class="foot">출처: 기상청 API허브. AWS 평균기온·습도·풍속은 매시 자료로 계산한 값입니다.</p>
 </main>
 
 <div class="sticky-actions">
@@ -504,7 +504,7 @@ const snap = () => ({st:state.st, items:state.items, range:state.range, from:sta
 function renderPresets(){
   const p = getPresets();
   $('#presets').innerHTML = p.length ? p.map((x,i)=>`<span class="preset"><button data-load="${i}">${x.name.replace(/</g,'&lt;')}</button><button data-del="${i}" aria-label="지우기">×</button></span>`).join('')
-    : '<span class="muted">저장된 즐겨찾기가 없습니다. 지점·항목·기간을 고른 뒤 이름을 붙여 저장하세요.</span>';
+    : '<span class="muted">지점·항목·기간을 고르고 이름을 붙여 저장하세요.</span>';
 }
 function applySnap(s){
   Object.assign(state, {st:s.st||[], items:s.items||[], range:s.range||'d30', from:s.from||'', to:s.to||'', agg:s.agg||'day', prev:!!s.prev, avg:s.avg||'both'});
@@ -561,7 +561,7 @@ $('#savePreset').addEventListener('click', () => {
   const name = $('#presetName').value.trim(); if (!name){ $('#presetName').focus(); status('즐겨찾기 이름을 입력하세요.'); return; }
   const p = getPresets().filter(x=>x.name!==name); p.push({name, ...snap()}); setPresets(p); $('#presetName').value=''; status(`'${name}' 저장했습니다.`);
 });
-$('#copyLink').addEventListener('click', async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status('링크를 복사했습니다. 휴대폰 메신저 등으로 보내 열면 같은 선택이 나옵니다.'); } catch { status('복사가 막혀 있습니다. 주소창의 주소를 그대로 복사하세요.'); } });
+$('#copyLink').addEventListener('click', async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status('링크를 복사했습니다.'); } catch { status('복사가 막혀 있습니다. 주소창의 주소를 그대로 복사하세요.'); } });
 $('#exportPresets').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getPresets(),null,1)],{type:'application/json'})); a.download='기상_즐겨찾기.json'; a.click(); });
 $('#importPresetsBtn').addEventListener('click', () => $('#importPresets').click());
 $('#importPresets').addEventListener('change', async e => {
