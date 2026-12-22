@@ -26,7 +26,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: data-commit          # 가격 수집과 동시에 push 하지 않도록
+  group: weather              # 가격 수집과 묶으면 대기 중인 실행이 취소돼서 따로 둠 (파일은 data/weather 만 씀)
   cancel-in-progress: false
 
 jobs:
@@ -55,8 +55,7 @@ jobs:
         run: |
           git config user.name "weather-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/status.json 2>/dev/null || true
           git add data/weather 2>/dev/null || true
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "기상 자료 갱신 $(TZ=Asia/Seoul date +%F)"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1

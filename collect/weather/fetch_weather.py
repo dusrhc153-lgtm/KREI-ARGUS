@@ -231,6 +231,18 @@ def fetch_aws_day(day, meta, hourly=True):
             lo = 0 if col in ('rain', 'ws_max', 'ws_ins') else -60
             out.setdefault(stn, {})[col] = num(t[5], lo=lo)
     if hourly and not AWS_NO_HOURLY['on']:
+        for stn, rec in fetch_aws_hourly(day).items():
+            out.setdefault(stn, {}).update(rec)
+    return out
+
+
+def fetch_aws_hourly(day):
+    """AWS 매시자료(awsh) 1~24시 평균 → {stn: {tavg, ws, rh}}. 18시간 미만이면 None.
+    활용신청이 없으면 빈 dict (AWS_NO_HOURLY 켜짐)."""
+    out = {}
+    if AWS_NO_HOURLY['on']:
+        return out
+    if True:
         base = dt.datetime(day.year, day.month, day.day)
         tms = [(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)]
         try:
@@ -253,6 +265,8 @@ def fetch_aws_day(day, meta, hourly=True):
         for stn, a in acc.items():
             for k, xs in a.items():
                 out.setdefault(stn, {})[k] = round(sum(xs) / len(xs), 1) if len(xs) >= MIN_HOURS else None
+        if texts and not out:
+            raise RuntimeError('awsh 응답에 자료가 없음')
     return out
 
 
@@ -265,11 +279,14 @@ def merge_station(path, fields, new):
             for r in csv.DictReader(f):
                 old[r['date']] = r
     for d, rec in new.items():
-        row = {'date': d}
+        row = dict(old.get(d, {}), date=d)      # 새 값이 없는 칸은 기존 값을 그대로 둠
         for k in fields[1:]:
             v = rec.get(k)
-            row[k] = '' if v is None else (f'{v:.1f}' if isinstance(v, float) else str(v))
-        if all(row[k] == '' for k in fields[1:]):
+            if v is not None:
+                row[k] = f'{v:.1f}' if isinstance(v, float) else str(v)
+            else:
+                row.setdefault(k, '')
+        if all(row.get(k, '') == '' for k in fields[1:]):
             continue
         old[d] = row
     with open(path, 'w', encoding='utf-8', newline='') as f:
@@ -308,6 +325,8 @@ def main():
     ap.add_argument('--refresh', type=int, default=3, help='최근 며칠은 늘 다시 받음 (자료 정정 반영)')
     ap.add_argument('--network', choices=['asos', 'aws', 'all'], default='all')
     ap.add_argument('--no-hourly', action='store_true', help='AWS 일평균(기온·습도·풍속) 계산 생략 → 호출 24회/일 절약')
+    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 60)),
+                    help='이미 받은 AWS 날짜 중 평균값이 빈 날을 한 번에 며칠 채울지')
     ap.add_argument('--probe', action='store_true')
     a = ap.parse_args()
 
@@ -401,6 +420,7 @@ def main():
                 log(f'  ASOS {c1}~{c2} 저장 (누적 호출 {CALLS["n"]})')
         else:
             got_days, fetched, fails = {}, set(), 0
+            hourly_done = set(done.get('aws_hourly', []))
 
             def flush():
                 per_stn = {}
@@ -410,7 +430,10 @@ def main():
                 for stn, v in per_stn.items():
                     merge_station(os.path.join(DATA, 'aws', f'{stn}.csv'), AWS_FIELDS, v)
                 fetched.update(dd for dd, v in got_days.items() if len(v) > 50)
+                if not AWS_NO_HOURLY['on']:
+                    hourly_done.update(dd for dd, v in got_days.items() if sum(1 for r in v.values() if r.get('tavg') is not None) > 50)
                 got_days.clear()
+                done['aws_hourly'] = sorted(hourly_done)
                 done[net] = sorted(have | fetched)
                 save_json(done_path, done, compact=True)
 
@@ -436,6 +459,31 @@ def main():
                     continue
                 fails = 0
             flush()
+            # 이미 받은 날 중 평균기온·습도가 비어 있는 날 채우기 (매시자료, 하루 24회 호출)
+            if not a.no_hourly and not AWS_NO_HOURLY['on']:
+                todo = sorted(set(done.get('aws', [])) - hourly_done, reverse=True)[:a.hourly_days]
+                if todo:
+                    log(f'[aws 평균] 비어 있는 {len(todo)}일 채우기: {min(todo)} ~ {max(todo)}')
+                fails = 0
+                for i, ds in enumerate(todo, 1):
+                    if out_of_time() or AWS_NO_HOURLY['on']:
+                        break
+                    try:
+                        got_days[ds] = fetch_aws_hourly(dt.date.fromisoformat(ds))
+                        fails = 0
+                    except KmaDenied as e:
+                        denied_note('awsh.php', e)
+                        break
+                    except RuntimeError as e:
+                        fails += 1
+                        log(f'  AWS 평균 {ds} 실패: {e}')
+                        if fails >= 5:
+                            break
+                        continue
+                    if i % 10 == 0:
+                        flush()
+                        log(f'  AWS 평균 {i}/{len(todo)}일 저장 (누적 호출 {CALLS["n"]})')
+                flush()
 
     # 지점 정보: AWS 응답의 위경도·이름. ASOS 지점도 같은 번호로 AWS 목록에 있음.
     for stn, m in meta.items():
@@ -464,13 +512,18 @@ def main():
 
 
 def record(ok, message, **extra):
-    """관리자 화면용 상태 기록 (collect/status.py). 비밀 값은 넣지 않음."""
+    """관리자 화면용 상태 기록 → data/weather/status.json (가격 수집과 파일이 겹치지 않게 따로 둠). 비밀 값은 넣지 않음."""
     try:
-        sys.path.insert(0, os.path.join(ROOT, 'collect'))
-        import status
-        status.record('weather', ok, message, **extra)
-    except Exception as e:  # 상태 기록 실패가 수집을 막지 않게
-        log(f'상태 기록 실패: {e.__class__.__name__}')
+        p = os.path.join(DATA, 'status.json')
+        e = load_json(p, {})
+        now = dt.datetime.now(KST).isoformat(timespec='minutes')
+        e.update({'last_run': now, 'ok': ok, 'message': message[:300], **extra})
+        if ok:
+            e['last_ok'] = now
+        os.makedirs(DATA, exist_ok=True)
+        save_json(p, e)
+    except Exception as ex:  # 상태 기록 실패가 수집을 막지 않게
+        log(f'상태 기록 실패: {ex.__class__.__name__}')
 
 
 def enabled():

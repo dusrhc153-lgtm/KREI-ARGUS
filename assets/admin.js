@@ -41,6 +41,7 @@
 
   async function loadPublic() {
     try { const r = await fetch("data/status.json", { cache: "no-cache" }); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
+    try { const r = await fetch("data/weather/status.json", { cache: "no-cache" }); if (r.ok) status.weather = await r.json(); } catch (e) {}
     if (!cfg) { try { const r = await fetch("config/sources.json", { cache: "no-cache" }); cfg = r.ok ? await r.json() : null; } catch (e) {} }
   }
   async function connect() {
@@ -53,6 +54,7 @@
       store.set(TK, token, $("adRemember").checked); store.set(RP, repo, true);
       try { const f = await gh(`/repos/${repo}/contents/config/sources.json`); cfg = JSON.parse(u64(f.content)); cfgSha = f.sha; } catch (e) { cfgSha = null; }
       try { const f = await gh(`/repos/${repo}/contents/data/status.json`); status = JSON.parse(u64(f.content)); } catch (e) {}
+      try { const f = await gh(`/repos/${repo}/contents/data/weather/status.json`); status.weather = JSON.parse(u64(f.content)); } catch (e) {}
       await loadSecrets(); await loadRuns();
     } catch (e) { info = null; $("adConn").textContent = `연결 실패: ${e.message}`; return; }
     render();
