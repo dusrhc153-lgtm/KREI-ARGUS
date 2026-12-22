@@ -650,10 +650,11 @@ function renderList(){
  renderBrief();
 }
 /* ── ARGUS 이번 주 관측: 글이 품목별로 넘어가며 품종별 가격 상승·하락, 반입량 증가·감소를 보여 줌 ── */
-const word=(p,up,dn)=>`<em class="${Math.abs(p)<2?"flat":p>0?"up":"down"}">${Math.abs(p)<2?"비슷":p>0?up:dn}</em>`;
-// 반입량 비교 기준: 작년 같은 주 자료가 다 있으면 작년, 아직 없으면 지난주
-function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const c=sum(A,s,e);if(!c.n)return null;
- for(const [t,o] of [["작년",364],["지난주",7]]){const q=sum(A,s-o,e-o);if(q.n>=c.n*.6)return{t,o,s,e,n:c.n,m:q.n}}return null}
+// "31.5% 하락"처럼 폭과 방향을 함께. 2% 안쪽은 비슷
+const word=(p,up,dn)=>Math.abs(p)<2?`<em class="flat">비슷</em>`:`<em class="${p>0?"up":"down"}">${Math.abs(p)>=300?"크게":fmt(Math.abs(p),1)+"%"} ${p>0?up:dn}</em>`;
+// 반입량은 전년 같은 주와 비교. 전년에 장이 선 날 자료가 이번 주의 60%가 안 되면 아직 채우는 중으로 봄
+function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const c=sum(A,s,e),q=sum(A,s-364,e-364);
+ return c.n&&q.n>=c.n*.6?{o:364,s,e,n:c.n,m:q.n}:null}
 // 장이 선 날 수가 다를 수 있어 하루 평균으로 비교
 const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg,q=sum(V,B.s-B.o,B.e-B.o).kg;return q>0?pct(c/B.n,q/B.m):null};
 function briefOf(id,name){
@@ -665,17 +666,18 @@ function briefOf(id,name){
   .map(([k])=>{const b=buckets(id,k,"week",1).at(-1);return{k,b:b?.s===wk?b:null}});
  if(tot<5000)return null; // 이번 주 거래가 거의 없는(제철이 아닌) 품목은 건너뜀
  const B=volBase(id,wk,last);
- return{id,name,vs:vs.slice(0,8).map(x=>({...x,py:pct(x.b?.p,x.b?.py),v:volChg(id,x.k,B)})).filter(x=>x.py!=null||x.v!=null).slice(0,4),base:B?.t}}
+ return{id,name,vs:vs.slice(0,8).map(x=>({...x,py:pct(x.b?.p,x.b?.py),v:volChg(id,x.k,B)})).filter(x=>x.py!=null||x.v!=null).slice(0,3)}}
 let brAt=0;
 function renderBrief(){
  const L=FRUITS.map(([id,n])=>briefOf(id,n)).filter(f=>f?.vs.length);$("brief").hidden=!L.length;
- $("brStage").innerHTML=L.map(f=>{const G={}; // 움직임이 같은 품종끼리 묶어 두 마디까지
-  for(const x of f.vs){const t=[x.py!=null?"가격&nbsp;"+word(x.py,"상승","하락"):"",x.v!=null?"반입량&nbsp;"+word(x.v,"증가","감소"):""].filter(Boolean).join(", ");(G[t]??=[]).push(esc(x.k))}
-  const base=[f.vs.some(x=>x.py!=null)?"가격은 작년":"",f.vs.some(x=>x.v!=null)?`반입량은 ${f.base}`:""].filter(Boolean).join(", ");
-  return`<a class="br-slide" href="#fruit-${f.id}"><span class="eyebrow">ARGUS 이번 주 관측 · <b>${f.name}</b> <small>${base} 대비</small></span><span class="line1">${Object.entries(G).slice(0,2).map(([t,n])=>`<span>${n.join("·")} ${t}</span>`).join(" ")}</span></a>`}).join("");
+ // 품종 하나에 한 문장. 전년 자료가 없는 쪽은 (업데이트 중)
+ $("brStage").innerHTML=L.flatMap(f=>f.vs.map(x=>{
+  const P=x.py!=null?`가격 전년 대비 ${word(x.py,"상승","하락")}`:"가격(업데이트 중)",V=x.v!=null?`반입량 ${x.py==null?"전년 대비 ":""}${word(x.v,"증가","감소")}`:"반입량(업데이트 중)";
+  return`<a class="br-slide" href="#fruit-${f.id}" data-v="${esc(x.k)}"><span class="eyebrow">ARGUS 이번 주 관측 · ${f.name}</span><span class="line1"><span>${esc(vn(x.k))}</span> <span>${P},</span> <span>${V}</span></span></a>`})).join("");
  showBrief(0)}
 function showBrief(d){const S=[...$("brStage").children];if(!S.length)return;brAt=(brAt+d+S.length)%S.length;S.forEach((s,i)=>{s.classList.toggle("on",i===brAt);s.inert=i!==brAt})}
-// 5초마다 다음 품목. 마우스를 올리거나 키보드로 고른 동안, 인트로가 나오는 동안은 멈춤
+$("brStage").onclick=e=>{const a=e.target.closest("a");if(a){st.vsel??={};st.vsel[a.hash.slice(7)]=a.dataset.v;if(location.hash===a.hash)route()}};
+// 5초마다 다음 품종. 마우스를 올리거나 키보드로 고른 동안, 인트로가 나오는 동안은 멈춤
 setInterval(()=>{if(!document.hidden&&!$("brStage").matches(":hover,:focus-within")&&!document.documentElement.classList.contains("intro-on"))showBrief(1)},5000);
 {let x0=null,y0=0;const S=$("brStage");S.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  S.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(t.clientY-y0)*1.5)showBrief(dx<0?1:-1);x0=null})}
