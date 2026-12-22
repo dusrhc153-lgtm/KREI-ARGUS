@@ -10,6 +10,7 @@
 | `color.html`, `assets/colormap.js` | 사과 착색률 지도(전국 → 시·군)와 시·군 TOP 10. 누구나 볼 수 있음. 자료는 `data/color/map.json` |
 | `assets/theme.js` | 화면 색상(파랑·빨강·초록)과 바탕(기기 설정대로·밝게·짙은 회색). 보는 사람이 `#about` 설정에서 고르면 그 기기에만 저장. 색 값은 `assets/nav.css` 위쪽. 아르고스 눈을 빠르게 5번 누를 때마다 파랑 → (화남) 빨강 → (기쁨) 초록 → (눈물) 파랑으로 바뀜(`assets/argus.js`의 `MOODS`) |
 | `assets/calc.js` | 시세 계산(주·월 묶기, 전년·평년, 거래량). 화면과 홈 요약 만들기가 함께 씀 |
+| `assets/chat.js`, `assets/chat.css`, `assets/chat-worker.js` | 아르고스에게 물어보기(모든 화면 오른쪽 아래). 외부 AI·서버·인증키 없이 브라우저 안에서 저장된 자료만 찾아 답함. 가격 계산은 화면과 같은 `calc.js`를 씀. 탭을 새로 열고 처음 누르면 로고의 눈이 튀어 와 창을 엶(`chat.js`의 `hop`). 알아듣는 다른 이름은 `chat-worker.js`의 `SAY`, 질문 읽기는 `parse` |
 | `config/view.json` | 기준 연도(화면의 올해). `"auto"`는 자료의 가장 최근 연도, `2025`처럼 적으면 그해 12월 31일까지의 자료로 전년·평년·그래프 연도 이름을 계산. 관리자 메뉴에서 바꾸면 `.github/workflows/view-year.yml`이 요약(`_home-*`, `_sum-*`)과 위젯을 다시 만듦 |
 | `assets/nav.js`, `assets/nav.css` | 공통 디자인(색·글꼴·카드)과 이동 메뉴(PC 위쪽 탭, 휴대폰 아래 탭 바) |
 | `assets/fruits/*.jpg` | 품목 사진 (Fruits-360, MIT) |
