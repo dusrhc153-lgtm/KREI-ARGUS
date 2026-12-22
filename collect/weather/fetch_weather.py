@@ -138,12 +138,16 @@ def rows(text):
     return [l.split() for l in text.splitlines() if l.strip() and not l.lstrip().startswith('#')]
 
 
+MISSING = {-9.0, -99.0, -99.9, -999.0, -9999.0}
+
+
 def num(s, lo=-80.0, hi=None):
     try:
         v = float(s)
     except (TypeError, ValueError):
         return None
-    if v <= -9 or v < lo or (hi is not None and v > hi):
+    # 기상청 결측 표시는 -9, -99, -999 같은 정해진 값 (영하 9도 아래 기온은 진짜 값이라 살려 둠)
+    if v in MISSING or v < lo or (hi is not None and v > hi):
         return None
     return v
 
@@ -341,6 +345,23 @@ def merge_station(path, fields, new):
             w.writerow({k: old[d].get(k, '') for k in fields})
 
 
+def cold_days(folder, days):
+    """AWS 지점 CSV 들에서 최저기온이 영하 9도 아래인 날(days 중) → set"""
+    out = set()
+    for fn in os.listdir(folder):
+        if not fn.endswith('.csv'):
+            continue
+        with open(os.path.join(folder, fn), encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r['date'] in days and r['date'] not in out and r.get('tmin') not in (None, ''):
+                    try:
+                        if float(r['tmin']) < -9:
+                            out.add(r['date'])
+                    except ValueError:
+                        pass
+    return out
+
+
 def load_json(path, default):
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
@@ -391,7 +412,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--start', help='이 날짜부터 빠진 날을 채움 (YYYY-MM-DD). 없으면 done.json 의 첫 날 또는 30일 전')
     ap.add_argument('--end', help='마지막 날 (기본: 어제)')
-    ap.add_argument('--max-days', type=int, default=int(os.environ.get('MAX_DAYS', 40)),
+    ap.add_argument('--max-days', type=int, default=int(os.environ.get('MAX_DAYS', 6000)),
                     help='한 번 실행에 받을 최대 일수 (관측망별)')
     ap.add_argument('--asos-max-days', type=int, default=int(os.environ.get('ASOS_MAX_DAYS', 5000)),
                     help='종관은 한 달씩 받아 호출이 적어 한 번에 많이 받음')
@@ -458,6 +479,13 @@ def main():
         save_json(done_path, done, compact=True)
     stations = load_json(st_path, {'asos': {}, 'aws': {}})
     meta = {}
+
+    # 한 번만: 예전 수집기가 -9 이하 값을 결측으로 버렸음 → 받은 날 모두 다시 받기 (2026-12-22 수정)
+    # 1단계 일자료 전체 재수집(호출 적음), 2단계 영하 9도 아래가 있던 날은 AWS 평균도 다시 계산
+    if not a.probe and done.get('fix_neg9') is None:
+        done['fix_neg9'] = {'stage': 'daily', 'asos': done.get('asos', []), 'aws': done.get('aws', [])}
+        done['asos'], done['aws'] = [], []
+        log('[보정] 영하 9도 아래 값이 빠졌던 문제: 받은 날을 모두 다시 받습니다')
 
     nets = ['asos', 'aws'] if a.network == 'all' else [a.network]
     for net in nets:
@@ -558,6 +586,15 @@ def main():
                 got_days.update(rng)
                 flush()
                 log(f'  AWS {c1}~{c2} {len(rng)}일 저장 (누적 호출 {CALLS["n"]})')
+            fx = done.get('fix_neg9')
+            if fx and fx.get('stage') == 'daily' and set(fx.get('aws', [])) <= set(done.get('aws', [])):
+                cold = cold_days(os.path.join(DATA, 'aws'), set(fx['aws']))
+                hourly_done -= cold
+                done['aws_hourly'] = sorted(hourly_done)
+                fx.update(stage='done', cold=len(cold))
+                fx.pop('asos', None); fx.pop('aws', None)
+                save_done()
+                log(f'[보정] 영하 9도 아래가 있던 {len(cold)}일은 AWS 평균을 다시 계산합니다')
             # 이미 받은 날 중 평균기온·습도가 비어 있는 날 채우기
             if not a.no_hourly and not AWS_NO_HOURLY['on']:
                 todo = sorted(set(done.get('aws', [])) - hourly_done, reverse=True)[:a.hourly_days]
