@@ -85,6 +85,9 @@ def main():
         gp = {}
         for f in sorted((GSRC / fid).glob("20*.json")) if (GSRC / fid).exists() else []:
             gp.update(json.loads(f.read_text("utf-8")))
+        dv2 = SRC / fid / "_done_v2.json"
+        okv = set(json.loads(dv2.read_text("utf-8"))) if dv2.exists() else set()
+        recent = (dt.datetime.now(KST).date() - dt.timedelta(days=10)).isoformat()
         vol = {}  # 날짜 -> (품종, 단위) -> kg  (모든 등급)
         for f in sorted((SRC / fid).glob("20*.json")) if (SRC / fid).exists() else []:
             for d, rs in json.loads(f.read_text("utf-8")).items():
@@ -127,8 +130,21 @@ def main():
             x.pop("_recent")
         main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "g": {}}
         rows = main["g"].get("상") or next(iter(main["g"].values()), [])
+        # 전체 물량: 그날 경매된 모든 등급·모든 포장 단위 합 (공사 '반입량'과 같은 기준)
+        vrows = []
+        for d in sorted(vol):
+            if d not in okv and d < recent:
+                continue  # 아직 전체 물량 기준으로 다시 받지 않은 날 (예전엔 '상'만 또는 값 거른 자료)
+            tv, tu = {}, {}
+            for (v, u), kg in vol[d].items():
+                tv[v] = tv.get(v, 0.0) + kg
+                tu[u] = tu.get(u, 0.0) + kg
+            tot = sum(tv.values())
+            if tot > 0:
+                vrows.append([d, round(tot, 1), {k: round(x, 1) for k, x in sorted(tv.items(), key=lambda a: -a[1])},
+                              {k: round(x, 1) for k, x in sorted(tu.items(), key=lambda a: -a[1])}])
         doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units,
-               "novol": sorted(novol)}
+               "novol": sorted(novol), "vol": vrows}
         docs.append(doc)
         alld = sorted(gp)
         meta["fruits"].append({"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": [x["u"] for x in units],

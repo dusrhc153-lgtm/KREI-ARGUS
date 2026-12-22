@@ -541,14 +541,25 @@ function mergedRows(id){if(MR[id]&&MR[id].n===unitsOf(id).length&&MR[id].g===st.
  for(const r of allRows(id)){const t=m[r[0]]??=[r[0],0,0,{}];t[1]+=r[1];t[2]+=r[2];for(const [k,v] of Object.entries(r[3]||{})){const a=t[3][k]??=[0,0];a[0]+=v[0];a[1]+=v[1]}}
  const rows=Object.values(m).sort((a,b)=>a[0]<b[0]?-1:1);MR[id]={n:unitsOf(id).length,g:st.gsel,rows};return rows}
 function daily(id,variety,all=false){
- const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],last:null};
+ const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],last:null,id,vv:variety};
  const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2;
  const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
  for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v}kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0}
  for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1]}
  let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!variety||r[3]?.[variety]){last=dn(r[0]);break}}
- return cache[k]={n0,n1,kg,amt,cnt,last};
+ return cache[k]={n0,n1,kg,amt,cnt,last,id,vv:variety};
 }
+// 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
+const VC={};
+function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null;const k=id+"|"+variety;if(VC[k])return VC[k];
+ const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2,kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
+ for(const r of rows){const x=variety?(r[2]?.[variety]||0):r[1];const i=dn(r[0])-n0+1;kg[i]=x;cnt[i]=x>0?1:0}
+ for(let i=1;i<L;i++){kg[i]+=kg[i-1];cnt[i]+=cnt[i-1]}
+ return VC[k]={n0,n1,kg,amt,cnt}}
+function addVol(b,D,u){const V=volD(D.id,D.vv);if(!b||!V)return b;b.vb=b.v;
+ const c=sum(V,b.s,b.e);b.v=c.kg>0?c.kg:null;
+ const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
+ b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
 function sum(D,a,b){ // 날짜번호 a..b 포함
  a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0};
  const i=a-D.n0,j=b-D.n0+1;return{kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n:D.cnt[j]-D.cnt[i]};
@@ -584,6 +595,7 @@ function buckets(id,variety,u,count,all=false){
    out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
     ny:prevYears.filter(x=>x.p!=null).length});
    const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
+   addVol(B,D,u);
   }
   s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
  }
@@ -646,7 +658,7 @@ $("favBtn").onclick=()=>{const k=keyOf(st.fruit,st.variety),i=st.fav.indexOf(k);
 function syncFav(){$("favBtn").setAttribute("aria-pressed",st.fav.includes(keyOf(st.fruit,st.variety)));const r=repOf(st.fruit)===(st.variety||"");$("repBtn").setAttribute("aria-pressed",r);$("repBtn").textContent=r?"홈 대표":"대표로"}
 $("repBtn").onclick=()=>{st.rep[st.fruit]=st.variety||"";save();syncFav();toast(st.variety?`홈 화면에 ${vn(st.variety)}을(를) 대표로 보여줍니다`:"홈 화면에 품목 전체를 보여줍니다")};
 // 상자 수가 적으면 한두 건 값이라 대표성이 낮음을 표시
-const THIN=20,boxes=(b,box)=>b&&box?b.v/box:0,thinPill=(b,box)=>{if(GMODE())return"";const n=boxes(b,box);return n&&n<THIN?`<span class="pill thin">거래 적음 ${fmt(n)}상자</span>`:""};
+const THIN=20,boxes=(b,box)=>b&&box?(b.vb??b.v)/box:0,thinPill=(b,box)=>{if(GMODE())return"";const n=boxes(b,box);return n&&n<THIN?`<span class="pill thin">거래 적음 ${fmt(n)}상자</span>`:""};
 /* 그룹 편집 */
 let eg="fav";
 function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
@@ -811,7 +823,7 @@ function render(){
   const nv=new Set(store[id]?.novol||[]);
   $("boxLine").textContent=`${BASIS_()} · ${nv.has(ds(Math.min(b.e,lastDay())))?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+thinPill(b,box);
-  $("volTitle").textContent=u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`;
+  $("volTitle").textContent=(u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`)+" · 전체 물량";
   $("volNum").innerHTML=`${fmt(b.v/1000,1)}<small>톤</small>`;
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+pill("전년",pct(b.v,b.vy))+pill("평년",pct(b.v,b.vn));
  }
@@ -866,7 +878,7 @@ function bucketAt(D,s,u,cap){
  const end=Math.min(bucketEnd(s,u),cap);if(end<s)return null;
  const c=sum(D,s,end);if(!c.kg)return{s,e:end,empty:true};
  const v=val(c,u,false),pv=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,end,u,k);return val(sum(D,a,b),u,u==="day")});
- return{s,e:end,partial:bucketEnd(s,u)>cap&&cap>=lastDay(),p:v.p,v:v.v,py:pv[0].p,vy:pv[0].v,pn:normal(pv.map(x=>x.p)),vn:normal(pv.map(x=>x.v)),ny:pv.filter(x=>x.p!=null).length};
+ return addVol({s,e:end,partial:bucketEnd(s,u)>cap&&cap>=lastDay(),p:v.p,v:v.v,py:pv[0].p,vy:pv[0].v,pn:normal(pv.map(x=>x.p)),vn:normal(pv.map(x=>x.v)),ny:pv.filter(x=>x.p!=null).length},D,u);
 }
 const lastDay=()=>Math.max(...FRUITS.map(([id])=>daily(id,"").last??-Infinity));
 const nextStart=(s,u)=>u==="month"?bucketEnd(s,u)+1:s+(u==="week"?7:1);
@@ -1058,10 +1070,12 @@ function shareRows(list,tot){const mx=list[0]?.[1]||1;return list.slice(0,6).map
 function renderVolume(){
  const u=st.vu,word={day:"일",week:"주",month:"달"}[u],N={day:30,week:26,month:24}[u];
  document.querySelectorAll("#vUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
- const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 서울 가락시장`:"거래량";
+ const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 서울 가락시장 · 모든 등급·포장 단위 합친 전체 물량`:"거래량";
  $("volList").innerHTML=FRUITS.map(([id,name],i)=>{const bs=buckets(id,"",u,N,true),b=bs.at(-1),prev=bs.at(-2);
   if(!b)return`<div class="card vcard"><div class="vtop"><img src="${IMG(id)}" alt=""><div class="t"><b>${name}</b><div class="eyebrow">상품 거래 자료 없음</div></div></div></div>`;
-  const byU=[],byV={};for(const t of unitsOf(id)){let k=0;for(const r of t.rows){const n=dn(r[0]);if(n>=b.s&&n<=b.e){k+=r[1];for(const [vv,x] of Object.entries(r[3]||{}))byV[vv]=(byV[vv]||0)+x[0]}}if(k>0)byU.push([t.u,k])}
+  const byU=[],byV={};
+  if(store[id]?.vol?.length){const bu={};for(const r of store[id].vol){const n=dn(r[0]);if(n>=b.s&&n<=b.e){for(const [vv,x] of Object.entries(r[2]||{}))byV[vv]=(byV[vv]||0)+x;for(const [uu,x] of Object.entries(r[3]||{}))bu[uu]=(bu[uu]||0)+x}}byU.push(...Object.entries(bu))}
+  else for(const t of unitsOf(id)){let k=0;for(const r of t.rows){const n=dn(r[0]);if(n>=b.s&&n<=b.e){k+=r[1];for(const [vv,x] of Object.entries(r[3]||{}))byV[vv]=(byV[vv]||0)+x[0]}}if(k>0)byU.push([t.u,k])}
   byU.sort((a,c)=>c[1]-a[1]);const lv=Object.entries(byV).sort((a,c)=>c[1]-a[1]).map(([k,x])=>[vn(k),x,VIMG(id,k)]);
   return`<div class="card vcard"><a class="vtop" href="#fruit-${id}" style="color:inherit;text-decoration:none"><img src="${IMG(id)}" alt=""><span class="t"><b>${name}</b><span class="eyebrow" style="display:block">${esc(longLabel(b,u))}</span></span><span class="n"><b>${fmt(b.v/1000,b.v<10000?1:0)}</b><small>톤</small></span></a>
    <div class="pills">${prev&&!b.partial?pill(`전${word}`,pct(b.v,prev.v)):""}${pill("전년",pct(b.v,b.vy))}${pill("평년",pct(b.v,b.vn))}</div>

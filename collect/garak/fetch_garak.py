@@ -184,7 +184,8 @@ def store_all():
 
 def done_name():
     # 저장 등급 기준이 바뀌면 받은 날 기록도 따로 (모든 등급으로 다시 받아야 하므로)
-    return "_done_all.json" if store_all() else "_done.json"
+    # v2: 모든 등급 + 값 거르지 않음(반입량 전체). 예전(_done_all, 값 거름) 날짜도 다시 받음
+    return "_done_v2.json" if store_all() else "_done.json"
 
 
 def grade_ok(g):
@@ -219,9 +220,7 @@ def compact(rows):
             continue
         k = (str(r.get("PUMJONG") or "").strip(), str(r.get("DDD") or "").strip(), str(r.get("CORP_NM") or "").strip(),
              str(r.get("SSANGI") or "").strip(), str(r.get("INJUNG_GUBUN") or "").strip(), str(r.get("UUN") or "").strip())
-        kg = unit_kg(k[5])
-        if med and kg and not (med / 6 <= price / kg <= med * 6):
-            continue
+        kg = unit_kg(k[5])  # 가격은 등급별 가격(data36)에서 오므로 여기서는 값을 빼지 않음: 반입량이 공사 합계와 같도록
         a = g.setdefault(k, [0.0, 0.0, 0.0])
         a[0] += qty
         a[1] += qty * price
