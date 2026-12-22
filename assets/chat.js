@@ -17,6 +17,14 @@
 </section>`);
   const btn = document.getElementById("askBtn"), box = document.getElementById("ask"), log = document.getElementById("askLog"), form = box.querySelector("form"), input = form.querySelector("input");
 
+  // 휴대폰: 아래로 내리면 버튼이 비켜 있다가, 위로 올리거나 맨 위·맨 아래에 닿으면 다시 나옴
+  let lastY = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, end = y + innerHeight >= document.documentElement.scrollHeight - 8;
+    if (Math.abs(y - lastY) < 6 && !end) return;
+    btn.classList.toggle("away", y > lastY && y > 40 && !end); lastY = y;
+  }, { passive: true });
+
   /* ── 답 그리기 ── */
   const dir = p => p == null ? "" : p > .5 ? "up" : p < -.5 ? "down" : "";
   const pctTxt = p => p == null ? "–" : `${p > 0 ? "▲" : p < 0 ? "▼" : ""}${Math.abs(p).toLocaleString("ko-KR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;

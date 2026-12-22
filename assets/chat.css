@@ -40,6 +40,11 @@
  body{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 }
 @media(max-width:600px){
+ /* 내용을 덜 가리게 눈만 보이고, 아래로 읽어 내려가는 동안은 비켜 있음(chat.js) */
+ #askBtn{padding:4px;min-height:0;transition:transform .22s,opacity .22s}
+ #askBtn>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #askBtn.away{transform:translateY(24px);opacity:0;pointer-events:none}
+ #askBtn.away:focus-visible{transform:none;opacity:1}
  /* 휴대폰은 화면 전체. 자판이 올라오면 chat.js가 --vh·--top으로 줄어든 높이에 맞춤 */
  #ask{left:0;right:0;top:var(--top,0);bottom:auto;width:auto;height:var(--vh,100dvh);border-radius:0;box-shadow:none}
  .ask-top{padding-top:calc(8px + env(safe-area-inset-top))}

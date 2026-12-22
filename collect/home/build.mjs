@@ -42,7 +42,7 @@ const out = vm.runInContext(`{
       }
       const vol = briefVol(id);
       if (vol) for (const x of vol.vs) x.v = R(x.v, 3);
-      fruits[id] = { u0: unitsOf(id)[0]?.u || "", vars: varsOf(id), vol, def, recs: per.week, day: per.day, month: per.month };
+      fruits[id] = { u0: unitsOf(id)[0]?.u || "", main: mainVar(id), vars: varsOf(id), vol, def, recs: per.week, day: per.day, month: per.month };
     }
     return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), last: lastDay(), lastd: LASTD, fruits });
   });
@@ -51,7 +51,7 @@ const out = vm.runInContext(`{
 // 거래량·비교 화면용: 기본 단위의 대표 품종 가격(cmp)과 전체 거래량(cmpv)만. 품종이나 단위를 골랐으면 화면이 그 품목 파일을 받아 계산합니다
 const sums = vm.runInContext(`{
   const R = (x, d) => x == null || !isFinite(x) ? null : +x.toFixed(d);
-  const slim = b => b && { s: b.s, e: b.e, partial: b.partial, p: R(b.p, 6), py: R(b.py, 6), pn: R(b.pn, 6), v: R(b.v, 1), vy: R(b.vy, 1), vn: R(b.vn, 1) };
+  const slim = b => b && { s: b.s, e: b.e, partial: b.partial, p: R(b.p, 6), py: R(b.py, 6), pn: R(b.pn, 6), v: R(b.v, 1), vy: R(b.vy, 1), vn: R(b.vn, 1), vd: b.vd, vk: R(b.vk, 1) ?? undefined };
   meta0.grades.map(g => {
     st.gsel = g; st.usel = {};
     const cmp = {}, cmpv = {}, vol = {};

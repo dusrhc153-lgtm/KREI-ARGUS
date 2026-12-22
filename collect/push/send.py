@@ -50,7 +50,10 @@ def message(data, wanted, fields=None):
     rows = pick(data["items"], wanted)[:6]
     d = data["updated"]
     def line(x):
-        parts = [f"{x['name']} {x['p']:,}원"]
+        name = x.get("label") or x["name"]
+        if x.get("nt"):  # 공사가 이어 올린 마지막 값
+            return f"{name} 거래 없음 · 마지막 값 {x['p']:,}원"
+        parts = [f"{name} {x['p']:,}원"]
         if fields["py"]:
             parts.append(f"전년 {arrow(x['py'])}")
         if fields["pn"]:
