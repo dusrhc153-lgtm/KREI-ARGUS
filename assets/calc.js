@@ -110,9 +110,9 @@ const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg
 const lastDay=()=>HOME?HOME.last:Math.max(...FRUITS.map(([id])=>daily(id,"").last??-Infinity));
 
 /* ── 홈 카드에 필요한 값 ── */
-// 품종 하나의 이번 주 값과 26주 추이. u를 안 주면 화면에서 볼 단위
-function weekRec(id,v=""){
- const bs=buckets(id,v,"week",26),b=bs.at(-1);if(!b)return null;
+// 품종 하나의 가장 최근 값과 26개 추이. 기간(일·주·월)은 시세 화면과 같은 계산
+function lastRec(id,v="",per="week"){
+ const bs=buckets(id,v,per,26),b=bs.at(-1);if(!b)return null;
  return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,w:bs.map(x=>x.p)};
 }
 // 관측 카드의 품종 순서와 반입량 전년 대비(%). 최근 2주 물량이 많은 순, 제철이 아닌 품목은 null

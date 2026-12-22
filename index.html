@@ -246,6 +246,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="side">
   <div class="card watch" id="brief"><button class="eye" type="button" data-argus></button><div class="br-stage" id="brStage"></div></div>
   <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>대시보드</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">잠금화면</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
+  <div class="seg dtab" role="group" aria-label="기간 단위" id="hUnit"><button type="button" data-u="day">일별</button><button type="button" data-u="week">주별</button><button type="button" data-u="month">월별</button></div>
   <div class="chiprow" id="grpBar" role="group" aria-label="그룹"></div>
   <div class="tiles" id="cards"></div>
   <div class="card"><div class="news" id="newsHome"></div></div>
@@ -516,6 +517,7 @@ async function ensure(ids){
  if(sample)return;if(!HOME)ids=IDS; // 요약이 없으면 마지막 날 등을 알 수 없어 모두 받음
  await Promise.all(ids.filter(id=>!store[id]).map(id=>inflight[id]??=getJSON(`data/price/${id}.json`).then(j=>setFruit(id,j)).finally(()=>delete inflight[id])));
 }
+if(!["day","week","month"].includes(st.unit))st.unit="week";
 const homeOk=()=>sample||(HOME?HOME.g===st.gsel:IDS.every(id=>store[id]));
 // 고른 등급의 요약. 요약을 못 받으면 품목 자료로 직접 계산(느리지만 같은 숫자)
 async function ensureHome(){
@@ -523,9 +525,20 @@ async function ensureHome(){
  try{const h=await getJSON(homeFile(g));if(h.g!==g||h.at!==meta.fetched_at)throw 0;if(g===st.gsel)setHome(h)}
  catch(e){HOME=null;await ensure(IDS)}
 }
-const homeRec=(id,v="")=>{if(!HOME)return weekRec(id,v);const f=HOME.fruits[id],R=f?.recs[v];return R?R[st.usel?.[id+"|"+v]]||R[f.def[v]]||null:null};
+const homeRec=(id,v="",per="week")=>{if(!HOME)return lastRec(id,v,per);const f=HOME.fruits[id],R=(per==="week"?f?.recs:f?.[per])?.[v];return R?R[st.usel?.[id+"|"+v]]||R[f.def[v]]||null:null};
 const homeVol=id=>HOME?HOME.fruits[id]?.vol:briefVol(id);
 const homeVars=id=>HOME?HOME.fruits[id]?.vars||[]:varsOf(id);
+// 앱을 켜 둔 채 새 자료가 올라오면 홈과 시세를 함께 새 자료로 바꿈 (한쪽만 새 값이 되지 않게)
+let checked=Date.now();
+async function refresh(){
+ if(sample||!meta||document.hidden||Date.now()-checked<6e5)return;checked=Date.now();
+ try{const m=await getJSON("data/price/meta.json");if(m.fetched_at===meta.fetched_at)return;
+  const h=await getJSON(homeFile(st.gsel)).catch(()=>null);
+  meta=m;store={};HOME=null;if(h&&h.g===st.gsel&&h.at===m.fetched_at)setHome(h);
+  for(const k in inflight)delete inflight[k];for(const c of [cache,VC,MR,GK,AX.idx,AX.day])for(const k in c)delete c[k];
+  $("upd").textContent=`갱신 ${m.fetched_at.replace("T"," ").slice(0,16)}`;if(["home","price","volume","compare","lock"].includes(prevV))route()}catch(e){}
+}
+document.addEventListener("visibilitychange",refresh);addEventListener("hashchange",refresh);
 async function load(){
  if(!["","#home"].includes(location.hash))show("wait");
  const early=getJSON(homeFile(st.gsel||"상")).catch(()=>null);
@@ -574,20 +587,21 @@ const repOf=id=>st.rep[id]??(st.fav.map(parseKey).find(([f,v])=>f===id&&v)||[])[
 function groupItems(g){if(g==="all")return FRUITS.map(f=>keyOf(f[0],repOf(f[0])));if(g==="fav")return st.fav;const x=st.groups[+g.slice(1)];return x?x.items:[]}
 function tile(k,i=0){
  const [id,v]=parseKey(k),f=fruitOf(id,v);if(!f)return"";const [,name,box0]=f;
- const b=homeRec(id,v),box=b?.box||box0,ut=b?.u||(HOME?HOME.fruits[id]?.u0:unitTxt(id,v))||box+"kg",py=b&&pct(b.p,b.py),pn=b&&pct(b.p,b.pn);
- return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):""}</b><small>${b?`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(ut)} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
+ const b=homeRec(id,v,st.unit),box=b?.box||box0,ut=b?.u||(HOME?HOME.fruits[id]?.u0:unitTxt(id,v))||box+"kg",py=b&&pct(b.p,b.py),pn=b&&pct(b.p,b.pn);
+ return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):" 전체"}</b><small>${b?`${st.unit==="day"?"":`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~`}${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(ut)} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
   <span class="p">${b?fmt(b.p*box):"–"}<small>원/${esc(ut)}</small></span>
   <span class="pills">${pill("전년",py)}${pill("평년",pn)}${thinPill(b,box)}</span>
   <span class="tv"><span>거래량 <b>${b&&b.v!=null?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(b?.w||[],(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
 function renderList(){
+ document.querySelectorAll("#hUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===st.unit));
  if(st.grp!=="all"&&st.grp!=="fav"&&!st.groups[+st.grp.slice(1)])st.grp="all";
  const chips=[["fav","★ 즐겨찾기"],...st.groups.map((g,i)=>["g"+i,g.name]),["all","전체 품목"]];
  $("grpBar").innerHTML=chips.map(([k,t])=>`<button type="button" data-g="${k}" aria-pressed="${st.grp===k}">${esc(t)}</button>`).join("");
  const items=groupItems(st.grp);
  $("cards").innerHTML=items.length?items.map(tile).join(""):`<div class="tile empty">${st.grp==="fav"?"아직 즐겨찾기가 없습니다. 시세 화면 오른쪽 위 ☆를 누르면 여기에 모입니다.":"이 그룹은 비어 있습니다. 그룹 편집에서 품목·품종을 넣어 주세요."}</div>`;
- const latest=FRUITS.map(([id,name])=>[name,homeRec(id)]).filter(x=>x[1]);
+ const latest=FRUITS.map(([id,name])=>[name,homeRec(id,"",st.unit)]).filter(x=>x[1]);
  const last=Math.max(...latest.map(x=>x[1].e));
- if(isFinite(last)){const d=ds(last);$("listDate").textContent=`${+d.slice(5,7)}월 ${+d.slice(8)}일까지 · 이번 주 · 서울 가락시장${sample?"":" "+gradeTxt()} 기준`}
+ if(isFinite(last)){const d=ds(last);$("listDate").textContent=`${+d.slice(5,7)}월 ${+d.slice(8)}일까지 · ${{day:"마지막 거래일 하루",week:"이번 주 평균",month:"이번 달 평균"}[st.unit]} · 서울 가락시장${sample?"":" "+gradeTxt()} 기준`}
  renderBrief();
 }
 /* ── ARGUS 이번 주 관측: 글이 품목별로 넘어가며 품종별 가격 상승·하락, 반입량 증가·감소를 보여 줌 ── */
@@ -830,6 +844,8 @@ $("dlAll").onclick=async()=>{try{if(!IDS.every(id=>store[id]))toast("6개 품목
 $("cpCsv").onclick=async()=>{try{await navigator.clipboard.writeText(csvPeriods().map(r=>r.join("\t")).join("\n"));toast("복사했습니다. 엑셀에 붙여 넣으세요")}catch(e){toast("복사할 수 없습니다")}};
 
 /* ── 이벤트 ── */
+// 홈과 시세는 같은 기간 단위를 씀 (한쪽에서 바꾸면 둘 다 바뀌어 가격이 늘 같음)
+$("hUnit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.unit=b.dataset.u;st.span=DEF[st.unit];save();renderList()};
 $("unit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.unit=b.dataset.u;st.span=DEF[st.unit];render()};
 $("span").onchange=e=>{st.span=e.target.value;render()};
 $("gradeBar").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.gsel=b.dataset.g;save();render()};

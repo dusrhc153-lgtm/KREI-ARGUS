@@ -1,6 +1,7 @@
 """아이폰 위젯(Scriptable)이 읽는 작은 요약 파일 data/widget.json 을 만듭니다.
 
-앱 화면과 같은 방식으로 계산합니다.
+홈 요약(data/price/_home-*.json)이 있으면 그 값을 그대로 써서 앱과 같은 숫자가 나옵니다.
+없으면 앱 화면과 같은 방식으로 직접 계산합니다.
 - 이번 주: 월요일부터 마지막 거래일까지, 가격 = 총금액 / 총물량(kg)
 - 전년: 364일 전 같은 구간
 - 평년: 1~5년 전 같은 구간 중 최고·최저를 뺀 3개 평균(5년이 안 되면 단순 평균)
@@ -68,10 +69,35 @@ def summarize(s):
             "from": start.isoformat(), "to": last.isoformat(), "w": weeks}
 
 
+def from_home(meta):
+    """앱 홈과 같은 값: 품종마다 거래가 가장 많은 포장 단위의 이번 주 가격. 요약이 없거나 오래됐으면 None"""
+    for p in sorted(SRC.glob("_home-*.json")):
+        h = json.loads(p.read_text("utf-8"))
+        if h.get("g") == meta.get("grade_default") and h.get("at") == meta.get("fetched_at"):
+            break
+    else:
+        return None
+    day = lambda n: (dt.date(1970, 1, 1) + dt.timedelta(days=n)).isoformat()
+    items = []
+    for f in meta["fruits"]:
+        x = h["fruits"].get(f["id"]) or {}
+        for v in [""] + x.get("vars", [])[:8]:
+            r = x.get("recs", {}).get(v, {}).get(x.get("def", {}).get(v))
+            if not r:
+                continue
+            items.append({"id": f["id"], "v": v, "name": f["name"] + (" " + ALIAS.get(v, v) if v else ""), "short": ALIAS.get(v, v) if v else f["name"],
+                          "box": r["box"], "p": round(r["p"]), "py": pct(r["p"], r["py"]), "pn": pct(r["p"], r["pn"]),
+                          "t": round(r["v"] / 1000, 1) if r["v"] else None, "from": day(r["s"]), "to": day(r["e"]), "w": r["w"][-12:]})
+    return items
+
+
 def main():
     meta = json.loads((SRC / "meta.json").read_text("utf-8")) if (SRC / "meta.json").exists() else {}
-    items, last = [], None
-    for f in meta.get("fruits", []):
+    items = from_home(meta)
+    last = max((x["to"] for x in items), default=None) if items else None
+    done = bool(items)
+    items = items or []
+    for f in [] if done else meta.get("fruits", []):
         p = SRC / f"{f['id']}.json"
         if not p.exists():
             continue
