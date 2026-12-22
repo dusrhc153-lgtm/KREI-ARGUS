@@ -138,16 +138,19 @@ def rows(text):
     return [l.split() for l in text.splitlines() if l.strip() and not l.lstrip().startswith('#')]
 
 
-MISSING = {-9.0, -99.0, -99.9, -999.0, -9999.0}
+# 결측 표시. 방재(AWS)는 -99.0 을 쓰고 -9.0 은 실제 기온으로 나옴 (2023-01-25 한파일 확인).
+# 종관(ASOS) 일자료는 -9.0 이 결측인지 아직 확인 전이라 우선 결측으로 둠 (다시 받기 쉬움: 한 달 1회 호출)
+MISSING = {-99.0, -99.9, -999.0, -9999.0}
+MISSING_ASOS = MISSING | {-9.0}
 
 
-def num(s, lo=-80.0, hi=None):
+def num(s, lo=-80.0, hi=None, miss=MISSING):
     try:
         v = float(s)
     except (TypeError, ValueError):
         return None
     # 기상청 결측 표시는 -9, -99, -999 같은 정해진 값 (영하 9도 아래 기온은 진짜 값이라 살려 둠)
-    if v in MISSING or v < lo or (hi is not None and v > hi):
+    if v in miss or v < lo or (hi is not None and v > hi):
         return None
     return v
 
@@ -172,7 +175,7 @@ def parse_asos(text):
         for k, i in ASOS_COLS:
             lo = 0 if k in ('rain', 'sunshine', 'solar', 'rh', 'rh_min', 'ws', 'ws_max', 'ws_ins',
                             'evap', 'cloud', 'rain_dur') else -60
-            rec[k] = num(t[i], lo=lo)
+            rec[k] = num(t[i], lo=lo, miss=MISSING_ASOS)
         # 강수 -9.0 은 '강수 없음'으로 오는 경우가 많음 → 기온이 있으면 0
         if rec['rain'] is None and rec['tmax'] is not None:
             try:
@@ -445,13 +448,6 @@ def main():
                 except (IndexError, ValueError):
                     pass
             return out
-        for ep, prm in (('kma_sfcdd3.php', {'tm1': D, 'tm2': D}), ('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': 'ta_min'}), ('awsh.php', {'tm': D + '0600'})):
-            try:
-                tx = kma(ep, {**prm, 'stn': 0, 'help': 1})
-                hl = [l.strip() for l in tx.splitlines() if l.startswith('#') and ('결측' in l or '-9' in l or 'missing' in l.lower())]
-                log(f'[결측] {ep} 도움말: ' + (' | '.join(hl)[:400] or '언급 없음'))
-            except Exception as e:
-                log(f'[결측] {ep} 도움말 실패: {e}')
         try:
             rs = rows(kma('kma_sfcdd3.php', {'tm1': '20230101', 'tm2': '20230131', 'stn': 0, 'disp': 0}))
             for i, nm in ((10, 'TA_AVG'), (11, 'TA_MAX'), (13, 'TA_MIN'), (15, 'TD'), (16, 'TS'), (17, 'TG_MIN'), (18, 'HM_AVG'), (32, 'SS_DAY'), (38, 'RN_DAY')):
