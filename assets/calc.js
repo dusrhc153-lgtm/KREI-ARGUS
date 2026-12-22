@@ -50,14 +50,16 @@ const MR={};
 function mergedRows(id){if(MR[id]&&MR[id].n===unitsOf(id).length&&MR[id].g===st.gsel)return MR[id].rows;const m={};
  for(const r of allRows(id)){const t=m[r[0]]??=[r[0],0,0,{}];t[1]+=r[1];t[2]+=r[2];for(const [k,v] of Object.entries(r[3]||{})){const a=t[3][k]??=[0,0];a[0]+=v[0];a[1]+=v[1]}}
  const rows=Object.values(m).sort((a,b)=>a[0]<b[0]?-1:1);MR[id]={n:unitsOf(id).length,g:st.gsel,rows};return rows}
+// '전체' 품종 가격을 낼 수 있는 날: 거래된 모든 품종의 반입량을 아는 날만 (to_price.py의 다섯째 값)
+const hasAll=r=>r[1]>0&&!r[4];
 function daily(id,variety,all=false){
  const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],pr:[],last:null,id,vv:variety};
  const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2;
- const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L),pr=new Float64Array(L); // pr: 그날 평균가(원/kg)
- for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v}kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0;pr[i]=a>0?b/a:0}
- for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1];pr[i]+=pr[i-1]}
- let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!variety||r[3]?.[variety]){last=dn(r[0]);break}}
- return cache[k]={n0,n1,kg,amt,cnt,pr,last,id,vv:variety};
+ const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L),pr=new Float64Array(L),ph=new Float64Array(L); // pr: 그날 평균가(원/kg), ph: 반입량이 아니라 자리만 채운 kg
+ for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v;if(v[2])ph[i]=a}else if(!all&&!hasAll(r))continue;kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0;pr[i]=a>0?b/a:0}
+ for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1];pr[i]+=pr[i-1];ph[i]+=ph[i-1]}
+ let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(variety?r[3]?.[variety]:all||hasAll(r)){last=dn(r[0]);break}}
+ return cache[k]={n0,n1,kg,amt,cnt,pr,ph,last,id,vv:variety};
 }
 // 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
 const VC={};
@@ -66,14 +68,14 @@ function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null
  for(const r of rows){const x=variety?(r[2]?.[variety]||0):r[1];const i=dn(r[0])-n0+1;kg[i]=x;cnt[i]=x>0?1:0}
  for(let i=1;i<L;i++){kg[i]+=kg[i-1];cnt[i]+=cnt[i-1]}
  return VC[k]={n0,n1,kg,amt,cnt}}
-function addVol(b,D,u){const V=volD(D.id,D.vv);if(!b||!V)return b;b.vb=b.v;
+function addVol(b,D,u){const V=volD(D.id,D.vv);if(b&&D.ph&&b.v!=null)b.v-=sum(D,b.s,b.e).ph||0;if(!b||!V)return b;b.vb=b.v;
  const c=sum(V,b.s,b.e);b.v=c.kg>0?c.kg:null;
  const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
  b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
 // 날짜번호 a..b(포함)의 합계. p: 농업관측 월보처럼 거래일 평균가를 단순 평균한 가격(원/kg)
 function sum(D,a,b){
  a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0,p:null};
- const i=a-D.n0,j=b-D.n0+1;const n=D.cnt[j]-D.cnt[i];return{kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n,p:n&&D.pr?(D.pr[j]-D.pr[i])/n:null};
+ const i=a-D.n0,j=b-D.n0+1;const n=D.cnt[j]-D.cnt[i];return{ph:D.ph?D.ph[j]-D.ph[i]:0,kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n,p:n&&D.pr?(D.pr[j]-D.pr[i])/n:null};
 }
 function bucketStart(n,u){
  if(u==="day")return n;
@@ -143,6 +145,7 @@ function buckets(id,variety,u,count,all=false){
    out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
     ny:prevYears.filter(x=>x.p!=null).length});
    const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
+   if(variety&&cur.ph>=cur.kg-.01&&!(store[id].novol||[]).some(d=>d>=ds(s)&&d<=ds(e)))B.nt=true; // 거래가 없어 공사가 마지막 값을 이어 올린 기간
    B.hol=holOf(s,u)?.n||null;B.hy=holYoY(D,B,u);addVol(B,D,u);
   }
   s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
@@ -150,6 +153,9 @@ function buckets(id,variety,u,count,all=false){
  return out.reverse();
 }
 function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
+// 품목 전체를 대신해 보여 줄 품종: 최근 물량이 가장 많은 것. '전체' 가격은 공사 값이 아니라 처음 화면에는 쓰지 않음
+const VCSKIP=["기타","수입","청","적"];
+const mainVar=id=>(store[id]?varsOf(id):HOME?.fruits[id]?.vars||[]).find(v=>!VCSKIP.includes(v))||"";
 // 반입량은 전년 같은 주와 비교. 전년에 장이 선 날 자료가 이번 주의 60%가 안 되면 아직 채우는 중으로 봄
 function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const o=back(s,"week",1),c=sum(A,s,e),q=sum(A,s-o,e-o);
  return c.n&&q.n>=c.n*.6?{o,s,e,n:c.n,m:q.n}:null}
@@ -162,7 +168,7 @@ const lastDay=()=>HOME?HOME.last:Math.max(...FRUITS.map(([id])=>daily(id,"").las
 // 품종 하나의 가장 최근 값과 26개 추이. 기간(일·주·월)은 시세 화면과 같은 계산
 function lastRec(id,v="",per="week"){
  const bs=buckets(id,v,per,26),b=bs.at(-1);if(!b)return null;
- return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,w:bs.map(x=>x.p)};
+ return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,nt:b.nt,w:bs.map(x=>x.p)};
 }
 // 관측 카드의 품종 순서와 반입량 전년 대비(%). 최근 2주 물량이 많은 순, 제철이 아닌 품목은 null
 function briefVol(id){
@@ -216,7 +222,8 @@ function bucketAt(D,s,u,cap){
 /* ── 거래량·비교 화면에 필요한 값 (화면과 요약 _sum-*.json이 함께 씀) ── */
 const CMPN=12,VOLN={day:30,week:26,month:24};
 function cmpStarts(u){const a=[];let s=bucketStart(lastDay(),u);for(let i=0;i<CMPN;i++){a.unshift(s);s=u==="month"?bucketStart(s-1,u):s-7}return a}
-const cmpSum=(id,v,u)=>cmpStarts(u).map(s=>{const b=bucketAt(daily(id,v),s,u,lastDay());return b&&!b.empty?b:null});
+// all: 거래량 비교용 (가격을 모르는 날도 물량은 보여 줌)
+const cmpSum=(id,v,u,all=false)=>cmpStarts(u).map(s=>{const b=bucketAt(daily(id,v,all),s,u,lastDay());return b&&!b.empty?b:null});
 function volSum(id,u){
  const bs=buckets(id,"",u,VOLN[u],true),b=bs.at(-1);if(!b)return null;const bu={},byV={};
  if(store[id]?.vol?.length){for(const r of store[id].vol){const n=dn(r[0]);if(n>=b.s&&n<=b.e){for(const [k,x] of Object.entries(r[2]||{}))byV[k]=(byV[k]||0)+x;for(const [k,x] of Object.entries(r[3]||{}))bu[k]=(bu[k]||0)+x}}}

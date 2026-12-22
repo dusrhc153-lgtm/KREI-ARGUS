@@ -48,22 +48,22 @@ const out = vm.runInContext(`{
   });
 }`, ctx, { filename: "build.js" });
 
-// 거래량·비교 화면용: 기본 단위·전체 품종 값만. 품종이나 단위를 골랐으면 화면이 그 품목 파일을 받아 계산합니다
+// 거래량·비교 화면용: 기본 단위의 대표 품종 가격(cmp)과 전체 거래량(cmpv)만. 품종이나 단위를 골랐으면 화면이 그 품목 파일을 받아 계산합니다
 const sums = vm.runInContext(`{
   const R = (x, d) => x == null || !isFinite(x) ? null : +x.toFixed(d);
   const slim = b => b && { s: b.s, e: b.e, partial: b.partial, p: R(b.p, 6), py: R(b.py, 6), pn: R(b.pn, 6), v: R(b.v, 1), vy: R(b.vy, 1), vn: R(b.vn, 1) };
   meta0.grades.map(g => {
     st.gsel = g; st.usel = {};
-    const cmp = {}, vol = {};
+    const cmp = {}, cmpv = {}, vol = {};
     for (const id in docs) {
-      cmp[id] = {}; vol[id] = {};
-      for (const u of ["week", "month"]) cmp[id][u] = cmpSum(id, "", u).map(slim);
+      const mv = mainVar(id); cmp[id] = { v: mv }; cmpv[id] = {}; vol[id] = {};
+      for (const u of ["week", "month"]) { cmp[id][u] = cmpSum(id, mv, u).map(slim); cmpv[id][u] = cmpSum(id, "", u, true).map(slim); }
       for (const u of ["day", "week", "month"]) {
         const x = volSum(id, u), top = l => l.slice(0, 6).map(([k, v]) => [k, R(v, 1)]);
         vol[id][u] = x && { bs: x.bs.map(b => { const { p, py, pn, ...r } = slim(b); return r; }), byU: top(x.byU), byV: top(x.byV) };
       }
     }
-    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), cmp, vol });
+    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), cmp, cmpv, vol });
   });
 }`, ctx, { filename: "build-sum.js" });
 sums.forEach((t, i) => writeFileSync(new URL(`data/price/_sum-${i}.json`, root), t));
