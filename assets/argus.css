@@ -72,7 +72,7 @@
 .br-slide em,.br-slide i{font-style:normal}
 @media(max-width:600px){.br-slide .line1{font-size:17px}.br-slide .line1{display:block}.br-slide .line1>*{display:block}.br-slide small{font-size:12px;margin-left:6px}.br-slide small i{display:none}}
 @media(prefers-reduced-motion:no-preference){.br-slide{transition:opacity .35s,visibility .35s}.br-slide.on .line1{animation:brIn .45s cubic-bezier(.2,.8,.2,1)}}
-@media(max-width:374px){#brief{grid-template-columns:52px minmax(0,1fr);gap:10px}}
+@media(max-width:374px){#brief{grid-template-columns:52px minmax(0,1fr);gap:10px}.br-slide .line1{font-size:15px}}
 @keyframes brIn{from{transform:translateY(10px)}}
 
 /* 정보 화면 소개 */
