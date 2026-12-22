@@ -29,6 +29,11 @@ svg .fade{animation:fIn 0.86s 0.36s both}svg .dot{animation-delay:1.07s}
 @keyframes fIn{from{opacity:0}}
 svg .bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow 0.79s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scaleY(0)}}
+.rank .axis span,#volList .track span{transform-origin:0 50%;animation:growX 0.79s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*57ms)}
+.rank .axis span.neg{transform-origin:100% 50%}
+@keyframes growX{from{transform:scaleX(0)}}
+.heat td[data-f]{animation:fIn 0.5s both;animation-delay:calc(var(--i,0)*45ms)}
+.later :is(svg *,.track span,.axis span,td){animation-play-state:paused!important}
 .tile svg polyline{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.29s 0.29s cubic-bezier(.3,.7,.2,1) forwards}
 #bottombar a[aria-current=page] svg{animation:pop 0.46s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{40%{transform:scale(1.18) translateY(-1px)}}
@@ -226,7 +231,6 @@ summary::-webkit-details-marker{display:none}
 .vcard{display:grid;gap:10px}
 .vtop{display:flex;align-items:center;gap:10px}.vtop img{width:40px;height:40px;flex:none}.vtop .t{flex:1;min-width:0}.vtop .t b{font-size:17px}
 .vtop .n{text-align:right}.vtop .n b{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.vtop .n small{font-size:13px;color:var(--mute);margin-left:2px}
-.vbars{width:100%;height:84px;display:block}
 .vsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
 .vsplit h4{margin:4px 0 2px;font-size:12px;color:var(--mute);font-weight:600}
 .tile.empty{cursor:default;grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.6}
@@ -740,12 +744,15 @@ function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return(f<=1?
 const calm=matchMedia("(prefers-reduced-motion: reduce)");
 function countTo(el,to,suf="원/kg"){const from=el._v??to*.9,t0=performance.now(),D=calm.matches?0:690;el._v=to;cancelAnimationFrame(el._raf);
  const step=t=>{const k=D?Math.min(1,(t-t0)/D):1,e=1-Math.pow(1-k,3);el.innerHTML=`${fmt(from+(to-from)*e)}<small>${suf}</small>`;if(k<1)el._raf=requestAnimationFrame(step)};el._raf=requestAnimationFrame(step)}
-function drawChart(svgId,tipId,lgId,bs,kind){
- const svg=$(svgId),tip=$(tipId),W=svg.clientWidth||600,H=svg.clientHeight||230,u=st.unit;
+// 화면 아래쪽에 있는 그래프는 보일 때까지 멈춰 두었다가, 스크롤해서 보이면 움직이기 시작
+const ioPlay=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove("later");ioPlay.unobserve(e.target)}},{threshold:.35});
+function playInView(el){ioPlay.unobserve(el);el.classList.add("later");ioPlay.observe(el)}
+function drawChart(svgId,tipId,lgId,bs,kind,u=st.unit){
+ const svg=$(svgId),tip=$(tipId),W=svg.clientWidth||600,H=svg.clientHeight||230;
  const isP=kind==="p",k1=isP?"p":"v",ky=isP?"py":"vy",kn=isP?"pn":"vn",sc=isP?1:1/1000;
  $(lgId).innerHTML=yearLegend(bs,u)+NORML();
- if(!bs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">자료 없음</text>`;return}
  const all=bs.flatMap(b=>[b[k1],b[ky],b[kn]]).filter(x=>x!=null).map(x=>x*sc);
+ if(!all.length){svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">자료 없음</text>`;return}
  let mn=isP?Math.min(...all):0,mx=Math.max(...all);const pad=(mx-mn)*.08||1;mn=isP?Math.max(0,mn-pad):0;mx+=pad;
  const step=niceStep((mx-mn)/(isP?4:3));mn=Math.floor(mn/step)*step;mx=Math.ceil(mx/step)*step;
  const L=isP?52:40,R=6,T=8,B=24,pw=W-L-R,ph=H-T-B,n=bs.length;
@@ -951,10 +958,11 @@ function renderCompare(){
  $("heatWhen").textContent=`최근 ${N}${u==="week"?"주":"개월"} · ${mName}`;
  const rk=grid.map(([id,name,vals])=>[id,name,vals.at(-1)]).sort((a,b)=>(b[2]??-1e9)-(a[2]??-1e9));
  const mx=Math.max(10,...rk.map(r=>Math.abs(r[2]??0)));
- $("rank").innerHTML=rk.map(([id,name,p])=>{const w=p==null?0:Math.abs(p)/mx*50;
-  return`<div class="rank" data-f="${id}" role="link" tabindex="0"><img class="ava" src="${IMG(id)}" alt=""><span class="nm">${name}</span><span class="axis">${p==null?"":`<span style="left:${p>=0?50:50-w}%;width:${w}%;background:var(--${p>=0?"up":"down"})"></span>`}</span><span class="v ${dir(p)}"${p==null?' style="font-weight:500;font-size:13px"':""}>${p==null?"출하 없음":pctTxt(p)}</span></div>`}).join("");
+ $("rank").innerHTML=rk.map(([id,name,p],i)=>{const w=p==null?0:Math.abs(p)/mx*50;
+  return`<div class="rank" data-f="${id}" role="link" tabindex="0"><img class="ava" src="${IMG(id)}" alt=""><span class="nm">${name}</span><span class="axis">${p==null?"":`<span class="${p>=0?"":"neg"}" style="--i:${i};left:${p>=0?50:50-w}%;width:${w}%;background:var(--${p>=0?"up":"down"})"></span>`}</span><span class="v ${dir(p)}"${p==null?' style="font-weight:500;font-size:13px"':""}>${p==null?"출하 없음":pctTxt(p)}</span></div>`}).join("");
  $("heat").innerHTML=`<thead><tr><th></th>${starts.map(s=>{const d=ds(s);return`<th>${u==="week"?`${+d.slice(5,7)}/${+d.slice(8)}`:`${+d.slice(5,7)}월`}</th>`}).join("")}</tr></thead><tbody>`+
-  grid.map(([id,name,vals])=>`<tr><td class="nm"><img src="${IMG(id)}" alt="">${name}</td>${vals.map(p=>p==null?`<td class="na" data-f="${id}">–</td>`:`<td data-f="${id}" style="${heatBg(p)}" title="${name} ${pctTxt(p)}">${p>0?"+":""}${fmt(p,0)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  grid.map(([id,name,vals])=>`<tr><td class="nm"><img src="${IMG(id)}" alt="">${name}</td>${vals.map((p,i)=>p==null?`<td class="na" data-f="${id}" style="--i:${i}">–</td>`:`<td data-f="${id}" style="--i:${i};${heatBg(p)}" title="${name} ${pctTxt(p)}">${p>0?"+":""}${fmt(p,0)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+ playInView($("rank"));playInView($("heat"));
 }
 $("cmpMetric").onclick=e=>{const b=e.target.closest("button");if(b){st.cmp.m=b.dataset.m;save();renderCompare()}};
 $("cmpUnit").onclick=e=>{const b=e.target.closest("button");if(b){st.cmp.u=b.dataset.u;save();renderCompare()}};
@@ -994,15 +1002,18 @@ function drawOver(o){
  if(o.mark)g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T-6}" y2="${T+ph}" stroke="var(--mute)"/><text x="${x(0)}" y="${T-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink2)">${o.mark}</text>`;
  // 빈 기간이 o.gap칸보다 길면 선을 끊음 (제철이 아닌 때)
  for(const q of o.lines){const seg=[];q.pts.forEach((p,i)=>{if(!i||p[0]-q.pts[i-1][0]>o.gap)seg.push([]);seg.at(-1).push(p)});
-  for(const s of seg)g+=s.length>1?`<path d="${s.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" style="stroke:${q.c}" stroke-width="${q.w}"${q.dash?` stroke-dasharray="${q.dash}"`:""} stroke-linejoin="round" stroke-linecap="${q.dash?"butt":"round"}"/>`:`<circle cx="${x(s[0][0])}" cy="${y(s[0][1])}" r="${q.w+1}" style="fill:${q.c}"/>`}
- g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" opacity="0"/><rect class="hit" x="${l}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
+  for(const s of seg)g+=s.length>1?`<path d="${s.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" style="stroke:${q.c}" stroke-width="${q.w}"${q.dash?` stroke-dasharray="${q.dash}" class="fade"`:' pathLength="1" class="draw"'} stroke-linejoin="round" stroke-linecap="${q.dash?"butt":"round"}"/>`:`<circle cx="${x(s[0][0])}" cy="${y(s[0][1])}" r="${q.w+1}" class="fade" style="fill:${q.c}"/>`}
+ // 가장 최근 해의 마지막 값에 점 (시세 그래프와 같음)
+ const top=o.lines.at(-1),lp=top.pts.at(-1);if(lp)g+=`<circle class="fade dot" cx="${x(lp[0])}" cy="${y(lp[1])}" r="4.5" style="fill:${top.c}" stroke="var(--card)" stroke-width="2"/>`;
+ g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" opacity="0"/>${o.lines.map(q=>`<circle class="cd" r="${q.norm?3.5:5}" style="fill:${q.c}" stroke="var(--card)" stroke-width="2" opacity="0"/>`).join("")}<rect class="hit" x="${l}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
  svg.innerHTML=g;
- const hit=svg.querySelector(".hit"),cx=svg.querySelector(".cx");
+ const hit=svg.querySelector(".hit"),cx=svg.querySelector(".cx"),cds=[...svg.querySelectorAll(".cd")];
  hit.onpointermove=hit.onpointerdown=ev=>{const q=svg.getBoundingClientRect(),k=Math.max(lo,Math.min(hi,Math.round(((ev.clientX-q.left)*W/q.width-l)/pw*N+lo)));
   cx.setAttribute("x1",x(k));cx.setAttribute("x2",x(k));cx.setAttribute("opacity",".5");
+  o.lines.forEach((z,i)=>{const p=z.pts.find(p=>p[0]===k);if(p){cds[i].setAttribute("cx",x(k));cds[i].setAttribute("cy",y(p[1]))}cds[i].setAttribute("opacity",p?"1":"0")});
   tip.innerHTML=`<b>${o.title(k)}</b>`+o.legend.map((z,i)=>{const p=z.pts.find(p=>p[0]===k),t=`${swatch(z)}${esc(z.name)}${z.sub?` (${z.sub(k)})`:""} ${p?o.val(p[1]):z.none?z.none(k):"–"}`;return i?t:`<strong>${t}</strong>`}).join("<br>");
   tip.style.display="block";const tx=x(k)/W*q.width;tip.style.left=Math.min(q.width-tip.offsetWidth,Math.max(0,tx>q.width/2?tx-tip.offsetWidth-12:tx+12))+"px";tip.style.top="0px"};
- hit.onpointerleave=()=>{tip.style.display="none";cx.setAttribute("opacity","0")};
+ hit.onpointerleave=()=>{tip.style.display="none";for(const c of [cx,...cds])c.setAttribute("opacity","0")};
 }
 // 그래프에 넣을 순서: 범례는 최근 해부터, 그리는 순서는 평년 → 오래된 해 → 최근 해
 const overSet=(sel,mk,norm)=>{const L=sel.ys.map((y,i)=>({name:y+"년",...yStyle(y),w:i?1.8:2.6,...mk(y)}));if(sel.norm)L.push({name:sel.normL,c:"var(--norm)",dash:"4 4",w:1.8,norm:true,pts:norm});return{legend:L,lines:L.slice().reverse()}};
@@ -1043,7 +1054,7 @@ function renderHoliday(){
  $("hoTbl").innerHTML=`<thead><tr><th>${H.n}</th>${spans.map(x=>`<th>${x[0]}</th>`).join("")}<th>전년비</th><th>거래량</th></tr></thead><tbody>`+
   sel.ys.map(get).map(x=>`<tr${x===r?' class="on"':""}><td><b>${x.y}년</b><small>${hoFull(x.date).slice(5)}${x.partial?" 진행 중":""}</small></td>${row((a,b)=>holAvg(x,a,b))}<td>${pctHtml(holCmp(list,x,H.b).py)}</td><td>${hoTon(x.vol(-H.b,H.a))}</td></tr>`).join("")+
   (sel.norm?`<tr><td><b>${sel.normL}</b></td>${row((a,b)=>holPrev(list,r.y,x=>holAvg(x,a,b)))}<td>–</td><td>${nv==null?"자료 없음":fmt(nv/1000,nv<1e4?1:0)+"톤"}</td></tr>`:"")+"</tbody>";
- hoS={id,v,sel,list,box,ut,name,norm:sel.norm?holNorm(id,v,H.n,r.y,H.b,H.a):[]};drawHoliday();
+ hoS={id,v,sel,list,box,ut,name,norm:sel.norm?holNorm(id,v,H.n,r.y,H.b,H.a):[]};drawHoliday();playInView($("chH"));
 }
 function drawHoliday(){if(!hoS)return;
  const {b:B,a:A,n:nm}=st.hol,{sel,list,box,norm}=hoS,sc=p=>p.map(([k,x])=>[k,x*box]);
@@ -1102,7 +1113,7 @@ function renderYears(){
  const G=yvS.set.legend,n=Math.max(...sel.ys.map(y=>yrLen(y,Y.u))),cell=(q,k)=>q.pts.find(p=>p[0]===k)?.[1];
  yvS.rows=[...Array(n).keys()].filter(k=>G.some(q=>cell(q,k)!=null)).map(k=>[k,G.map(q=>cell(q,k))]);
  $("yvTbl").innerHTML=`<thead><tr><th>${isP?"원/"+esc(ut):"톤"}</th>${G.map(q=>`<th>${esc(q.name)}</th>`).join("")}</tr></thead><tbody>${yvS.rows.map(([k,c])=>`<tr><td>${Y.u==="week"?`${md(ds(yrStart(r,k,"week")))}주`:yvTitle(k)}</td>${c.map(x=>`<td>${fmt(x,isP?0:1)}</td>`).join("")}</tr>`).join("")}</tbody>`;
- drawYears();
+ drawYears();playInView($("chY"));
 }
 function drawYears(){if(!yvS)return;const {sel,isP,set}=yvS,u=st.yv.u,n=Math.max(...sel.ys.map(y=>yrLen(y,u)));
  drawOver({svg:"chY",tip:"tipY",lg:"lgY",x:[0,n-1],gap:u==="week"?3:1,zero:!isP,title:yvTitle,val:x=>isP?fmt(x)+"원":fmt(x,1)+"톤",...set,
@@ -1275,26 +1286,24 @@ function openAdmin(){if(window.FDAdmin)return window.FDAdmin.show();const s=docu
 let prevV=null,routeN=0;
 /* ── 거래량 화면 ── */
 st.vu??="week";
-function vbars(bs){const W=600,H=84,n=bs.length;if(!n)return"";const mx=Math.max(...bs.map(b=>Math.max(b.v||0,b.vy||0)),1),bw=Math.max(2,Math.min(W/n-3,22));
- let g="";bs.forEach((b,i)=>{const x=i*W/n+(W/n-bw)/2,h=Math.max(1,(b.v||0)/mx*(H-16));g+=`<rect x="${x.toFixed(1)}" y="${(H-14-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3,bw/2)}" fill="var(--s1)" opacity="${i===n-1?1:.4}"><title>${esc(longLabel(b,st.vu))} ${fmt(b.v/1000,1)}톤</title></rect>`});
- const py=bs.map((b,i)=>b.vy!=null?`${(i*W/n+W/n/2).toFixed(1)},${(H-14-b.vy/mx*(H-16)).toFixed(1)}`:null).filter(Boolean).join(" ");
- if(py)g+=`<polyline points="${py}" fill="none" stroke="var(--s2)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
- g+=`<text x="0" y="${H-2}" font-size="11" fill="var(--mute)">${esc(label(bs[0],st.vu))}</text><text x="${W}" y="${H-2}" font-size="11" text-anchor="end" fill="var(--mute)">${esc(label(bs[n-1],st.vu))}</text>`;
- return`<svg class="vbars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="거래량 막대">${g}</svg>`}
-function shareRows(list,tot){const mx=list[0]?.[1]||1;return list.slice(0,6).map(([k,kg,img])=>`<div class="vrow"><span class="nm" style="font-size:14px;display:flex;align-items:center;gap:6px">${img?`<img src="${img}" alt="" style="width:20px;height:20px;flex:none">`:""}${esc(k)}</span><span class="track"><span style="width:${(kg/mx*100).toFixed(1)}%"></span></span><span class="n">${fmt(kg/1000,1)}톤</span><span class="s">${fmt(kg/tot*100,0)}%</span></div>`).join("")}
+function shareRows(list,tot){const mx=list[0]?.[1]||1;return list.slice(0,6).map(([k,kg,img],i)=>`<div class="vrow"><span class="nm" style="font-size:14px;display:flex;align-items:center;gap:6px">${img?`<img src="${img}" alt="" style="width:20px;height:20px;flex:none">`:""}${esc(k)}</span><span class="track"><span style="--i:${i};width:${(kg/mx*100).toFixed(1)}%"></span></span><span class="n">${fmt(kg/1000,1)}톤</span><span class="s">${fmt(kg/tot*100,0)}%</span></div>`).join("")}
+let volBs={},volW=0;
+function drawVolume(){volW=$("volList").clientWidth;for(const id in volBs)drawChart("chV-"+id,"tipV-"+id,"lgV-"+id,volBs[id],"v",st.vu)}
 function renderVolume(){
- const u=st.vu,word={day:"일",week:"주",month:"달"}[u],_=0;
+ const u=st.vu,word={day:"일",week:"주",month:"달"}[u];volBs={};
  document.querySelectorAll("#vUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
  const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 모든 등급과 무게 단위 합계`:"거래량";
  $("volList").innerHTML=FRUITS.map(([id,name])=>{const S=store[id]||!SUM?volSum(id,u):SUM.vol[id]?.[u],bs=S?.bs||[],b=bs.at(-1),prev=bs.at(-2);
   if(!b)return`<div class="card vcard"><div class="vtop"><img src="${IMG(id)}" alt=""><div class="t"><b>${name}</b><div class="eyebrow">거래 자료 없음</div></div></div></div>`;
-  const byU=S.byU,lv=S.byV.map(([k,x])=>[vn(k),x,VIMG(id,k)]);
+  volBs[id]=bs;const byU=S.byU,lv=S.byV.map(([k,x])=>[vn(k),x,VIMG(id,k)]);
   return`<div class="card vcard"><a class="vtop" href="#fruit-${id}" style="color:inherit;text-decoration:none"><img src="${IMG(id)}" alt=""><span class="t"><b>${name}</b><span class="eyebrow" style="display:block">${esc(longLabel(b,u))}</span></span><span class="n"><b>${b.v==null?"–":fmt(b.v/1000,b.v<10000?1:0)}</b><small>톤</small></span></a>
    <div class="pills">${prev&&!b.partial?pill(`전${word}`,pct(b.v,prev.v)):""}${pill("전년",pct(b.v,b.vy))}${pill("평년",pct(b.v,b.vn))}</div>
-   ${vbars(bs)}
-   <div class="legend">${yearLegend(bs,u)}</div>
+   <div class="chart"><svg id="chV-${id}" role="img" aria-label="${name} 거래량 추이" style="height:150px"></svg><div class="tip" id="tipV-${id}"></div></div>
+   <div class="legend" id="lgV-${id}" style="margin-top:0"></div>
    <div class="vsplit"><div><h4>무게 단위별</h4>${shareRows(byU,b.v)}</div><div><h4>품종별</h4>${shareRows(lv,b.v)}</div></div></div>`}).join("");
+ drawVolume();$("volList").querySelectorAll(".chart,.vsplit").forEach(playInView);
 }
+new ResizeObserver(()=>{if(!$("v-volume").hidden&&$("volList").clientWidth!==volW)drawVolume()}).observe($("volList"));
 $("vUnit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.vu=b.dataset.u;save();renderVolume()};
 const VIEWS=["home","price","volume","compare","holiday","years","data","about","admin","lock"];
 function show(v){for(const id of ["wait",...VIEWS])$("v-"+id).hidden=id!==v}
