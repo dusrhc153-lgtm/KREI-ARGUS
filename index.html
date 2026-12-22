@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KREI ARGUS · 과일 시세</title>
-<meta name="claude:search" content="가락시장 과일 시세 대시보드. 사과·배·포도·복숭아·감귤·단감의 일별·주별·월별 경락가격과 거래량을 전년·평년과 비교합니다. 과일 사진이 있는 시세 목록, 가격 그래프와 거래량 막대그래프, 품종별 막대, CSV 내려받기가 있는 흰 카드형 휴대폰 웹앱입니다.">
+<meta name="claude:search" content="가락시장 과일 품목별 시세. 사과·배·포도·복숭아·감귤·단감의 일별·주별·월별 경락가격과 거래량을 전년·평년과 비교합니다. 과일 사진이 있는 시세 목록, 가격 그래프와 거래량 막대그래프, 품종별 막대, CSV 내려받기가 있는 흰 카드형 휴대폰 웹앱입니다.">
 <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -253,7 +253,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page layout view" id="v-home">
  <div class="side">
   <div class="card watch" id="brief"><button class="eye" type="button" data-argus></button><div class="br-stage" id="brStage"></div></div>
-  <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>대시보드</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">잠금화면</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
+  <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>품목별 시세</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">잠금화면</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
   <div class="seg dtab" role="group" aria-label="기간 단위" id="hUnit"><button type="button" data-u="day">일별</button><button type="button" data-u="week">주별</button><button type="button" data-u="month">월별</button></div>
   <div class="chiprow" id="grpBar" role="group" aria-label="그룹"></div>
   <div class="tiles" id="cards"></div>
