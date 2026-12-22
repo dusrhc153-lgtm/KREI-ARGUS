@@ -2,7 +2,8 @@
 
 data/price/<품목>.json
   units: [{u: "10kg", kg: 10, rows: [[날짜, 중량kg, 금액원, {품종: [kg, 금액]}], ...]}, ...]  포장 단위(단량)별로 따로, 합치지 않음
-  rows/box_kg/unit: 거래가 가장 많은 단위 (위젯·알림이 씀)
+  box_kg/unit: 거래가 가장 많은 단위
+  volgap: [[첫날, 끝날], ...] 경매 자료(반입량)를 아직 받지 못한 기간. 거래량 합계가 온전한지 볼 때 씀
 data/price/meta.json
 data/price/_home-<등급 번호>.json: 홈 화면용 요약, _sum-<등급 번호>.json: 거래량·비교 화면용 요약 (collect/home/build.mjs)
 앱의 대시보드·차트·전년/평년 비교·아이폰 위젯·잠금화면 알림이 모두 이 파일을 씁니다.
@@ -220,7 +221,6 @@ def main():
         for x in units:
             x.pop("_recent")
         main = units[0] if units else {"u": f"{box:g}kg", "kg": box, "g": {}}
-        rows = main["g"].get("상") or next(iter(main["g"].values()), [])
         # 전체 물량: 그날 경매된 모든 등급·모든 포장 단위 합 (공사 '반입량'과 같은 기준)
         vrows = []
         for d in sorted(vol):
@@ -234,9 +234,18 @@ def main():
             if tot > 0:
                 vrows.append([d, round(tot, 1), {k: round(x, 1) for k, x in sorted(tv.items(), key=lambda a: -a[1])},
                               {k: round(x, 1) for k, x in sorted(tu.items(), key=lambda a: -a[1])}])
+        # 가격은 있는데 반입량을 아직 받지 못한 날을 이어진 기간으로 묶음
+        gap, prev_miss = [], False
+        for d in sorted(gp):
+            miss = d not in okv and not (d >= recent and (d in vol or d in got))
+            if miss and prev_miss:
+                gap[-1][1] = d
+            elif miss:
+                gap.append([d, d])
+            prev_miss = miss
         std = standard_prices(obs, vol, okv, recent)
-        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units,
-               "novol": sorted(novol), "vol": vrows, "std": std}
+        doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": units,
+               "novol": sorted(novol), "volgap": gap, "vol": vrows, "std": std}
         docs.append(doc)
         alld = sorted(gp)
         meta["fruits"].append({"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": [x["u"] for x in units],

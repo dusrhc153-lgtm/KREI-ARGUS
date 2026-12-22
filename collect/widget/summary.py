@@ -1,13 +1,11 @@
 """아이폰 위젯(Scriptable)이 읽는 작은 요약 파일 data/widget.json 을 만듭니다.
 
-홈 요약(data/price/_home-*.json)이 있으면 그 값을 그대로 써서 앱과 같은 숫자가 나옵니다.
-없으면 앱 화면과 같은 방식으로 직접 계산합니다.
-- 이번 주: 월요일부터 마지막 거래일까지, 가격 = 거래일 평균가의 단순 평균(농업관측 월보와 같음)
-- 전년: 364일 전 같은 구간
-- 평년: 1~5년 전 같은 구간 중 최고·최저를 뺀 3개 평균(5년이 안 되면 단순 평균)
+홈 요약(data/price/_home-*.json)의 값을 그대로 써서 앱과 같은 숫자가 나옵니다.
+품목 이름만 적은 항목(v가 빈칸)은 홈처럼 대표 품종의 공사 가격입니다. 품종을 섞어 계산한 '전체' 가격은 쓰지 않습니다.
 """
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,57 +16,8 @@ ALIAS = {"후지": "부사(후지)", "쓰가루": "아오리(쓰가루)", "온�
 D = dt.date.fromisoformat
 
 
-def series(rows, variety):
-    out = {}
-    for r in rows:
-        if variety:
-            v = (r[3] or {}).get(variety) if len(r) > 3 else None
-            if v and v[0] > 0:
-                out[D(r[0])] = (v[0], v[1])
-        elif r[1] > 0:
-            out[D(r[0])] = (r[1], r[2])
-    return out
-
-
-def price(s, a, b):
-    kg = tot = 0.0
-    n = 0
-    d = a
-    while d <= b:
-        if d in s:
-            kg += s[d][0]
-            tot += s[d][1] / s[d][0]
-            n += 1
-        d += dt.timedelta(days=1)
-    return (tot / n if n else None), kg
-
-
-def normal(xs):
-    xs = sorted(x for x in xs if x)
-    if not xs:
-        return None
-    if len(xs) >= 5:
-        xs = xs[1:-1]
-    return sum(xs) / len(xs)
-
-
 def pct(a, b):
     return round((a / b - 1) * 100, 1) if a and b else None
-
-
-def summarize(s):
-    if not s:
-        return None
-    last = max(s)
-    start = last - dt.timedelta(days=last.weekday())
-    p, kg = price(s, start, last)
-    prev = [price(s, start - dt.timedelta(days=364 * k), last - dt.timedelta(days=364 * k))[0] for k in range(1, 6)]
-    weeks = []  # 최근 12주 가격(작은 추이선)
-    for k in range(11, -1, -1):
-        a = start - dt.timedelta(days=7 * k)
-        weeks.append(round(price(s, a, min(a + dt.timedelta(days=6), last))[0] or 0))
-    return {"p": round(p), "py": pct(p, prev[0]), "pn": pct(p, normal(prev)), "t": round(kg / 1000, 1),
-            "from": start.isoformat(), "to": last.isoformat(), "w": weeks}
 
 
 def from_home(meta):
@@ -83,43 +32,29 @@ def from_home(meta):
     items = []
     for f in meta["fruits"]:
         x = h["fruits"].get(f["id"]) or {}
+        rows = []
         for v in [""] + x.get("vars", [])[:8]:
-            r = x.get("recs", {}).get(v, {}).get(x.get("def", {}).get(v))
+            k = v or x.get("main", "")  # 대표 품종
+            r = x.get("recs", {}).get(k, {}).get(x.get("def", {}).get(k)) if k else None
             if not r:
                 continue
-            items.append({"id": f["id"], "v": v, "name": f["name"] + (" " + ALIAS.get(v, v) if v else ""), "short": ALIAS.get(v, v) if v else f["name"],
-                          "box": r["box"], "p": round(r["p"]), "py": pct(r["p"], r["py"]), "pn": pct(r["p"], r["pn"]),
-                          "t": round(r["v"] / 1000, 1) if r["v"] else None, "from": day(r["s"]), "to": day(r["e"]), "w": r["w"][-12:]})
+            full = f["name"] + " " + ALIAS.get(k, k)
+            # short는 위젯에 보이는 이름. 품목 항목은 어떤 품종인지 함께 적음
+            short = ALIAS.get(v, v) if v else re.sub(r"\(.*\)", "", full) + ("·거래 없음" if r.get("nt") else "")
+            rows.append({"id": f["id"], "v": v, "name": full if v else f["name"], "short": short, "label": full, "nt": bool(r.get("nt")),
+                         "box": r["box"], "p": round(r["p"]), "py": pct(r["p"], r["py"]), "pn": pct(r["p"], r["pn"]),
+                         "t": round(r["v"] / 1000, 1) if r["v"] else None, "from": day(r["s"]), "to": day(r["e"]), "w": r["w"][-12:]})
+        items += sorted(rows, key=lambda q: len(q["name"]))  # 위젯은 이름 일부로도 찾으므로 짧은 이름이 먼저 걸리게
     return items
 
 
 def main():
     meta = json.loads((SRC / "meta.json").read_text("utf-8")) if (SRC / "meta.json").exists() else {}
     items = from_home(meta)
-    last = max((x["to"] for x in items), default=None) if items else None
-    done = bool(items)
-    items = items or []
-    for f in [] if done else meta.get("fruits", []):
-        p = SRC / f"{f['id']}.json"
-        if not p.exists():
-            continue
-        rows = json.loads(p.read_text("utf-8")).get("rows", [])
-        if not rows:
-            continue
-        tot = {}
-        for r in rows[-400:]:
-            for k, v in ((r[3] if len(r) > 3 else None) or {}).items():
-                tot[k] = tot.get(k, 0) + v[0]
-        for v in [""] + sorted(tot, key=tot.get, reverse=True)[:8]:
-            sm = summarize(series(rows, v))
-            if not sm:
-                continue
-            name = f["name"] + (" " + ALIAS.get(v, v) if v else "")
-            items.append({"id": f["id"], "v": v, "name": name, "short": ALIAS.get(v, v) if v else f["name"], "box": f.get("box_kg"), **sm})
-            last = max(last or sm["to"], sm["to"])
     if not items:
-        print("가격 자료가 없어 위젯 요약을 만들지 않습니다.")
+        print("홈 요약이 없거나 가격 파일과 맞지 않아 위젯 요약을 그대로 둡니다.")
         return
+    last = max(x["to"] for x in items)
     OUT.write_text(json.dumps({"updated": last, "made": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes"),
                                "market": "가락시장", "items": items}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print(f"위젯 요약 {len(items)}개 → {OUT}")

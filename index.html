@@ -65,6 +65,9 @@ dialog[open]{animation:dlg 0.4s cubic-bezier(.2,.8,.2,1)}
 .hero-top .ava{width:52px;height:52px}
 .hero-top .t{flex:1}
 .hero-top .t b{font-size:20px;display:block;line-height:1.2}
+@media(max-width:600px){.hero-top{flex-wrap:wrap;gap:8px 10px}.hero-top .ava{width:44px;height:44px}.hero-top .t{flex:1 1 calc(100% - 150px)}.hero-top .t b{word-break:keep-all}.hero-top .star{order:1}.hero-top .repbtn{order:2;margin-left:auto}.side .dhead h2{font-size:22px;white-space:nowrap}}
+.vdays{display:block;font-size:11px;color:var(--mute);font-weight:500;white-space:nowrap}
+#yvCard.wait>*{display:none}#yvCard.wait::after{content:"그래프 자료를 불러오는 중…";display:block;color:var(--mute);font-size:14px;min-height:320px}
 .big{font-size:clamp(34px,8vw,44px);font-weight:700;line-height:1.1;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .big small{font-size:17px;color:var(--mute);font-weight:600;margin-left:4px;letter-spacing:0}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -449,7 +452,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="quick" id="dQuick"><button type="button" class="btn sm" data-m="1">1개월</button><button type="button" class="btn sm" data-m="3">3개월</button><button type="button" class="btn sm" data-m="12">1년</button><button type="button" class="btn sm" data-m="36">3년</button><button type="button" class="btn sm" data-m="0">전체</button></div>
    <div class="two"><label class="inp"><span>시작일</span><input type="date" id="dFrom"></label><label class="inp"><span>끝일</span><input type="date" id="dTo"></label></div>
   </div>
-  <div class="field"><div class="flabel">품종</div><div class="seg" role="group" aria-label="품종" id="dVarMode"><button type="button" data-v="all" aria-pressed="true">품목 합계</button><button type="button" data-v="sel" aria-pressed="false">고른 품종</button><button type="button" data-v="each" aria-pressed="false">품종별 모두</button></div><div id="dVarPick" style="margin-top:8px"></div></div>
+  <div class="field"><div class="flabel">품종</div><div class="seg" role="group" aria-label="품종" id="dVarMode"><button type="button" data-v="all" aria-pressed="false">품목 합계</button><button type="button" data-v="sel" aria-pressed="true">고른 품종</button><button type="button" data-v="each" aria-pressed="false">품종별 모두</button></div><div id="dVarPick" style="margin-top:8px"></div></div>
   <label class="chk"><input type="checkbox" id="dCmp" checked> 전년·평년 비교 열 넣기</label>
   <div class="btns"><button class="btn primary" id="dGo" type="button">CSV 내려받기</button><button class="btn" id="dCopy" type="button">복사해서 엑셀에 붙여넣기</button></div>
   <div class="eyebrow" id="dCount"></div>
@@ -593,6 +596,8 @@ const fmt=(v,d=0)=>v==null||!isFinite(v)?"–":v.toLocaleString("ko-KR",{maximum
 const dir=p=>p==null?"flat":p>0.5?"up":p<-0.5?"down":"flat";
 const pctTxt=p=>p==null?"–":`${p>0?"▲":p<0?"▼":""}${fmt(Math.abs(p),1)}%`;
 const pctHtml=p=>`<span class="${dir(p)}">${pctTxt(p)}</span>`;
+const tonTd=b=>b.v!=null?fmt(b.v/1000,1):b.vd?`–<small class="vdays">${b.vd}일치만</small>`:"–"; // 일부 날만 받은 기간은 합계를 내지 않음
+const tonOf=x=>x==null?"–":fmt(x/1000,1);
 const pill=(lbl,p)=>`<span class="pill ${dir(p)}">${lbl} ${pctTxt(p)}</span>`;
 const markTheme=()=>document.querySelectorAll("#thCard button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.color?b.dataset.color===Theme.now.color:b.dataset.mode===Theme.now.mode));
 $("thCard").onclick=e=>{const b=e.target.closest("button");if(b)Theme.set(b.dataset.color?{color:b.dataset.color}:{mode:b.dataset.mode})};
@@ -642,10 +647,10 @@ const setHome=h=>{HOME=h;if(h.lastd>LASTD)LASTD=h.lastd};
 const dataY=()=>Math.max(...(meta?.fruits||[]).map(f=>+(f.last||"0").slice(0,4)));
 const wantY=()=>Math.min(BASEY||9999,dataY()),yearOk=h=>(h.y??dataY())===wantY();
 const getView=()=>getJSON("config/view.json").then(j=>j.base_year,()=>undefined);
-const inflight={};
+const inflight={},EARLY={}; // EARLY: 첫 화면에 필요한 품목 자료를 다른 파일과 나란히 먼저 받아 둔 것
 async function ensure(ids){
  if(sample)return;if(!HOME)ids=IDS; // 요약이 없으면 마지막 날 등을 알 수 없어 모두 받음
- await Promise.all(ids.filter(id=>!store[id]).map(id=>inflight[id]??=getJSON(`data/price/${id}.json`).then(j=>setFruit(id,j)).finally(()=>delete inflight[id])));
+ await Promise.all(ids.filter(id=>!store[id]).map(id=>inflight[id]??=(EARLY[id]||getJSON(`data/price/${id}.json`)).then(j=>setFruit(id,j)).finally(()=>{delete inflight[id];delete EARLY[id]})));
 }
 if(!["day","week","month"].includes(st.unit))st.unit="week";
 const homeOk=()=>sample||(HOME?HOME.g===st.gsel:IDS.every(id=>store[id]));
@@ -658,7 +663,7 @@ async function ensureHome(){
 // 거래량·비교 화면용 요약. 없거나 가격 파일보다 오래됐으면 품목 자료로 직접 계산
 let SUM=null;
 async function ensureSum(){if(sample||SUM?.g===st.gsel)return;SUM=null;const g=st.gsel;
- try{const h=await getJSON(homeFile(g).replace("_home","_sum"));if(h.g===g&&h.at===meta.fetched_at&&yearOk(h)&&g===st.gsel)SUM=h}catch(e){}}
+ try{const e=EARLY.sum;delete EARLY.sum;const h=(await e)||await getJSON(homeFile(g).replace("_home","_sum"));if(h.g===g&&h.at===meta.fetched_at&&yearOk(h)&&g===st.gsel)SUM=h}catch(e){}}
 // 가격을 마지막으로 받은 시각 (fetched_at은 파일을 다시 만든 시각이라 화면에는 쓰지 않음)
 const updAt=m=>(m?.collected_at||m?.fetched_at||"").replace("T"," ").slice(0,16);
 const homeRec=(id,v="",per="week")=>{if(!HOME)return lastRec(id,v,per);const f=HOME.fruits[id],R=(per==="week"?f?.recs:f?.[per])?.[v];return R?R[st.usel?.[id+"|"+v]]||R[f.def[v]]||null:null};
@@ -678,6 +683,9 @@ document.addEventListener("visibilitychange",refresh);addEventListener("hashchan
 async function load(){
  if(!["","#home"].includes(location.hash))show("wait");
  const early=getJSON(homeFile(st.gsel||"상")).catch(()=>null),view=getView();
+ {const h=location.hash.slice(1),id=h.startsWith("fruit-")&&IDS.includes(h.slice(6))?h.slice(6):h==="compare"&&st.yv.fs.length<2?st.yv.f:null;
+  if(id){EARLY[id]=getJSON(`data/price/${id}.json`);EARLY[id].catch(()=>delete EARLY[id])}
+  if(h==="compare"&&GRADE4.includes(st.gsel||"상"))EARLY.sum=getJSON(homeFile(st.gsel||"상").replace("_home","_sum")).catch(()=>null)}
  try{meta=await getJSON("data/price/meta.json")}catch(e){sample=true}
  setBase(await view);if(sample)makeSample();
  if(!sample){
@@ -734,7 +742,7 @@ function tile(k,i=0){
  return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):" 전체"}</b><small>${b?b.nt?"거래 없음 · 마지막 값":`${st.unit==="day"?"":`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~`}${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial&&!isPast()?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(ut)} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
   <span class="p">${b?fmt(b.p*box):"–"}<small>원/${esc(ut)}</small></span>
   <span class="pills">${pill("전년",py)}${pill("평년",pn)}${thinPill(b,box)}</span>
-  <span class="tv"><span>거래량 <b>${b&&b.v!=null?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(b?.w||[],(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
+  <span class="tv"><span>거래량 <b>${b&&b.v!=null?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>${b?.v!=null?"톤":b?.vd?` ${b.vd}일치만`:""}</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(b?.w||[],(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
 function renderList(){
  document.querySelectorAll("#hUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===st.unit));
  if(st.grp!=="all"&&st.grp!=="fav"&&!st.groups[+st.grp.slice(1)])st.grp="all";
@@ -841,8 +849,8 @@ function drawChart(svgId,tipId,lgId,bs,kind,u=st.unit){
   const i=Math.max(0,Math.min(n-1,Math.floor((px-L)/(pw/n)))),b=bs[i];
   cx.setAttribute("x1",x(i));cx.setAttribute("x2",x(i));cx.setAttribute("opacity",".5");
   if(b[k1]!=null){cd.setAttribute("cx",x(i));cd.setAttribute("cy",y(b[k1]*sc));cd.setAttribute("opacity",isP?"1":"0")}
-  const f=v=>v==null?"–":isP?fmt(v)+"원":fmt(v/1000,1)+"톤";
-  tip.innerHTML=`<b>${esc(longLabel(b,u))}</b>${yearOfB(b,u)}년 <strong>${f(b[k1])}</strong><br>${yearOfB(b,u)-1}년 ${f(b[ky])} ${pctHtml(pct(b[k1],b[ky]))}<br>평년 ${f(b[kn])} ${pctHtml(pct(b[k1],b[kn]))}${isP&&b.hy!=null?`<br>추석 맞춤 전년비 ${pctHtml(b.hy)}`:b.hol==="설"?"<br>설 날짜를 맞춘 비교":""}`;
+  const f=v=>v==null?"–":isP?fmt(v)+"원":fmt(v/1000,1)+"톤",part=!isP&&b.v==null&&b.vd?` ${b.vd}일치만`:"";
+  tip.innerHTML=`<b>${esc(longLabel(b,u))}</b>${yearOfB(b,u)}년 <strong>${f(b[k1])}${part}</strong><br>${yearOfB(b,u)-1}년 ${f(b[ky])} ${pctHtml(pct(b[k1],b[ky]))}<br>평년 ${f(b[kn])} ${pctHtml(pct(b[k1],b[kn]))}${isP&&b.hy!=null?`<br>추석 맞춤 전년비 ${pctHtml(b.hy)}`:b.hol==="설"?"<br>설 날짜를 맞춘 비교":""}`;
   tip.style.display="block";const tx=x(i)/W*r.width;tip.style.left=Math.min(r.width-tip.offsetWidth,Math.max(0,tx>r.width/2?tx-tip.offsetWidth-12:tx+12))+"px";tip.style.top="0px"};
  hit.onpointermove=show;hit.onpointerdown=show;hit.onpointerleave=()=>{tip.style.display="none";cx.setAttribute("opacity","0");cd.setAttribute("opacity","0")};
 }
@@ -942,14 +950,14 @@ function render(){
  else{
   $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}${b.nt?` · 이 기간 ${UC} 거래 없음, 공사가 이어 올린 마지막 값`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
-  const noV=(store[id]?.novol||[]).some(d=>d>=ds(b.s)&&d<=ds(b.e));
+  const noV=(store[id]?.novol||[]).some(d=>d>=ds(b.s)&&d<=ds(b.e))||(store[id]?.volgap||[]).some(([x,y])=>x<=ds(b.e)&&y>=ds(b.s));
   $("boxLine").textContent=`${BASIS_()} · ${noV||!(boxes(b,box)>0)?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · ${yearOfB(b,u)-1}년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   // 공사 표준가격: 직전 5개년 같은 달·같은 순의 물량 가중 평균 (자료가 모이면 표시)
   const sd=ds(Math.min(b.e,lastDay())),sk=`${sd.slice(0,7)}-${+sd.slice(8)<=10?1:+sd.slice(8)<=20?2:3}`,stdv=store[id]?.std?.[UC]?.[st.gsel]?.[st.variety||""]?.[sk];
   if(stdv)$("boxLine").textContent+=` · 표준가격 ${fmt(stdv)}원`;
   $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+(b.hy!=null?pill("추석 맞춤 전년",b.hy):"")+(stdv?pill("표준가격",pct(b.p*box,stdv)):"")+thinPill(b,box);
   $("volTitle").textContent=(u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial&&!isPast()?"진행 중 ":""}${unitWord} 합계`)+" · 전체 물량";
-  $("volNum").innerHTML=b.v!=null?`${fmt(b.v/1000,1)}<small>톤</small>`:"–";
+  $("volNum").innerHTML=b.v!=null?`${fmt(b.v/1000,1)}<small>톤</small>`:b.vd?`–<small>${b.vd}일치만 받음</small>`:"–";
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+pill("전년",pct(b.v,b.vy))+pill("평년",pct(b.v,b.vn));
  }
  curP=toBox(cur,box);drawChart("chP","tipP","lgP",curP,"p");drawChart("chV","tipV","lgV",cur,"v");
@@ -961,16 +969,17 @@ function render(){
   $("varTitle").textContent=`품종별 · ${longLabel(b,u)}`}
  $("varList").innerHTML=vh||`<p class="eyebrow">자료 없음</p>`;
  $("tbl").innerHTML=`<thead><tr><th>기간</th><th>원/kg</th><th>전년</th><th>평년</th><th>전년비</th><th>평년비</th><th>거래량(톤)</th><th>전년</th><th>평년</th><th>전년비</th></tr></thead><tbody>`+
-  cur.slice().reverse().map(b=>`<tr><td>${esc(longLabel(b,u))}</td><td>${fmt(b.p)}</td><td>${fmt(b.py)}</td><td>${fmt(b.pn)}</td><td>${pctHtml(pct(b.p,b.py))}</td><td>${pctHtml(pct(b.p,b.pn))}</td><td>${fmt(b.v/1000,1)}</td><td>${fmt(b.vy/1000,1)}</td><td>${fmt(b.vn/1000,1)}</td><td>${pctHtml(pct(b.v,b.vy))}</td></tr>`).join("")+"</tbody>";
+  cur.slice().reverse().map(b=>`<tr><td>${esc(longLabel(b,u))}</td><td>${fmt(b.p)}</td><td>${fmt(b.py)}</td><td>${fmt(b.pn)}</td><td>${pctHtml(pct(b.p,b.py))}</td><td>${pctHtml(pct(b.p,b.pn))}</td><td>${tonTd(b)}</td><td>${tonOf(b.vy)}</td><td>${tonOf(b.vn)}</td><td>${pctHtml(pct(b.v,b.vy))}</td></tr>`).join("")+"</tbody>";
  save();
 }
 
 /* ── 내려받기 ── */
+const volNote=b=>b.v==null&&b.vd?`${b.vd}일치만 받음(${r1(b.vk)}kg)`:"";
 const r1=v=>v==null||!isFinite(v)?"":Math.round(v*10)/10;
 function csvPeriods(){
  const [id,name]=FRUITS.find(f=>f[0]===st.fruit),u=st.unit;
- const head=["품목","품종","포장 단위","기간 단위","시작일","끝일","가격(원/kg)","전년 가격","평년 가격","전년비(%)","평년비(%)","거래량(kg)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"];
- return[head,...cur.map(b=>[name,st.variety||"전체",unitTxt(st.fruit,st.variety),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),r1(b.p),r1(b.py),r1(b.pn),r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.v),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy))])].map((r,i)=>i&&r[1]!=="전체"?(r[1]=vn(r[1]),r):r);
+ const head=["품목","품종","포장 단위","기간 단위","시작일","끝일","가격(원/kg)","전년 가격","평년 가격","전년비(%)","평년비(%)","거래량(kg)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)","거래량 비고"];
+ return[head,...cur.map(b=>[name,st.variety||"전체",unitTxt(st.fruit,st.variety),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),r1(b.p),r1(b.py),r1(b.pn),r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.v),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy)),volNote(b)])].map((r,i)=>i&&r[1]!=="전체"?(r[1]=vn(r[1]),r):r);
 }
 function csvAll(){
  const out=[["날짜","품목","포장 단위","품종","거래량(kg)","가격(원/kg)"]]; // 거래량이 없거나 아직 모르는 날은 빈칸, 그런 날의 '전체' 가격은 내지 않음
@@ -1016,17 +1025,17 @@ function renderHeat(still){
  document.querySelectorAll("#cmpMetric button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
  document.querySelectorAll("#cmpUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
  if(!isFinite(L)){$("heatWhen").textContent="자료 없음";H.innerHTML="";return}
- const grid=FRUITS.map(([id,name])=>{const v=cmpVar(id);return[id,name,v,store[id]||!SUM?cmpSum(id,v,u,m==="vy"&&!v):(m==="vy"?SUM.cmpv:SUM.cmp)[id][u]]});
- $("heatWhen").textContent=`최근 ${CMPN}${u==="week"?"주":"개월"} ${mName}(%) · ${m==="vy"?"빨강은 많음, 파랑은 적음":"빨강은 높음, 파랑은 낮음"}${grid.some(g=>g[3].at(-1)?.partial)?" · 마지막 칸은 진행 중":""}`;
+ const grid=FRUITS.map(([id,name])=>{const v=cmpVar(id);return[id,name,v,!store[id]&&SUM&&(v!==(m==="vy"?"":SUM.cmp[id].v)||st.usel?.[id+"|"+v])?null:store[id]||!SUM?cmpSum(id,v,u,m==="vy"&&!v):(m==="vy"?SUM.cmpv:SUM.cmp)[id][u]]});
+ $("heatWhen").textContent=`최근 ${CMPN}${u==="week"?"주":"개월"} ${mName}(%) · ${m==="vy"?"빨강은 많음, 파랑은 적음":"빨강은 높음, 파랑은 낮음"}${grid.some(g=>g[3]?.at(-1)?.partial)?" · 마지막 칸은 진행 중":""}`;
  H.classList.toggle("still",!!still);
  H.innerHTML=`<thead><tr><th class="nm"></th>${cmpStarts(u).map(s=>{const d=ds(s);return`<th>${u==="week"?`${+d.slice(5,7)}/${+d.slice(8)}`:`${+d.slice(5,7)}월`}</th>`}).join("")}</tr></thead><tbody>`+
-  grid.map(([id,name,v,bs])=>`<tr data-f="${id}"><td class="nm"><button type="button"><img src="${VIMG(id,v)}" alt=""><span>${name}${v?`<small>${esc(vn(v))}</small>`:""}</span></button></td>${bs.every(b=>!b||f(b)==null)?`<td class="na" colspan="${CMPN}"><span>${bs.some(b=>b)?"비교할 자료 없음":"출하 없음"}</span></td>`:bs.map((b,i)=>{const p=b?f(b):null,n=Math.round(p);
+  grid.map(([id,name,v,bs])=>`<tr data-f="${id}"><td class="nm"><button type="button"><img src="${VIMG(id,v)}" alt=""><span>${name}${v?`<small>${esc(vn(v))}</small>`:""}</span></button></td>${!bs?`<td class="na" colspan="${CMPN}"><span>불러오는 중</span></td>`:bs.every(b=>!b||f(b)==null)?`<td class="na" colspan="${CMPN}"><span>${bs.some(b=>b)?"비교할 자료 없음":"출하 없음"}</span></td>`:bs.map((b,i)=>{const p=b?f(b):null,n=Math.round(p);
    return p==null?`<td class="na" style="--i:${i}">–</td>`:`<td style="--i:${i};${n?heatBg(p):"background:var(--soft)"}" title="${name} ${pctTxt(p)}">${n>0?"+":""}${n||0}</td>`}).join("")}</tr>`).join("")+"</tbody>";
  cmpMark();
  if(still)H.classList.remove("later");else playInView(H);
  box.scrollLeft=keep??box.scrollWidth; // 휴대폰에서는 최근 주가 먼저 보이게
 }
-function renderCompare(still){renderHeat(still);renderFruits()}
+function renderCompare(still){$("yvCard").classList.remove("wait");renderHeat(still);renderFruits()}
 // 품목·품종·단위·등급을 바꿨을 때: 보던 자리에서 필요한 자료만 더 받아 다시 그림
 async function cmpLoad(){
  const my=++routeN;save();$("yvCard").classList.add("busy");
@@ -1316,7 +1325,7 @@ function dRange(){const L=lastDay();if(!isFinite(L))return[0,-1];
  return[from,to]}
 function dRows(limit){
  const {u,fruits}=st.d,[from,to]=dRange(),cmp=st.d.cmp,out=[];
- const head=["품목","품종","등급","포장 단위","기간 단위","시작일","끝일","가격(원/상자)","가격(원/kg)","거래량(상자)","거래량(kg)"].concat(cmp?["전년 가격(원/상자)","평년 가격(원/상자)","가격 전년비(%)","가격 평년비(%)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"]:[]);
+ const head=["품목","품종","등급","포장 단위","기간 단위","시작일","끝일","가격(원/상자)","가격(원/kg)","거래량(상자)","거래량(kg)"].concat(cmp?["전년 가격(원/상자)","평년 가격(원/상자)","가격 전년비(%)","가격 평년비(%)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"]:[],["거래량 비고"]);
  for(const [id,name0] of FRUITS){if(!fruits.includes(id))continue;const name=name0;
   let vars=[""];if(st.d.vm==="sel")vars=[st.vsel?.[id]??mainVar(id)];if(st.d.vm==="each"){const t={};for(const r of allRows(id)){const n=dn(r[0]);if(n<from||n>to)continue;for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0]}vars=Object.keys(t).sort((a,b)=>t[b]-t[a])}
   for(const v of vars){const D=daily(id,v);if(D.last==null)continue;
@@ -1324,6 +1333,7 @@ function dRows(limit){
     const b=bucketAt(D,Math.max(s,from),u,Math.min(to,D.last));if(!b||b.empty)continue;
     const bx=boxOf(id,v),row=[name,v?vn(v):"전체",gradeTxt(),unitTxt(id,v),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),Math.round(b.p*bx),r1(b.p),b.v?Math.round(b.v/bx):"",b.v?r1(b.v):""];
     if(cmp)row.push(b.py!=null?Math.round(b.py*bx):"",b.pn!=null?Math.round(b.pn*bx):"",r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy)));
+    row.push(volNote(b));
     out.push(row);if(limit&&out.length>=limit)return[head,out]}}}
  return[head,out]}
 let dN=0;
@@ -1333,18 +1343,18 @@ async function renderData(){
  document.querySelectorAll("#dUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===d.u));
  document.querySelectorAll("#dQuick button").forEach(b=>b.classList.toggle("primary",!d.from&&!d.to&&+b.dataset.m===d.m));
  $("dGo").disabled=$("dCopy").disabled=true;
- d.vm??=d.var?"each":"all";
+ if(!d.rep){d.rep=1;if(!d.vm||d.vm==="all")d.vm=d.var?"each":"sel"} // 처음 값은 홈과 같은 대표 품종. 예전 기본값이던 품목 합계도 한 번만 바꿈
  if(!sample&&d.fruits.some(id=>!store[id])){ // 미리보기 20줄에 필요한 품목만 받고, 나머지는 내려받을 때 받음
   $("dCount").textContent="고른 품목 자료를 불러오는 중…";
-  try{if(d.vm==="sel"||(!d.m&&!d.from))await ensure(d.fruits);
+  try{if(!d.m&&!d.from)await ensure(d.fruits);
    for(const id of d.fruits){await ensure([id]);if(my!==dN)return;if(dRows(20)[1].length>=20)break}}catch(e){if(my===dN)$("dCount").textContent="자료를 불러오지 못했습니다. 화면을 다시 열어 주세요";return}
   if(my!==dN)return}
  $("dGo").disabled=$("dCopy").disabled=false;
  const [from,to]=dRange();$("dFrom").value=to>=from?ds(from):"";$("dTo").value=to>=from?ds(to):"";
  st.vsel??={};
  document.querySelectorAll("#dVarMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.vm));
- $("dVarPick").innerHTML=d.vm!=="sel"?"":FRUITS.filter(f=>d.fruits.includes(f[0])).map(([id,name])=>{const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-320)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];const sel=st.vsel[id]??mainVar(id);
-  return`<div class="vpick"><b>${name}</b><div class="chiprow" data-f="${id}"><button type="button" data-v="" aria-pressed="${!sel}">전체</button>${Object.keys(t).sort((a,b)=>t[b]-t[a]).map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===sel}">${esc(vn(k))}</button>`).join("")}</div></div>`}).join("");
+ $("dVarPick").innerHTML=d.vm!=="sel"?"":FRUITS.filter(f=>d.fruits.includes(f[0])).map(([id,name])=>{const sel=st.vsel[id]??mainVar(id);
+  return`<div class="vpick"><b>${name}</b><div class="chiprow" data-f="${id}"><button type="button" data-v="" aria-pressed="${!sel}">전체</button>${homeVars(id).map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===sel}">${esc(vn(k))}</button>`).join("")}</div></div>`}).join("");
  $("dCmp").checked=d.cmp;
  const [head,rows]=dRows(20);
  $("dPrev").innerHTML=`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(typeof c==="number"?fmt(c,Number.isInteger(c)?0:1):c)}</td>`).join("")}</tr>`).join("")||`<tr><td>고른 조건에 자료가 없습니다</td></tr>`}</tbody>`;
@@ -1367,23 +1377,24 @@ $("dCopy").onclick=async()=>{if(!await dAll())return;const [h,r]=dRows();try{awa
 st.lock??={on:false,items:null,times:[7],fields:{py:true,pn:true,vol:false}};
 const LK=st.lock;
 if(!LK.items)LK.items=st.fav?.length?st.fav.slice(0,6):FRUITS.map(f=>keyOf(f[0],""));
+const lkVar=(id,v)=>v||mainVar(id); // 품목만 켠 것은 홈처럼 대표 품종 (widget.json과 같게)
 const nameOfKey=k=>{const [id,v]=parseKey(k),f=fruitOf(id);return f?f[1]+(v?" "+vn(v):""):""};
 const lkNames=()=>LK.items.map(nameOfKey).filter(Boolean);
-function lkLine(k){const [id,v]=parseKey(k),b=homeRec(id,v);if(!b)return nameOfKey(k)+" 자료 없음";
- const parts=[`${nameOfKey(k)} ${fmt(b.p)}원`];if(LK.fields.py)parts.push("전년 "+pctTxt(pct(b.p,b.py)));if(LK.fields.pn)parts.push("평년 "+pctTxt(pct(b.p,b.pn)));if(LK.fields.vol)parts.push(`${fmt(b.v/1000,0)}톤`);return parts.join(" · ")}
+function lkLine(k){const [id,v]=parseKey(k),b=homeRec(id,lkVar(id,v)),nm=nameOfKey(keyOf(id,lkVar(id,v)));if(!b)return nm+" 자료 없음";if(b.nt)return`${nm} 거래 없음 · 마지막 값 ${fmt(b.p)}원`;
+ const parts=[`${nm} ${fmt(b.p)}원`];if(LK.fields.py)parts.push("전년 "+pctTxt(pct(b.p,b.py)));if(LK.fields.pn)parts.push("평년 "+pctTxt(pct(b.p,b.pn)));if(LK.fields.vol&&b.v)parts.push(`${fmt(b.v/1000,0)}톤`);return parts.join(" · ")}
 function renderLock(){
  $("lkOn").checked=!!LK.on&&!!localStorage.getItem("fd-push");
  $("lkOnSub").textContent=$("lkOn").checked?`켜짐 · ${LK.times.length?LK.times.map(t=>t+"시").join(", "):"보낼 시간 없음"}`:"꺼져 있음";
  document.querySelectorAll("#v-lock [data-time]").forEach(i=>{i.checked=LK.times.includes(+i.dataset.time)});
  document.querySelectorAll("#v-lock [data-field]").forEach(i=>{i.checked=!!LK.fields[i.dataset.field]});
- const last=homeRec(FRUITS[0][0]);
+ const last=homeRec(FRUITS[0][0],mainVar(FRUITS[0][0]));
  $("lpClock").textContent=(LK.times[0]||7)+":00";
  $("lpTitle").textContent=`가락시장 ${last?`${+ds(Math.min(last.e,lastDay())).slice(5,7)}.${+ds(Math.min(last.e,lastDay())).slice(8)}`:""} · ${isPast()?"마지막":"이번"} 주 평균(원/kg)${sample?" · 예시":""}`;
  $("lpBody").textContent=LK.items.length?LK.items.slice(0,6).map(lkLine).join("\n"):"켜진 품목이 없습니다";
  $("lkFill").innerHTML=[["fav","★ 즐겨찾기로 채우기"],...st.groups.map((g,i)=>["g"+i,g.name+"로 채우기"]),["all","6개 품목"],["none","모두 끄기"]].map(([k,t])=>`<button type="button" data-fill="${k}">${esc(t)}</button>`).join("");
  $("lkItems").innerHTML=FRUITS.map(([id,name])=>{const k=keyOf(id,""),i=LK.items.indexOf(k);
   const vs=[...new Set([...LK.items,...st.fav].map(parseKey).filter(([f,v])=>f===id&&v).map(x=>x[1]).concat(homeVars(id).slice(0,6)))];
-  return`<div class="lkfr"><div class="lkrow"><span style="flex-direction:row;align-items:center"><img src="${IMG(id)}" alt=""><b>${name}</b>${i>=0?`<span class="lkord">${i+1}</span>`:""}</span><label class="sw"><input type="checkbox" data-lk="${esc(k)}"${i>=0?" checked":""} aria-label="${name} 전체"><span></span></label></div>
+  return`<div class="lkfr"><div class="lkrow"><span style="flex-direction:row;align-items:center"><img src="${IMG(id)}" alt=""><b>${name}</b><span class="eyebrow">&nbsp;${esc(vn(mainVar(id)))}</span>${i>=0?`<span class="lkord">${i+1}</span>`:""}</span><label class="sw"><input type="checkbox" data-lk="${esc(k)}"${i>=0?" checked":""} aria-label="${name} 대표 품종"><span></span></label></div>
   ${vs.length?`<div class="vchips">${vs.map(v=>{const kk=keyOf(id,v),j=LK.items.indexOf(kk);return`<button type="button" data-lk="${esc(kk)}" aria-pressed="${j>=0}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}${j>=0?` ${j+1}`:""}</button>`}).join("")}</div>`:""}</div>`}).join("");
  const it=lkNames();$("wgOut").value=it.join(", ");$("wgOut").placeholder="비워 두면 6개 품목 전체";
 }
@@ -1479,11 +1490,11 @@ function renderVolume(){
  $("volList").innerHTML=FRUITS.map(([id,name])=>{const S=store[id]||!SUM?volSum(id,u):SUM.vol[id]?.[u],bs=S?.bs||[],b=bs.at(-1),prev=bs.at(-2);
   if(!b)return`<div class="card vcard"><div class="vtop"><img src="${IMG(id)}" alt=""><div class="t"><b>${name}</b><div class="eyebrow">거래 자료 없음</div></div></div></div>`;
   volBs[id]=bs;const byU=S.byU,lv=S.byV.map(([k,x])=>[vn(k),x,VIMG(id,k)]);
-  return`<div class="card vcard"><a class="vtop" href="#fruit-${id}" style="color:inherit;text-decoration:none"><img src="${IMG(id)}" alt=""><span class="t"><b>${name}</b><span class="eyebrow" style="display:block">${esc(longLabel(b,u))}</span></span><span class="n"><b>${b.v==null?"–":fmt(b.v/1000,b.v<10000?1:0)}</b><small>톤</small></span></a>
+  return`<div class="card vcard"><a class="vtop" href="#fruit-${id}" style="color:inherit;text-decoration:none"><img src="${IMG(id)}" alt=""><span class="t"><b>${name}</b><span class="eyebrow" style="display:block">${esc(longLabel(b,u))}</span></span><span class="n"><b>${b.v==null?"–":fmt(b.v/1000,b.v<10000?1:0)}</b><small>${b.v!=null?"톤":b.vd?`${b.vd}일치만`:""}</small></span></a>
    <div class="pills">${prev&&!b.partial?pill(`전${word}`,pct(b.v,prev.v)):""}${pill("전년",pct(b.v,b.vy))}${pill("평년",pct(b.v,b.vn))}</div>
    <div class="chart"><svg id="chV-${id}" role="img" aria-label="${name} 거래량 추이" style="height:150px"></svg><div class="tip" id="tipV-${id}"></div></div>
    <div class="legend" id="lgV-${id}" style="margin-top:0"></div>
-   <div class="vsplit"><div><h4>무게 단위별</h4>${shareRows(byU,b.v)}</div><div><h4>품종별</h4>${shareRows(lv,b.v)}</div></div></div>`}).join("");
+   <div class="vsplit"><div><h4>무게 단위별</h4>${shareRows(byU,b.v??b.vk)}</div><div><h4>품종별</h4>${shareRows(lv,b.v??b.vk)}</div></div></div>`}).join("");
  drawVolume();$("volList").querySelectorAll(".chart,.vsplit").forEach(playInView);
 }
 new ResizeObserver(()=>{if(!$("v-volume").hidden&&$("volList").clientWidth!==volW)drawVolume()}).observe($("volList"));
@@ -1500,7 +1511,7 @@ async function route(){
  let need=v==="price"?[st.fruit]:v==="holiday"?[IDS.includes(st.hol.f)?st.hol.f:IDS[0]]:v==="variety"?[IDS.includes(st.vc.f)?st.vc.f:IDS[0]]:[];
  if(sm&&IDS.some(id=>!store[id])){if(SUM?.g!==st.gsel){$("waitMsg").textContent="자료를 불러오는 중…";$("waitBtns").hidden=true;show("wait")}
   await ensureSum();if(my!==routeN)return;
-  need=v==="compare"?cmpNeed():!SUM?IDS:[]} // 품종·단위를 고른 품목만 자세한 파일
+  need=!SUM?IDS:[]} // 비교는 표를 먼저 보이고 그래프 자료는 뒤이어 받음
  if(!sample&&(need.some(id=>!store[id])||(home&&!homeOk()))){
   $("waitMsg").textContent="자료를 불러오는 중…";$("waitBtns").hidden=true;show("wait");
   try{if(home)await ensureHome();await ensure(need)}
@@ -1510,7 +1521,7 @@ async function route(){
  show(v);
  if(v==="home"){renderList();renderNews()}
  else if(v==="price"){render();renderNews()}
- else if(v==="volume")renderVolume();else if(v==="compare")renderCompare();else if(v==="variety")renderVar();else if(v==="holiday")renderHoliday();
+ else if(v==="volume")renderVolume();else if(v==="compare"){if(!sample&&cmpNeed().some(id=>!store[id])){renderHeat();$("yvCard").classList.add("wait");cmpLoad()}else renderCompare()}else if(v==="variety")renderVar();else if(v==="holiday")renderHoliday();
  else if(v==="data"){const ax=h==="auction";$("dDown").hidden=ax;$("axCard").hidden=!ax;document.querySelectorAll("#dTab button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.t==="auction")===ax));ax?renderAx():renderData()}
  else if(v==="admin")openAdmin();else if(v==="lock"){renderLock();loadWg()}else renderAbout();
  scrollTo(0,0);

@@ -73,8 +73,9 @@ function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null
  for(let i=1;i<L;i++){kg[i]+=kg[i-1];cnt[i]+=cnt[i-1]}
  return VC[k]={n0,n1,kg,amt,cnt}}
 function addVol(b,D,u){const V=volD(D.id,D.vv);if(b&&D.ph&&b.v!=null)b.v-=sum(D,b.s,b.e).ph||0;if(!b||!V)return b;b.vb=b.v;
- const c=sum(V,b.s,b.e);b.v=c.kg>0?c.kg:null;
- const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
+ // 일부 날만 받은 기간은 합계로 보이지 않게 v를 비우고, 받은 날 수(vd)와 그 합(vk)만 따로 둠. 비교하는 해도 다 받은 기간만
+ const c=volOf(D.id,D.vv,b.s,b.e);b.v=c.full&&c.kg>0?c.kg:null;if(!c.full&&c.kg>0){b.vd=c.days;b.vk=c.kg}
+ const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);if(!volOf(D.id,D.vv,a,e).full)return null;const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
  b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
 // 날짜번호 a..b(포함)의 합계. p: 농업관측 월보처럼 거래일 평균가를 단순 평균한 가격(원/kg)
 function sum(D,a,b){
@@ -102,9 +103,14 @@ function back(a,u,k){const h=holOf(a,u);return(h?.n==="설"?holBack(h,k):null)??
 // 추석 앞뒤에만: 지난해 추석에 맞춘 가격 전년비(%)
 function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;if(!o)return null;
  const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.p):null}
-// 기간의 거래량. 받은 날이 장이 선 날의 80%가 안 되면 full=false (아직 채우는 중)
-function volOf(id,v,a,b){const A=volD(id,""),V=volD(id,v),m=sum(daily(id,"",true),a,b).n,c=A?sum(A,a,b).n:0;
- return{kg:c&&V?sum(V,a,b).kg:null,days:c,full:c>0&&c>=m*.8}}
+// 가격이 있는 날 가운데 경매 자료를 아직 받지 못한 날(volgap)만 센 누적 합
+function gapD(id){const G=store[id]?.volgap;if(!G?.length)return null;const k=id+"|*gap|"+(st.gsel||"");if(VC[k])return VC[k];
+ const M=daily(id,"",true),L=M.cnt.length,cnt=new Float64Array(L),gs=G.map(([a,b])=>[dn(a),dn(b)]);
+ for(let i=1;i<L;i++){const n=M.n0+i-1,on=M.cnt[i]-M.cnt[i-1]>0&&gs.some(([a,b])=>n>=a&&n<=b);cnt[i]=cnt[i-1]+(on?1:0)}
+ return VC[k]={n0:M.n0,n1:M.n1,kg:cnt,amt:cnt,cnt}}
+// 기간의 거래량. 경매 자료를 받은 날이 가격이 나온 날의 80%가 안 되면 full=false (아직 채우는 중). days: 거래가 있던 날 가운데 받은 날 수
+function volOf(id,v,a,b){const A=volD(id,""),V=volD(id,v),m=sum(daily(id,"",true),a,b).n,c=A?sum(A,a,b).n:0,G=gapD(id),miss=G?sum(G,a,b).n:0;
+ return{kg:c&&V?sum(V,a,b).kg:null,days:c,full:c>0&&miss<=m*.2}}
 // 거래일 가격의 단순 평균(원/kg)
 const dayAvg=(id,v,a,b)=>sum(daily(id,v),a,b).p;
 const norm3=xs=>xs.filter(x=>x!=null).length>=3?normal(xs):null; // 평년은 지난 3년 이상 자료가 있을 때만
@@ -172,7 +178,7 @@ const lastDay=()=>HOME?HOME.last:Math.max(...FRUITS.map(([id])=>daily(id,"").las
 // 품종 하나의 가장 최근 값과 26개 추이. 기간(일·주·월)은 시세 화면과 같은 계산
 function lastRec(id,v="",per="week"){
  const bs=buckets(id,v,per,26),b=bs.at(-1);if(!b)return null;
- return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,nt:b.nt,w:bs.map(x=>x.p)};
+ return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,vd:b.vd,nt:b.nt,w:bs.map(x=>x.p)};
 }
 // 관측 카드의 품종 순서와 반입량 전년 대비(%). 최근 2주 물량이 많은 순, 제철이 아닌 품목은 null
 function briefVol(id){
