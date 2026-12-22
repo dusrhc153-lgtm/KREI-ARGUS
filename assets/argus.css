@@ -7,7 +7,8 @@
 .ag-irisring{stroke:var(--accent);stroke-width:4.5;fill:var(--card)}
 .ag-iris,.ag-node{fill:var(--accent)}
 .ag-glint{fill:#fff}
-.ag-frown{fill:var(--accent);stroke:var(--ink);stroke-width:4;stroke-linejoin:round;opacity:0}
+.ag-frown,.ag-droop{fill:var(--accent);stroke:var(--ink);stroke-width:4;stroke-linejoin:round;opacity:0}
+.ag-tears{display:none;fill:#3d9bff;stroke:#fff;stroke-width:1.5}
 .ag-pulse{stroke:var(--accent);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.09 2;stroke-dashoffset:.2}
 .ag-line{stroke:var(--accent);stroke-opacity:.5;stroke-width:2.6;stroke-linejoin:round}
 
@@ -75,20 +76,34 @@
 @media(max-width:374px){#brief{grid-template-columns:52px minmax(0,1fr);gap:10px}.br-slide .line1{font-size:15px}}
 @keyframes brIn{from{transform:translateY(10px)}}
 
-/* 눈을 빠르게 5번 누르면 화를 냄 (argus.js의 rage) */
+/* 눈을 빠르게 5번 누르면 기분이 바뀜 (argus.js의 feel). 파랑에서 누르면 화남(mad), 빨강에서는 기쁨(joy), 초록에서는 울음(cry) */
 .eye.mad{--accent:light-dark(#d92534,#f4606c);--accent-soft:light-dark(#ffd9dc,#6b2c34);position:relative;z-index:30}
 .eye.mad .ag-frown{opacity:1;transition:opacity .15s}
 .eye.mad .ag-outer .ag-lid{transform:scaleY(.55);transition:transform .2s}
-#rage{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;view-transition-name:rage;--red:#e5182b}
-#rage>*{position:absolute;left:var(--x);top:var(--y);opacity:0}
-#rage b{inset:0;background:radial-gradient(circle at var(--x) var(--y),rgb(229 24 43/.55),rgb(229 24 43/.12) 60%)}
-#rage i{width:30vmax;height:30vmax;margin:-15vmax 0 0 -15vmax;border-radius:50%;border:5px solid var(--red)}
-#rage svg{width:460px;height:460px;margin:-230px 0 0 -230px;fill:var(--red)}
+#mood{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;view-transition-name:mood;--hit:229 24 43}
+#mood.joy{--hit:22 160 86}#mood.cry{--hit:49 130 246}
+#mood>*{position:absolute;left:var(--x);top:var(--y);opacity:0}
+#mood b{inset:0;background:radial-gradient(circle at var(--x) var(--y),rgb(var(--hit)/.55),rgb(var(--hit)/.12) 60%)}
+#mood i{width:30vmax;height:30vmax;margin:-15vmax 0 0 -15vmax;border-radius:50%;border:5px solid rgb(var(--hit))}
+#mood svg{width:460px;height:460px;margin:-230px 0 0 -230px;fill:rgb(var(--hit))}
+.eye.joy{--accent:light-dark(#12924f,#36b877);--accent-soft:light-dark(#d5f2e0,#26543f)}
+.eye.cry{--accent:light-dark(#3182f6,#5b9dfa);--accent-soft:light-dark(#d9eaff,#2b3f5e)}
+.eye:is(.joy,.cry){position:relative;z-index:30}
+.eye.joy .ag *{transition:stroke .9s,fill .9s}.eye.cry .ag *{transition:stroke 1.9s,fill 1.9s}
+.eye.cry .ag-droop{opacity:1}.eye.cry .ag-gaze{transform:translateY(7px)!important}.eye.cry .ag-tears{display:block}
+#mood u{width:var(--s);height:var(--s);margin:12px 0 0 calc(var(--s)/-2 + var(--dx));border-radius:0 50% 50% 50%;background:linear-gradient(135deg,#9fd0ff,#2f86f6)}
+#mood .wave{left:0;top:0;width:100%;height:320px;margin:0;fill:rgb(var(--hit)/.55);-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent)}
 @media(prefers-reduced-motion:no-preference){
+ .eye.joy .ag{animation:agSwell .9s ease-in both,agRecoil .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+ .eye.joy .ag-outer{animation:agTurn2 1.5s cubic-bezier(.6,0,.2,1) both}
+ .eye.cry .ag{animation:agSob .45s ease-in-out 4}
+ .eye.cry .ag-tears path{animation:agDrip .75s calc(var(--i)*.25s) ease-in infinite both}
+ #mood u{animation:mdFall 1s var(--d) cubic-bezier(.5,0,.9,.6) both}
+ #mood .wave{animation:mdRise .9s cubic-bezier(.3,.6,.3,1) both!important}
  .eye.mad .ag{animation:agTremble .9s linear both,agRecoil .5s .9s cubic-bezier(.2,1.6,.4,1) both}
- #rage b{animation:rgFlash .6s ease-out}
- #rage i{animation:rgRing .9s cubic-bezier(.1,.6,.3,1) both}#rage i:nth-of-type(2){animation-delay:.12s}#rage i:nth-of-type(3){animation-delay:.26s}
- #rage svg{animation:rgBurst .55s cubic-bezier(.1,.8,.3,1) both}
+ #mood b{animation:rgFlash .6s ease-out}
+ #mood i{animation:rgRing .9s cubic-bezier(.1,.6,.3,1) both}#mood i:nth-of-type(2){animation-delay:.12s}#mood i:nth-of-type(3){animation-delay:.26s}
+ #mood svg{animation:rgBurst .55s cubic-bezier(.1,.8,.3,1) both}
  .jolt .appbar .in,.jolt .view:not([hidden]){animation:rgJolt .5s linear}
 }
 @keyframes agTremble{0%{transform:none}
@@ -97,12 +112,19 @@
  56%{transform:translate(-4px,1px) rotate(-3deg) scale(1.11)}64%{transform:translate(4px,2px) rotate(3deg) scale(1.13)}72%{transform:translate(-5px,-2px) rotate(-3deg) scale(1.15)}
  80%{transform:translate(5px,1px) rotate(4deg) scale(1.17)}88%{transform:translate(-5px,2px) rotate(-4deg) scale(1.19)}100%{transform:scale(1.2)}}
 @keyframes agRecoil{0%{transform:scale(1.2)}25%{transform:scale(1.4)}100%{transform:none}}
+@keyframes agSwell{0%{transform:none}30%{transform:scale(.86)}100%{transform:scale(1.2)}}
+@keyframes agTurn2{to{transform:rotate(720deg)}}
+@keyframes agSob{50%{transform:translateY(3px) scaleY(.96)}}
+@keyframes agDrip{from{translate:0 -10px;scale:.4;opacity:0}30%{translate:0 0;scale:1;opacity:1}to{translate:0 80px;opacity:0}}
+@keyframes mdFall{0%{transform:translateY(0) rotate(45deg) scale(.3);opacity:0}12%{opacity:1;transform:translateY(8px) rotate(45deg)}90%{opacity:1}100%{transform:translateY(calc(100vh - var(--y))) rotate(45deg);opacity:0}}
+@keyframes mdRise{from{transform:translateY(100vh);opacity:1}80%{opacity:1}to{transform:translateY(-90px);opacity:0}}
 @keyframes rgFlash{0%{opacity:1}100%{opacity:0}}
 @keyframes rgRing{0%{transform:scale(.1);opacity:.9}100%{transform:scale(5);opacity:0}}
 @keyframes rgBurst{0%{transform:scale(.3);opacity:1}60%{opacity:1}100%{transform:scale(1.15) rotate(8deg);opacity:0}}
 @keyframes rgJolt{15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,3px)}80%{transform:translate(-2px,1px)}}
-/* 새 색이 눈에서부터 동그랗게 번지도록 기본 겹침 효과를 끔 */
-::view-transition-old(root),::view-transition-new(root),::view-transition-new(rage){animation:none;mix-blend-mode:normal}
+::view-transition-old(mood){display:none}
+/* 새 색이 눈에서부터 번지거나 아래부터 차오르도록 기본 겹침 효과를 끔 */
+::view-transition-old(root),::view-transition-new(root),::view-transition-new(mood){animation:none;mix-blend-mode:normal}
 
 /* 정보 화면 소개 */
 .watch{display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px;align-items:center}

@@ -27,7 +27,7 @@
 
   const emblem = full => `<svg class="ag" viewBox="${full ? "-335 -132 670 264" : "-132 -132 264 264"}" aria-hidden="true">
     ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/><g class="ag-outer">${outer}</g>
-    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-look ag-gaze" data-main><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g><path class="ag-frown" d="M-50 -24Q0 -60 50 -24L0 -6Z"/></g></svg>`;
+    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-look ag-gaze" data-main><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g><path class="ag-frown" d="M-50 -24Q0 -60 50 -24L0 -6Z"/><path class="ag-droop" d="M-62 -14Q0 -70 62 -14L0 -31Z"/></g><g class="ag-tears">${[-26, 26, -8].map((x, i) => `<path transform="translate(${x} 38)" style="--i:${i}" d="M0 -13C6 -4 9 1 9 6A9 9 0 0 1 -9 6C-9 1 -6 -4 0 -13Z"/>`).join("")}</g></svg>`;
 
   const play = () => {
     if (document.getElementById("intro")) return;
@@ -64,42 +64,54 @@
   try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) {}
   if (!seen) play();
 
-  // 아르고스가 화남: 눈이 붉어져 부르르 떨다가 터지면서 메인 색이 눈에서부터 빨강으로 번집니다.
-  // 고른 색은 설정의 화면 색상과 같은 곳에 저장되므로, 되돌릴 때는 설정에서 고르면 됩니다.
-  const TREMBLE = 900, CALM = 1300; // 떠는 시간, 터진 뒤 가라앉는 시간(ms). 떠는 시간은 argus.css의 agTremble과 같게
-  const rage = (btn, done) => {
-    const red = () => Theme.set({ color: "red" });
-    if (still) { red(); done(); return; }
-    btn.classList.add("mad");
-    navigator.vibrate?.([40, 30, 40, 30, 60, 30, 80, 30, 200]);
-    setTimeout(() => {
+  // 눈을 빠르게 5번 누르면 지금 메인 색에 따라 기분이 바뀌며 다음 색으로 넘어갑니다: 파랑 → 빨강 → 초록 → 파랑.
+  // 고른 색은 설정의 화면 색상과 같은 곳에 저장됩니다. wait: 색이 바뀌기 전 움직임(ms), argus.css의 길이와 같게
+  const ray = i => `<path d="M-2.2 -34L0 ${i % 2 ? -72 : -98}L2.2 -34Z" transform="rotate(${i * 20})"/>`;
+  const leaf = i => `<path d="M0 ${i % 2 ? -30 : -52}c10 -14 10 -28 0 -42c-10 14 -10 28 0 42Z" transform="rotate(${i * 20})"/>`;
+  const burst = shape => `<b></b><i></i><i></i><i></i><svg viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => shape(i)).join("")}</svg>`;
+  const MOODS = {
+    blue: { cls: "mad", to: "red", wait: 900, buzz: [40, 30, 40, 30, 60, 30, 80, 30, 200], hit: burst(ray) },  // 화나서 떨다가 터짐
+    red: { cls: "joy", to: "green", wait: 900, buzz: [30, 200, 30, 200, 150], hit: burst(leaf) },              // 눈들이 돌다가 잎을 터뜨림
+    green: { cls: "cry", to: "blue", wait: 1900, buzz: [30, 400, 30, 400, 30],                                 // 눈물이 떨어져 아래부터 파랗게 차오름
+      early: Array.from({ length: 16 }, (_, i) => `<u style="--dx:${(i * 37 % 100) - 50}px;--d:${i * 110}ms;--s:${10 + i * 7 % 13}px"></u>`).join(""),
+      hit: '<svg class="wave" viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V280H0Z"/></svg>' },
+  };
+  const feel = (btn, done) => {
+    const m = MOODS[Theme.now.color], paint = () => Theme.set({ color: m.to });
+    if (still) { paint(); done(); return; }
+    const root = document.documentElement, el = document.createElement("div");
+    const place = () => {
       const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const el = document.createElement("div");
-      el.id = "rage";
       el.style.cssText = `--x:${x}px;--y:${y}px`;
-      const rays = Array.from({ length: 18 }, (_, i) => `<path d="M-2.2 -34L0 ${i % 2 ? -72 : -98}L2.2 -34Z" transform="rotate(${i * 20})"/>`).join("");
-      el.innerHTML = `<b></b><i></i><i></i><i></i><svg viewBox="-100 -100 200 200" aria-hidden="true">${rays}</svg>`;
-      document.body.append(el);
-      document.documentElement.classList.add("jolt");
-      if (document.startViewTransition && Theme.now.color !== "red") {
+      return [x, y];
+    };
+    el.id = "mood"; el.className = m.cls; el.innerHTML = m.early || "";
+    place();
+    document.body.append(el);
+    btn.classList.add(m.cls);
+    navigator.vibrate?.(m.buzz);
+    setTimeout(() => {
+      const [x, y] = place();
+      el.insertAdjacentHTML("beforeend", m.hit);
+      if (m.cls !== "cry") root.classList.add("jolt");
+      if (document.startViewTransition) {
         const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        const vt = document.startViewTransition(red);
-        vt.ready.then(() => document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-          { duration: 700, easing: "cubic-bezier(.3,.6,.3,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-      } else red();
-      setTimeout(() => { el.remove(); btn.classList.remove("mad"); document.documentElement.classList.remove("jolt"); done(); }, CALM);
-    }, TREMBLE);
+        const clip = m.cls === "cry" ? ["inset(100% 0 0 0)", "inset(0 0 0 0)"] : [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`];
+        document.startViewTransition(paint).ready.then(() => root.animate({ clipPath: clip },
+          { duration: m.cls === "cry" ? 900 : 700, easing: "cubic-bezier(.3,.6,.3,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+      } else paint();
+      setTimeout(() => { el.remove(); btn.classList.remove(m.cls); root.classList.remove("jolt"); done(); }, 1300);
+    }, m.wait);
   };
 
-  // 눈동자들이 마우스(휴대폰은 손가락)를 따라갑니다. 누르면 그 자리에서 멈추고, 다시 누르면 따라갑니다. 빠르게 5번 누르면 화를 냅니다.
+  // 눈동자들이 마우스(휴대폰은 손가락)를 따라갑니다. 누르면 그 자리에서 멈추고, 다시 누르면 따라갑니다. 빠르게 5번 누르면 기분과 메인 색이 바뀝니다.
   const follow = btn => {
-    let on = true, busy = false, mad = false, mx = 0, my = 0, taps = [];
+    let on = true, busy = false, moody = false, mx = 0, my = 0, taps = [];
     const eyes = [...btn.querySelectorAll(".ag-look")];
     const look = () => {
       busy = false;
       const box = btn.getBoundingClientRect();
-      if (!on || mad || !box.width) return;
+      if (!on || moody || !box.width) return;
       const dx = mx - box.left - box.width / 2, dy = my - box.top - box.height / 2;
       const d = Math.hypot(dx, dy), k = Math.min(1, d / 160), t = Math.atan2(dy, dx);
       for (const g of eyes) {
@@ -113,12 +125,12 @@
     addEventListener("pointerdown", move, { passive: true });
     const label = () => { btn.title = on ? "누르면 눈이 멈춥니다" : "누르면 눈이 다시 따라갑니다"; btn.setAttribute("aria-label", "마우스를 따라가는 눈"); btn.setAttribute("aria-pressed", on); };
     btn.addEventListener("click", e => {
-      if (mad) return;
+      if (moody) return;
       taps = [...taps.filter(t => e.timeStamp - t < 2500), e.timeStamp];
       if (taps.length >= 5) {
-        taps = []; mad = on = true; label();
+        taps = []; moody = on = true; label();
         for (const g of eyes) g.style.transform = "";
-        rage(btn, () => { mad = false; });
+        feel(btn, () => { moody = false; });
         return;
       }
       on = !on; label(); if (on && e.detail) move(e);
