@@ -72,7 +72,69 @@
     if (focus) (narrow.matches ? log : input).focus({ preventScroll: true }); // 휴대폰은 자판이 바로 올라와 예시를 가리지 않게
   };
   const close = () => { box.hidden = true; mem.open = false; document.documentElement.classList.remove("ask-on"); keep(); btn.focus({ preventScroll: true }); };
-  btn.onclick = () => open(true);
+
+  /* ── 처음 열 때: 왼쪽 위 로고의 눈이 튀어나와 통통 튀며 오른쪽으로 가다가, 물어보기 버튼 위로 떨어져 한 번 튄 뒤 그 자리에서 창이 열림 ──
+     중력은 처음부터 끝까지 같고(떨어지는 데 FALL초가 되게 화면 높이로 정함), 옆으로 가는 빠르기도 버튼에 닿을 때까지 같음.
+     탭을 새로 열고 처음 한 번만. 움직임 줄이기 설정이거나 도중에 화면을 누르면 바로 열림 */
+  const SIZE = 50, FALL = .4, HOPS = [62, 36, 20], LAST = 84; // HOPS: 튀는 높이(px), LAST: 버튼에서 튀는 높이
+  const hop = done => {
+    const logo = document.querySelector(".brand i"), a = logo?.getBoundingClientRect(), b = btn.getBoundingClientRect(), eye = btn.firstElementChild.getBoundingClientRect();
+    if (!a?.width || !b.width) return done();
+    const R = SIZE / 2, x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = eye.left + eye.width / 2;
+    const ledge = document.querySelector(".appbar").getBoundingClientRect().bottom + Math.min(90, innerHeight * .1) - R, land = b.top - R;
+    if (land - ledge < 160) return done(); // 가로로 눕힌 휴대폰처럼 낮은 화면
+    const G = 2 * (land - ledge + HOPS.at(-1)) / FALL ** 2, up = h => Math.sqrt(2 * h / G);
+    // 닿는 때와 그 사이 구간: [시작 시각, 시작 높이, 튀는 높이, 끝 시각]
+    const seg = []; let t = 0;
+    const add = (from, h, to) => { const d = up(h) + up(to - from + h); seg.push([t, from, h, t + d]); t += d; };
+    add(y0, 12, ledge); add(ledge, HOPS[0], ledge); add(ledge, HOPS[1], ledge); add(ledge, HOPS[2], land);
+    const T1 = t; add(land, LAST, land);
+    const T = t, hits = seg.map((s, i) => [s[3], [.55, .45, .35, 1, .5][i]]), turns = Math.max(1, Math.round((x1 - x0) / 520)) * 360;
+    const move = [], roll = [], N = Math.ceil(T * 60);
+    for (let i = 0; i <= N; i++) {
+      const t = i / N * T, [s, from, h] = seg.find(q => t <= q[3] + 1e-9), d = t - s, v = -Math.sqrt(2 * G * h) + G * d, k = Math.min(1, t / T1);
+      let y = from - Math.sqrt(2 * G * h) * d + G * d * d / 2, sy = 1 + Math.min(.14, Math.abs(v) / 24000); // 빠를수록 길쭉하게
+      for (const [w, f] of hits) { const n = 1 - Math.abs(t - w) / .05; if (n > 0) sy = Math.min(sy, 1 - .34 * f * n); } // 닿는 순간 납작하게
+      if (sy < 1) y += R * (1 - sy);
+      const g = .62 + .38 * Math.min(1, t / .2); // 로고 크기에서 커짐
+      move.push({ transform: `translate(${(x0 + (x1 - x0) * k - R).toFixed(1)}px,${(y - R).toFixed(1)}px) scale(${(g / sy).toFixed(3)},${(g * sy).toFixed(3)})` });
+      roll.push({ transform: `rotate(${(turns * k).toFixed(1)}deg)` });
+    }
+    const el = document.createElement("div"); el.id = "hop"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `${hits.slice(0, 3).map(([w]) => `<i style="left:${x0 + (x1 - x0) * w / T1}px;top:${ledge + R}px;animation-delay:${w * 1000}ms"></i>`).join("")}<b><span></span></b>`;
+    el.querySelector("span").style.backgroundImage = getComputedStyle(logo).backgroundImage; // 지금 고른 색의 로고
+    document.body.append(el); logo.style.visibility = "hidden";
+    const ms = T * 1000, ball = el.querySelector("b"), run = ball.animate(move, { duration: ms, fill: "forwards" });
+    ball.firstElementChild.animate(roll, { duration: ms, fill: "forwards" });
+    const press = btn.animate([{ transform: "none" }, { transform: "translateY(9px) scale(1.04,.88)", offset: .25 }, { transform: "translateY(-3px)", offset: .65 }, { transform: "none" }], { duration: 300, delay: T1 * 1000, easing: "ease-out" });
+    let over = false;
+    const end = () => {
+      if (over) return; over = true;
+      removeEventListener("pointerdown", end, true); removeEventListener("keydown", end, true); press.cancel();
+      const r = ball.getBoundingClientRect(), p = [r.left + r.width / 2, r.top + r.height / 2];
+      logo.style.visibility = ""; logo.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 260, delay: 200, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
+      done(p);
+      // 창이 펼쳐지는 동안 눈은 그 자리에서 커지며 사라짐
+      run.commitStyles(); run.cancel();
+      ball.animate([{ transform: "scale(1)" }, { transform: "scale(1.7)" }], { duration: 240, composite: "add", fill: "forwards" });
+      ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
+    };
+    addEventListener("pointerdown", end, true); addEventListener("keydown", end, true);
+    run.onfinish = end;
+  };
+  // 눈이 내려앉은 자리에서부터 창이 둥글게 열림 (opacity .999: 휴대폰 전체 화면에서 아직 안 덮인 곳이 검게 나오는 것을 막음)
+  const bloom = p => {
+    if (!p) return;
+    const r = box.getBoundingClientRect(), x = p[0] - r.left, y = p[1] - r.top, far = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    box.animate([{ transform: "none", opacity: .999, clipPath: `circle(${SIZE / 2}px at ${x}px ${y}px)` }, { transform: "none", opacity: .999, clipPath: `circle(${far}px at ${x}px ${y}px)` }], { duration: 380, easing: "cubic-bezier(.3,.7,.2,1)" });
+  };
+  let hopping = false;
+  btn.onclick = () => {
+    if (hopping) return;
+    if (mem.met || matchMedia("(prefers-reduced-motion:reduce)").matches) return open(true);
+    hopping = mem.met = true; keep();
+    hop(p => { hopping = false; open(true); bloom(p); });
+  };
   box.querySelector(".x").onclick = close;
   box.querySelector(".clr").onclick = () => { if (busy) return; mem.log = []; mem.ctx = null; keep(); draw(); };
   box.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
