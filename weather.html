@@ -129,9 +129,9 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
       <div class="seg" style="margin-top:8px;flex-wrap:wrap" id="quick">
         <button data-q="d7">최근 7일</button>
         <button data-q="d30">최근 30일</button>
-        <button data-q="ytd">올해</button>
-        <button data-q="season">올해 생육기(3~10월)</button>
-        <button data-q="lastyear">작년</button>
+        <button data-q="ytd"></button>
+        <button data-q="season"></button>
+        <button data-q="lastyear"></button>
       </div>
       <h3>묶음 단위</h3>
       <div class="seg" id="aggSeg">
@@ -147,7 +147,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
         <button data-avg="only">평균만</button>
         <button data-avg="off">지점별만</button>
       </div>
-      <label class="row" style="margin-top:10px;font-size:14px"><input type="checkbox" id="showPrev"> 그래프에 전년 같은 기간 점선으로 겹쳐 보기</label>
+      <label class="row" style="margin-top:10px;font-size:14px"><input type="checkbox" id="showPrev"> 그래프에 <span id="prevLbl">전년</span> 같은 기간 점선으로 겹쳐 보기</label>
     </section>
   </div>
 
@@ -214,10 +214,14 @@ const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate()+n); return fmt(d); };
 const shiftYear = (s, n) => { const [y,m,d] = s.split('-'); const dd = (m==='02'&&d==='29') ? '28' : d; return `${+y+n}-${m}-${dd}`; };
+let baseYear = null;       // 관리자 메뉴의 기준 연도(config/view.json). null이면 자료의 가장 최근 연도
+const spanY = (a, b) => a===b ? `${a}년` : `${a}~${b}년`;
+const yearsOf = (f, t, k=0) => spanY(+f.slice(0,4)-k, +t.slice(0,4)-k);
 function latestDate(){
   let last = '';
   for (const k of state.st){ const [n,s] = k.split(':'); const v = stations[n]?.[s]?.last; if (v && v > last) last = v; }
-  return last || addDays(fmt(new Date()), -1);
+  last ||= addDays(fmt(new Date()), -1);
+  return baseYear && last > `${baseYear}-12-31` ? `${baseYear}-12-31` : last;
 }
 function resolveRange(){
   const end = latestDate(), y = end.slice(0,4);
@@ -343,6 +347,9 @@ function renderItems(){
 function renderRange(){
   const [f,t] = resolveRange();
   $('#from').value = f; $('#to').value = t;
+  const y = +latestDate().slice(0,4), label = {ytd:`${y}년`, season:`${y}년 생육기(3~10월)`, lastyear:`${y-1}년`};
+  for (const q in label) document.querySelector(`#quick [data-q=${q}]`).textContent = label[q];
+  $('#prevLbl').textContent = yearsOf(f, t, 1);
   document.querySelectorAll('#quick button').forEach(b=>b.classList.toggle('on', b.dataset.q===state.range));
   document.querySelectorAll('#aggSeg button').forEach(b=>b.classList.toggle('on', b.dataset.agg===state.agg));
   document.querySelectorAll('#netSeg button').forEach(b=>b.classList.toggle('on', b.dataset.net===state.net));
@@ -372,7 +379,7 @@ async function run(){
 
   // 요약
   const sum = [];
-  let h = `<tr><th>지점 · 항목</th><th>${from} ~ ${to}</th><th>전년 같은 기간</th><th>전년 대비</th><th>평년</th><th>평년 대비</th></tr>`;
+  let h = `<tr><th>지점 · 항목</th><th>${from} ~ ${to}</th><th>${yearsOf(from,to,1)} 같은 기간</th><th>${yearsOf(from,to,1)} 대비</th><th>평년</th><th>평년 대비</th></tr>`;
   const mean = xs => { xs = xs.filter(v=>v!=null); return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null; };
   const useAvg = state.avg!=='off' && keys.length>1;
   const showKeys = state.avg==='only' && keys.length>1 ? ['avg'] : useAvg ? [...keys,'avg'] : keys;
@@ -434,6 +441,7 @@ function shiftPeriod(p, n){
 function drawCharts(series, prevSeries, P, keys){
   charts.forEach(c=>c.destroy()); charts = [];
   const box = $('#charts'); box.innerHTML = '';
+  const {from, to} = result, now = yearsOf(from,to), before = yearsOf(from,to,1);
   const text2 = css('--mute'), grid = css('--line'), surface = css('--card');
   for (const it of state.items){
     const ks = Object.keys(series[it]); if (!ks.length) continue;
@@ -444,10 +452,10 @@ function drawCharts(series, prevSeries, P, keys){
     const ds = [];
     for (const k of ks){
       const col = css(colorOf[k]);
-      ds.push({label: stName(k), data: P.map(p=>series[it][k].get(p) ?? null), borderColor: col, backgroundColor: col,
+      ds.push({label: stName(k)+(state.prev?' '+now:''), data: P.map(p=>series[it][k].get(p) ?? null), borderColor: col, backgroundColor: col,
         borderWidth: k==='avg'?3:2, borderDash: k==='avg'&&!isBar?[]:undefined, pointRadius: P.length>60?0:3, pointHoverRadius:5, spanGaps:false, type: isBar?'bar':'line',
         borderRadius: isBar?4:0, borderSkipped: isBar?'start':false});
-      if (state.prev && prevSeries[it][k]) ds.push({label: stName(k)+' 전년', data: P.map(p=>prevSeries[it][k].get(p) ?? null),
+      if (state.prev && prevSeries[it][k]) ds.push({label: stName(k)+' '+before, data: P.map(p=>prevSeries[it][k].get(p) ?? null),
         borderColor: col, backgroundColor: alpha(col,.35), borderDash:[5,4], borderWidth: 1.5, pointRadius:0, type:'line', spanGaps:true});
     }
     charts.push(new Chart(wrap.querySelector('canvas'), {
@@ -498,7 +506,7 @@ function toExcel(){
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.aoa_to_sheet(rows); ws1['!cols'] = head.map((_,i)=>({wch: i<4?12:14})); ws1['!freeze']={xSplit:4,ySplit:1};
   XLSX.utils.book_append_sheet(wb, ws1, '자료');
-  const r2 = [['관측망','지점번호','지점명','항목','단위','이번 기간','전년 같은 기간','전년 대비','평년','평년 대비','평년 연수']];
+  const r2 = [['관측망','지점번호','지점명','항목','단위','이번 기간',`${yearsOf(from,to,1)} 같은 기간`,`${yearsOf(from,to,1)} 대비`,'평년','평년 대비','평년 연수']];
   for (const x of sum){ const [n,s] = x.k==='avg' ? ['avg','-'] : x.k.split(':'); const R = v => v==null?null:Math.round(v*10)/10;
     r2.push([n==='avg'?'평균':NET_L[n], s, n==='avg'?stName('avg'):(stations[n]?.[s]?.name||s), ITEMS[x.it].l, ITEMS[x.it].u, R(x.v), R(x.p), x.v!=null&&x.p!=null?R(x.v-x.p):null, R(x.nv), x.v!=null&&x.nv!=null?R(x.v-x.nv):null, x.ny]); }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(r2), '기간 요약');
@@ -584,6 +592,7 @@ $('#importPresets').addEventListener('change', async e => {
 
 (async () => {
   readHash();
+  try { const y = +(await (await fetch('config/view.json', {cache:'no-cache'})).json()).base_year; if (y) baseYear = y; } catch {}
   try { await loadStations(); } catch(e){ status(e.message, true); }
   renderAll();
   if (Object.keys(stations.asos).length || Object.keys(stations.aws).length) run();

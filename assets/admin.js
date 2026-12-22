@@ -43,6 +43,7 @@
   async function loadPublic() {
     try { const r = await fetch("data/status.json", { cache: "no-cache" }); status = r.ok ? await r.json() : {}; } catch (e) { status = {}; }
     try { const r = await fetch("data/weather/status.json", { cache: "no-cache" }); if (r.ok) status.weather = await r.json(); } catch (e) {}
+    if (viewYear == null) { try { const r = await fetch("config/view.json", { cache: "no-cache" }); if (r.ok) viewYear = (await r.json()).base_year || "auto"; } catch (e) {} }
     if (!cfg) { try { const r = await fetch("config/sources.json", { cache: "no-cache" }); cfg = r.ok ? await r.json() : null; } catch (e) {} }
   }
   async function connect() {
@@ -58,6 +59,7 @@
       try { const f = await gh(`/repos/${repo}/contents/config/sources.json`); cfg = JSON.parse(u64(f.content)); cfgSha = f.sha; } catch (e) { cfgSha = null; }
       try { const f = await gh(`/repos/${repo}/contents/data/status.json`); status = JSON.parse(u64(f.content)); } catch (e) {}
       try { const f = await gh(`/repos/${repo}/contents/data/weather/status.json`); status.weather = JSON.parse(u64(f.content)); } catch (e) {}
+      try { viewYear = JSON.parse(u64((await gh(`/repos/${repo}/contents/config/view.json`)).content)).base_year || "auto"; $("adYear").value = String(viewYear); } catch (e) {}
       await loadSecrets(); await loadRuns();
     } catch (e) {
       info = null;
@@ -215,6 +217,7 @@
     ["인증키 바꾸기", `<ol class="steps"><li>${go("adSecrets", "인증키")}의 <b>발급받는 곳</b>에서 새 키를 받습니다.</li><li>같은 칸에 붙여 넣고 <b>저장</b>을 누릅니다.</li><li>${go("adRuns", "수집 실행")}에서 확인합니다. 가락시장은 <b>가격만</b>, 기상청은 <b>기상청 접속 확인</b>, 네이버는 <b>뉴스만</b>.</li><li>몇 분 뒤 새로고침해 자료원이 정상인지 봅니다.</li></ol>
       <p class="eyebrow">기상청 계정을 새로 만들었다면 API허브에서 종관(ASOS) 일자료, 방재(AWS) 일자료, 방재(AWS) 매시자료를 활용신청해야 합니다.</p>`],
     ["GitHub 토큰이 만료됐을 때", `<ol class="steps"><li>${go("adConn", "API 관리")}의 <b>토큰 만드는 법</b>대로 새로 만듭니다.</li><li>토큰 칸에 넣고 <b>연결</b>을 누릅니다.</li></ol><p class="eyebrow">토큰이 만료돼도 자동 수집은 계속됩니다.</p>`],
+    ["해가 바뀔 때", `<p>${go("adYear", "기준 연도")}가 자동이면 새해 자료가 들어오는 날부터 저절로 바뀝니다. 연도를 직접 골라 두었다면 새 연도로 바꿔야 새 자료가 화면에 나옵니다.</p>`],
     ["담당자가 바뀔 때", `<ul class="steps"><li>GitHub, 기상청, 가락시장 공사, 네이버 계정을 넘겨받습니다. GitHub 계정이 없어지면 사이트도 멈춥니다.</li><li>${go("adPwCard", "관리자 비밀번호")}를 새로 정합니다.</li><li>이전 담당자의 토큰을 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 목록</a>에서 지우고 새로 만듭니다.</li></ul>`],
     ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 거래량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 거래량 채우기</dd></dl><p class="eyebrow">가락시장 공사 자료는 하루 1만 회까지 조회할 수 있고 자정에 다시 시작됩니다. 직접 채우기는 오후 3시 이후에 실행해야 그날 가격 수집이 밀리지 않습니다.</p><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
     ["하지 말아야 할 것", `<ul class="steps"><li>비밀번호, 인증키, 토큰을 저장소 파일에 적지 않습니다. 저장소는 누구나 볼 수 있습니다.</li><li>저장소를 지우거나 비공개로 바꾸지 않습니다. 사이트가 닫힐 수 있습니다.</li><li>저장소 이름을 바꾸면 사이트 주소도 바뀝니다.</li></ul>`],
@@ -224,6 +227,34 @@
     const a = e.target.closest("[data-go]"); if (!a) return;
     e.preventDefault(); $(a.dataset.go).closest(".card").scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  /* 기준 연도: 화면의 '올해'. config/view.json에 저장하면 view-year.yml이 홈·거래량·비교 요약을 다시 만듭니다 */
+  $("adGuide").insertAdjacentHTML("afterend", `<div class="card" id="adYearCard"><div class="eyebrow">기준 연도</div><h3 class="h3">화면에서 올해로 볼 연도</h3>
+    <p class="eyebrow" style="margin:0 0 8px">전년과 평년, 그래프의 연도 이름이 모든 화면에서 함께 바뀝니다. 지난 연도를 고르면 그해 12월 31일까지의 자료로 계산합니다. 휴대폰 알림과 위젯도 따라갑니다.</p>
+    <div class="two" style="align-items:end"><label class="inp"><span>기준 연도</span><select class="sel" id="adYear"></select></label><button class="btn primary" id="adYearGo" type="button" disabled>저장</button></div>
+    <div class="eyebrow" id="adYearMsg" role="status" style="margin-top:8px"></div></div>`);
+  let viewYear = null;       // 저장된 값: "auto" 또는 연도
+  const yearNow = () => { const { last } = window.FD.years(); return viewYear > 0 ? Math.min(viewYear, last) : last; };
+  function renderYear(msg) {
+    const { first, last } = window.FD.years(), ok = isFinite(first) && isFinite(last), keep = $("adYear").value;
+    const ys = ok ? [...Array(last + 1 - first).keys()].map(i => last + 1 - i) : [];
+    if (viewYear > 0 && !ys.includes(viewYear)) ys.unshift(viewYear);
+    $("adYear").innerHTML = `<option value="auto">자동${ok ? ` (자료의 최근 연도, 지금 ${last}년)` : ""}</option>` + ys.map(y => `<option value="${y}">${y}년${ok && y > last ? " (자료가 들어오면 바뀜)" : ""}</option>`).join("");
+    $("adYear").value = msg == null && keep ? keep : String(viewYear || "auto");
+    $("adYearGo").disabled = !connected() || !canWrite() || viewYear == null;
+    $("adYearMsg").textContent = msg || (!connected() ? "바꾸려면 아래에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다."
+      : viewYear > 0 && ok && viewYear < last ? `${last}년 자료가 있지만 기준 연도가 ${viewYear}년이라 화면에 나오지 않습니다.` : "");
+  }
+  async function saveYear() {
+    const v = $("adYear").value === "auto" ? "auto" : +$("adYear").value;
+    $("adYearGo").disabled = true; $("adYearMsg").textContent = "저장하는 중…";
+    try {
+      await commitFiles(`기준 연도 설정: ${v === "auto" ? "자동" : v + "년"}`, async read => [{ path: "config/view.json", text: json({ ...await read("config/view.json"), base_year: v }) }]);
+      viewYear = v; window.FD.setYear(v);
+      renderYear(`저장했습니다. 지금 기준은 ${yearNow()}년입니다. 이 화면에는 바로, 다른 사람에게는 1~3분 뒤에 바뀝니다.`);
+    } catch (e) { $("adYearGo").disabled = false; $("adYearMsg").textContent = "저장 실패: " + e.message; }
+  }
+  $("adYearGo").onclick = saveYear;
+
   function renderLock() {
     view.classList.toggle("unlocked", opened); view.classList.toggle("forgot", !opened && forgot);
     $("adGateMsg").textContent = !opened && forgot ? "아래에 GitHub 토큰을 넣고 연결하면 비밀번호를 새로 정할 수 있습니다." : "";
@@ -367,7 +398,7 @@
     $("adKw").innerHTML = FRUITS.map(([id, name]) => `<label class="kw"><span><img src="${IMG(id)}" alt="" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">${name}</span><input data-f="${id}" value="${esc((kw[id] || []).join(", "))}"${ro ? " disabled" : ""} aria-label="${name} 뉴스 검색어"></label>`).join("");
     $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.garak_official?.recent_days || 7;
     $("adKeep").disabled = $("adRecent").disabled = ro;
-    renderPush(); renderLock(); renderColor();
+    renderPush(); renderLock(); renderColor(); renderYear();
     $("arGo").disabled = ro; loadApps();
   }
 
@@ -439,7 +470,7 @@
   addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); } });
 
   window.FDAdmin = {
-    // 정보 화면의 '알림 받기'에서 부릅니다. 이 기기에 관리자 토큰이 있으면 바로 등록하고 true.
+    // 잠금화면 설정의 '알림 받기'에서 부릅니다. 이 기기에 관리자 토큰이 있으면 바로 등록하고 true.
     async removePush(code) { if (!(await ensure())) return false; return removePush(code); },
     async addPush(code) { if (!(await ensure())) return false; await addPush(code); return true; },
   };
