@@ -325,7 +325,7 @@ def main():
     ap.add_argument('--refresh', type=int, default=3, help='최근 며칠은 늘 다시 받음 (자료 정정 반영)')
     ap.add_argument('--network', choices=['asos', 'aws', 'all'], default='all')
     ap.add_argument('--no-hourly', action='store_true', help='AWS 일평균(기온·습도·풍속) 계산 생략 → 호출 24회/일 절약')
-    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 60)),
+    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 150)),
                     help='이미 받은 AWS 날짜 중 평균값이 빈 날을 한 번에 며칠 채울지')
     ap.add_argument('--probe', action='store_true')
     a = ap.parse_args()
