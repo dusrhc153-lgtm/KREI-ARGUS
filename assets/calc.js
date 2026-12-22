@@ -51,13 +51,13 @@ function mergedRows(id){if(MR[id]&&MR[id].n===unitsOf(id).length&&MR[id].g===st.
  for(const r of allRows(id)){const t=m[r[0]]??=[r[0],0,0,{}];t[1]+=r[1];t[2]+=r[2];for(const [k,v] of Object.entries(r[3]||{})){const a=t[3][k]??=[0,0];a[0]+=v[0];a[1]+=v[1]}}
  const rows=Object.values(m).sort((a,b)=>a[0]<b[0]?-1:1);MR[id]={n:unitsOf(id).length,g:st.gsel,rows};return rows}
 function daily(id,variety,all=false){
- const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],last:null,id,vv:variety};
+ const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],pr:[],last:null,id,vv:variety};
  const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2;
- const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
- for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v}kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0}
- for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1]}
+ const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L),pr=new Float64Array(L); // pr: 그날 평균가(원/kg)
+ for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v}kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0;pr[i]=a>0?b/a:0}
+ for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1];pr[i]+=pr[i-1]}
  let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!variety||r[3]?.[variety]){last=dn(r[0]);break}}
- return cache[k]={n0,n1,kg,amt,cnt,last,id,vv:variety};
+ return cache[k]={n0,n1,kg,amt,cnt,pr,last,id,vv:variety};
 }
 // 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
 const VC={};
@@ -70,9 +70,10 @@ function addVol(b,D,u){const V=volD(D.id,D.vv);if(!b||!V)return b;b.vb=b.v;
  const c=sum(V,b.s,b.e);b.v=c.kg>0?c.kg:null;
  const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
  b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
-function sum(D,a,b){ // 날짜번호 a..b 포함
- a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0};
- const i=a-D.n0,j=b-D.n0+1;return{kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n:D.cnt[j]-D.cnt[i]};
+// 날짜번호 a..b(포함)의 합계. p: 농업관측 월보처럼 거래일 평균가를 단순 평균한 가격(원/kg)
+function sum(D,a,b){
+ a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0,p:null};
+ const i=a-D.n0,j=b-D.n0+1;const n=D.cnt[j]-D.cnt[i];return{kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n,p:n&&D.pr?(D.pr[j]-D.pr[i])/n:null};
 }
 function bucketStart(n,u){
  if(u==="day")return n;
@@ -94,19 +95,19 @@ const holBack=(h,k)=>h.i<k?null:Math.round((dn(HOL[h.n][h.i])-dn(HOL[h.n][h.i-k]
 function back(a,u,k){const h=holOf(a,u);return(h?.n==="설"?holBack(h,k):null)??364*k}
 // 추석 앞뒤에만: 지난해 추석에 맞춘 가격 전년비(%)
 function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;if(!o)return null;
- const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.amt/q.kg):null}
+ const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.p):null}
 // 기간의 거래량. 받은 날이 장이 선 날의 80%가 안 되면 full=false (아직 채우는 중)
 function volOf(id,v,a,b){const A=volD(id,""),V=volD(id,v),m=sum(daily(id,"",true),a,b).n,c=A?sum(A,a,b).n:0;
  return{kg:c&&V?sum(V,a,b).kg:null,days:c,full:c>0&&c>=m*.8}}
-// 거래일 가격의 단순 평균(원/kg). 물량을 모르는 해가 있어 해끼리 비교할 때는 물량으로 가중하지 않음
-function dayAvg(id,v,a,b){const D=daily(id,v);let t=0,n=0;for(let d=Math.max(a,D.n0);d<=Math.min(b,D.n1);d++){const s=sum(D,d,d);if(s.kg){t+=s.amt/s.kg;n++}}return n?t/n:null}
+// 거래일 가격의 단순 평균(원/kg)
+const dayAvg=(id,v,a,b)=>sum(daily(id,v),a,b).p;
 const norm3=xs=>xs.filter(x=>x!=null).length>=3?normal(xs):null; // 평년은 지난 3년 이상 자료가 있을 때만
 /* ── 명절 비교 화면: 해마다 명절 앞 before일 ~ 뒤 after일의 날마다 가격(원/kg)과 거래량 ──
    물량을 모르는 해가 있어 가격은 모든 해를 똑같이 '거래일 가격의 단순 평균'으로 냄 */
 function holYears(id,v,n,before,after){
  const D=daily(id,v),L=lastDay(),out=[];
  for(const date of HOL[n]){const d=dn(date),pts=[];
-  for(let k=-before;k<=Math.min(after,L-d);k++){const s=sum(D,d+k,d+k);if(s.kg)pts.push([k,s.amt/s.kg])}
+  for(let k=-before;k<=Math.min(after,L-d);k++){const s=sum(D,d+k,d+k);if(s.kg)pts.push([k,s.p])}
   if(pts.length)out.push({y:+date.slice(0,4),date,d,pts,cap:Math.min(after,L-d),partial:d+after>L,
    vol:(a,b)=>volOf(id,v,d+a,Math.min(d+b,L))})}
  return out}
@@ -127,7 +128,7 @@ function shift(a,b,u,k){ // k년 전 같은 구간
 }
 function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 평균)
  if(!S.kg)return{p:null,v:null};
- return{p:S.amt/S.kg,v:daywin?S.kg/Math.max(S.n,1):S.kg};
+ return{p:S.p,v:daywin?S.kg/Math.max(S.n,1):S.kg};
 }
 function normal(xs){xs=xs.filter(x=>x!=null&&isFinite(x));if(!xs.length)return null;
  if(xs.length>=5){xs.sort((a,b)=>a-b);xs=xs.slice(1,-1)}return xs.reduce((a,b)=>a+b,0)/xs.length}

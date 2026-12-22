@@ -2,7 +2,7 @@
 
 홈 요약(data/price/_home-*.json)이 있으면 그 값을 그대로 써서 앱과 같은 숫자가 나옵니다.
 없으면 앱 화면과 같은 방식으로 직접 계산합니다.
-- 이번 주: 월요일부터 마지막 거래일까지, 가격 = 총금액 / 총물량(kg)
+- 이번 주: 월요일부터 마지막 거래일까지, 가격 = 거래일 평균가의 단순 평균(농업관측 월보와 같음)
 - 전년: 364일 전 같은 구간
 - 평년: 1~5년 전 같은 구간 중 최고·최저를 뺀 3개 평균(5년이 안 되면 단순 평균)
 """
@@ -31,14 +31,16 @@ def series(rows, variety):
 
 
 def price(s, a, b):
-    kg = amt = 0.0
+    kg = tot = 0.0
+    n = 0
     d = a
     while d <= b:
         if d in s:
             kg += s[d][0]
-            amt += s[d][1]
+            tot += s[d][1] / s[d][0]
+            n += 1
         d += dt.timedelta(days=1)
-    return (amt / kg if kg else None), kg
+    return (tot / n if n else None), kg
 
 
 def normal(xs):
