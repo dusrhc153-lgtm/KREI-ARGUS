@@ -59,9 +59,23 @@
 @keyframes agName{from{opacity:0;letter-spacing:.34em;padding-left:.34em}}
 @keyframes agHole{from{--hole:0px;opacity:1}80%{opacity:1}to{--hole:150vmax;opacity:0}}
 
-/* 시세 첫 화면 위 관측 요약, 정보 화면 소개 */
+/* 시세 첫 화면 위 이번 주 관측 (글만 품목별로 바뀜) */
+.eye{all:unset;cursor:pointer;display:block;border-radius:50%}.eye:focus-visible,.br-slide:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.eye .ag-look{transition:transform .12s ease-out}
+.br-stage{display:grid;align-items:center;touch-action:pan-y}
+.br-slide{grid-area:1/1;visibility:hidden;opacity:0;display:block;color:inherit;text-decoration:none;border-radius:8px}
+.br-slide.on{visibility:visible;opacity:1}
+.br-slide>span{display:block}
+.br-slide .eyebrow b{color:var(--ink)}.br-slide small{font-size:12px;white-space:nowrap}
+.br-slide .line1{font-size:20px;margin-top:2px;word-break:keep-all}
+.br-slide .line1 span{display:inline-block;margin-right:18px}
+.br-slide em{font-style:normal}
+@media(max-width:600px){.br-slide .line1{font-size:17px}.br-slide .line1 span{display:block;margin:0}.br-slide small{display:block}}
+@media(prefers-reduced-motion:no-preference){.br-slide{transition:opacity .35s,visibility .35s}.br-slide.on .line1{animation:brIn .45s cubic-bezier(.2,.8,.2,1)}}
+@keyframes brIn{from{transform:translateY(10px)}}
+
+/* 정보 화면 소개 */
 .watch{display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px;align-items:center}
-.watch .line1{font-size:20px;margin-top:2px;word-break:keep-all;text-wrap:pretty}
 .watch p{word-break:keep-all}
 #newsHome{margin-top:0}#newsHome>.eyebrow:first-child{margin-top:0!important}
 .watch.about{align-items:start;margin-bottom:20px}
@@ -69,7 +83,7 @@
 .watch.about p{margin:4px 0 0;color:var(--ink2);font-size:15px}
 .watch .btn{margin-top:12px}
 @media(max-width:600px){
- .watch{grid-template-columns:72px minmax(0,1fr);gap:14px}.watch .line1{font-size:17px}
+ .watch{grid-template-columns:72px minmax(0,1fr);gap:14px}
  .side .dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
  .side .dhead>span:first-child{display:contents}.side .dhead .eyebrow{grid-column:1/-1}
 }

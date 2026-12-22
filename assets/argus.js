@@ -14,7 +14,7 @@
   const outer = Array.from({ length: 6 }, (_, i) => {
     const a = (i * 60 - 90) * Math.PI / 180;
     const x = (90 * Math.cos(a)).toFixed(1), y = (90 * Math.sin(a)).toFixed(1);
-    return `<g transform="translate(${x} ${y}) rotate(${i * 60})"><g class="ag-lid" style="--i:${i}"><path class="ag-eye" d="${almond(30, 17)}"/><circle class="ag-iris" r="8"/></g></g>`;
+    return `<g transform="translate(${x} ${y}) rotate(${i * 60})"><g class="ag-lid" style="--i:${i}"><path class="ag-eye" d="${almond(30, 17)}"/><g class="ag-look" data-r="${i * 60}"><circle class="ag-iris" r="8"/></g></g></g>`;
   }).join("");
 
   const LINES = [
@@ -27,7 +27,7 @@
 
   const emblem = full => `<svg class="ag" viewBox="${full ? "-335 -132 670 264" : "-132 -132 264 264"}" aria-hidden="true">
     ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/><g class="ag-outer">${outer}</g>
-    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-gaze"><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g></g></svg>`;
+    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-look ag-gaze" data-main><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g></g></svg>`;
 
   const play = () => {
     if (document.getElementById("intro")) return;
@@ -64,8 +64,32 @@
   try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) {}
   if (!seen) play();
 
+  // 눈동자들이 마우스(휴대폰은 손가락)를 따라갑니다. 누르면 그 자리에서 멈추고, 다시 누르면 따라갑니다.
+  const follow = btn => {
+    let on = true, busy = false, mx = 0, my = 0;
+    const eyes = [...btn.querySelectorAll(".ag-look")];
+    const look = () => {
+      busy = false;
+      const box = btn.getBoundingClientRect();
+      if (!on || !box.width) return;
+      const dx = mx - box.left - box.width / 2, dy = my - box.top - box.height / 2;
+      const d = Math.hypot(dx, dy), k = Math.min(1, d / 160), t = Math.atan2(dy, dx);
+      for (const g of eyes) {
+        // 둘레의 눈은 기울어져 있어 그만큼 되돌려 계산합니다.
+        const a = t - (g.dataset.r || 0) * Math.PI / 180, [rx, ry] = "main" in g.dataset ? [24, 7] : [11, 4];
+        g.style.transform = `translate(${(Math.cos(a) * rx * k).toFixed(1)}px,${(Math.sin(a) * ry * k).toFixed(1)}px)`;
+      }
+    };
+    const move = e => { mx = e.clientX; my = e.clientY; if (!busy) { busy = true; requestAnimationFrame(look); } };
+    addEventListener("pointermove", move, { passive: true });
+    addEventListener("pointerdown", move, { passive: true });
+    const label = () => { btn.title = on ? "누르면 눈이 멈춥니다" : "누르면 눈이 다시 따라갑니다"; btn.setAttribute("aria-label", "마우스를 따라가는 눈"); btn.setAttribute("aria-pressed", on); };
+    btn.addEventListener("click", e => { on = !on; label(); if (on && e.detail) move(e); });
+    label();
+  };
+
   addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-argus]").forEach(n => { n.innerHTML = emblem(false); });
+    document.querySelectorAll("[data-argus]").forEach(n => { n.innerHTML = emblem(false); if (n.tagName === "BUTTON") follow(n); });
     document.getElementById("introAgain")?.addEventListener("click", play);
   });
 }
