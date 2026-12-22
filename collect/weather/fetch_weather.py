@@ -432,7 +432,7 @@ def main():
             r = tryrows('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})
             log(f'[시험] AWS 일자료 obs={obs}: {len(r)}줄  예: {" ".join(r[0])[:100] if r else "-"}')
         nd = ymd(end + dt.timedelta(days=1))
-        for t1, t2 in ((D + '0100', D + '2400'), (D + '0100', nd + '0000'), (D + '0000', D + '2300')):
+        for t1, t2 in ((D + '0100', nd + '0000'), ('202406010100', '202406020000'), ('202203010100', '202203020000'), ('201801010100', '201801020000'), ('202406010000', '202406010600')):
             r = tryrows('awsh.php', {'tm1': t1, 'tm2': t2, 'stn': 0})
             ts = sorted({t[0] for t in r})
             log(f'[시험] AWS 매시 기간 {t1}~{t2}: {len(r)}줄, 시각 {len(ts)}개 {ts[:3]} … {ts[-3:]}')
