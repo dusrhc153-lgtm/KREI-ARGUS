@@ -244,6 +244,7 @@ def fetch_aws_day(day, meta, hourly=True):
     return out
 
 
+HOURLY_RANGE_DAYS = 25           # awsh 기간조회는 tm2와 상관없이 최근 30일치만 돌려줌 (2026-12 확인)
 HOURLY_MODE = {'range': True}   # awsh tm1~tm2 로 하루치를 한 번에 (안 되면 24번 나눠 부름)
 
 
@@ -275,12 +276,12 @@ def fetch_aws_hourly(day):
         return {}
     D, N = ymd(day), ymd(day + dt.timedelta(days=1))
     try:
-        if HOURLY_MODE['range']:
+        # 기간조회(tm1~)는 최근 약 30일까지만 돌려줌 → 최근 날짜만 한 번에, 그 전은 24번 나눠 받음
+        if HOURLY_MODE['range'] and (dt.date.today() - day).days <= HOURLY_RANGE_DAYS:
             out, hours = _hourly_mean([kma('awsh.php', {'tm1': D + '0100', 'tm2': N + '0000', 'stn': 0})], day)
             if hours >= MIN_HOURS:
                 return out
-            log(f'  awsh 기간조회 결과가 {hours}시간뿐이라 시간별로 나눠 받습니다')
-            HOURLY_MODE['range'] = False
+            log(f'  awsh 기간조회 결과가 {hours}시간뿐이라 시간별로 나눠 받습니다 ({day})')
         base = dt.datetime(day.year, day.month, day.day)
         tms = [(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)]
         with ThreadPoolExecutor(max_workers=6) as ex:
@@ -397,7 +398,7 @@ def main():
     ap.add_argument('--refresh', type=int, default=3, help='최근 며칠은 늘 다시 받음 (자료 정정 반영)')
     ap.add_argument('--network', choices=['asos', 'aws', 'all'], default='all')
     ap.add_argument('--no-hourly', action='store_true', help='AWS 일평균(기온·습도·풍속) 계산 생략 → 호출 24회/일 절약')
-    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 150)),
+    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 5000)),
                     help='이미 받은 AWS 날짜 중 평균값이 빈 날을 한 번에 며칠 채울지')
     ap.add_argument('--probe', action='store_true')
     a = ap.parse_args()
@@ -428,11 +429,14 @@ def main():
         D7 = ymd(end - dt.timedelta(days=6))
         r = tryrows('sfc_aws_day.php', {'tm1': D7, 'tm2': D, 'obs': 'ta_max', 'stn': 0, 'disp': 0})
         log(f'[시험] AWS 일자료 7일 기간조회: {len(r)}줄, 날짜 {len({t[0][:8] for t in r})}개')
-        for obs in ('ta_avg', 'hm_avg', 'ws_avg', 'ta', 'hm', 'ta_day', 'hm_min'):
+        for obs in ():
             r = tryrows('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})
             log(f'[시험] AWS 일자료 obs={obs}: {len(r)}줄  예: {" ".join(r[0])[:100] if r else "-"}')
-        r = tryrows('awsh.php', {'tm1': D + '0100', 'tm2': D + '2400', 'stn': 0})
-        log(f'[시험] AWS 매시 기간(tm1~tm2): {len(r)}줄, 시각 {len({t[0] for t in r})}개')
+        nd = ymd(end + dt.timedelta(days=1))
+        for t1, t2 in ((D + '0100', nd + '0000'),):
+            r = tryrows('awsh.php', {'tm1': t1, 'tm2': t2, 'stn': 0})
+            ts = sorted({t[0] for t in r})
+            log(f'[시험] AWS 매시 기간 {t1}~{t2}: {len(r)}줄, 시각 {len(ts)}개 {ts[:3]} … {ts[-3:]}')
         lab = {'kma_sfcdd3.php': 'ASOS 기간조회', 'kma_sfcdd.php': 'ASOS 일자료', 'sfc_aws_day.php': 'AWS 일자료', 'awsh.php': 'AWS 매시'}
         parts = [f'{lab[k]} {"활용신청 필요" if v is None else f"{v}줄"}' for k, v in ok.items()]
         n_asos = max(ok.get('kma_sfcdd3.php') or 0, ok.get('kma_sfcdd.php') or 0)
@@ -486,8 +490,8 @@ def main():
                     s = d
                 prev = d
             fetched, fails = set(), 0
-            for c1, c2 in chunks:
-                if out_of_time() or over_cap():
+            for c1, c2 in sorted(chunks, reverse=True):     # 최근 구간 먼저
+                if out_of_time() or (over_cap() and c2 < min(recent)):
                     log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
                 try:
@@ -528,8 +532,8 @@ def main():
 
             # 연속 구간을 31일씩 묶어 일자료는 요소별 기간조회(5번), 평균은 하루 1번씩 병렬로
             chunks = consecutive_chunks(sorted(need), 31)
-            for c1, c2 in chunks:
-                if out_of_time() or over_cap():
+            for c1, c2 in sorted(chunks, reverse=True):     # 최근 구간 먼저 (한도에 닿아도 어제 자료는 받음)
+                if out_of_time() or (over_cap() and c2 < min(recent)):
                     log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
                 try:
@@ -545,8 +549,10 @@ def main():
                         break
                     continue
                 fails = 0
-                if not a.no_hourly:
-                    for ds, hv in hourly_many(sorted(rng)):
+                # 평균(매시 24번 호출)은 최근 날짜만 바로 받고, 과거는 일자료부터 다 채운 뒤 아래에서 최신→과거로
+                quick = [ds for ds in sorted(rng) if (dt.date.today() - dt.date.fromisoformat(ds)).days <= HOURLY_RANGE_DAYS]
+                if not a.no_hourly and quick:
+                    for ds, hv in hourly_many(quick):
                         for stn, rec in hv.items():
                             rng[ds].setdefault(stn, {}).update(rec)
                 got_days.update(rng)

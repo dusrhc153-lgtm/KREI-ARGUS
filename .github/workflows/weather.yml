@@ -12,7 +12,7 @@ on:
       max_days:
         description: '한 번에 받을 최대 일수 (관측망별)'
         required: false
-        default: '400'
+        default: '1500'
       network:
         description: 'asos / aws / all'
         required: false
@@ -35,6 +35,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 대기 중이던 예약 실행도 최신 자료(done.json)에서 이어 받기
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -42,7 +44,7 @@ jobs:
         env:
           KMA_API_KEY: ${{ secrets.KMA_API_KEY }}
           IN_START: ${{ inputs.start }}
-          IN_MAX: ${{ inputs.max_days || '400' }}
+          IN_MAX: ${{ inputs.max_days || '1500' }}
           IN_NET: ${{ inputs.network || 'all' }}
           IN_PROBE: ${{ inputs.probe }}
         run: |
