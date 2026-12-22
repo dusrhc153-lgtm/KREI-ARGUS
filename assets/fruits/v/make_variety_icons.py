@@ -1,7 +1,7 @@
 # 품종 아이콘 만들기: assets/fruits/<품목>.png 색을 품종 실제 색에 맞게 바꿔 assets/fruits/v/ 에 저장 (저장소 맨 위에서 실행)
 import colorsys, json
 from PIL import Image, ImageDraw
-LEAF={"apple":(60,170),"pear":(70,170),"grape":(55,170),"peach":(57,170),"mandarin":(55,170),"sweetpers":(60,170)}
+LEAF={"apple":(60,170),"pear":(75,170),"grape":(55,170),"peach":(57,170),"mandarin":(55,170),"sweetpers":(60,170)}
 # slug: (keywords, target_hue or None(keep), spread, sat, val)
 V={
  "apple":{"fuji":(["후지","부사"],352,.8,.95,1.0),"hongro":(["홍로"],356,.5,1.1,.97),"tsugaru":(["쓰가루","아오리"],72,.35,.72,1.12),

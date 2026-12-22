@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160">
+<defs>
+<radialGradient id="b" cx=".64" cy=".3" r=".85"><stop offset="0" stop-color="#f3d08a"/><stop offset=".35" stop-color="#dfae5c"/><stop offset=".72" stop-color="#c48a3c"/><stop offset="1" stop-color="#a1692f"/></radialGradient>
+<radialGradient id="d" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7f5024" stop-opacity=".85"/><stop offset=".55" stop-color="#94602c" stop-opacity=".45"/><stop offset="1" stop-color="#a87035" stop-opacity="0"/></radialGradient>
+<linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#5a3a1e"/><stop offset=".55" stop-color="#946a3c"/><stop offset="1" stop-color="#6a4522"/></linearGradient>
+<radialGradient id="h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3d2" stop-opacity=".75"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M80 40C95 29 118 31 132 45C146 59 150 80 146 100C141 128 117 150 80 150C43 150 19 128 14 100C10 80 14 59 28 45C42 31 65 29 80 40Z" fill="url(#b)"/>
+<ellipse cx="80" cy="44" rx="33" ry="13" fill="url(#d)"/>
+<ellipse cx="109" cy="66" rx="25" ry="19" fill="url(#h)" transform="rotate(25 109 66)"/>
+<g fill="#8f5f2a" opacity=".55"><circle cx="40" cy="70" r="2.4"/><circle cx="58" cy="88" r="2.4"/><circle cx="34" cy="98" r="2.4"/><circle cx="82" cy="76" r="2.2"/><circle cx="98" cy="100" r="2.6"/><circle cx="72" cy="114" r="2.6"/><circle cx="124" cy="94" r="2.4"/><circle cx="50" cy="122" r="2.4"/><circle cx="110" cy="124" r="2.4"/><circle cx="86" cy="136" r="2.2"/><circle cx="130" cy="72" r="2"/><circle cx="62" cy="62" r="2"/></g>
+<path d="M76 47C75 34 77 22 86 9C88 6 96 9 95 13C87 24 85 35 85 47C84 51 77 51 76 47Z" fill="url(#s)"/>
+</svg>
