@@ -6,9 +6,10 @@
 <title>KREI ARGUS · 과일 시세</title>
 <meta name="claude:search" content="가락시장 과일 품목별 시세. 사과·배·포도·복숭아·감귤·단감의 일별·주별·월별 경락가격과 거래량을 전년·평년과 비교합니다. 과일 사진이 있는 시세 목록, 가격 그래프와 거래량 막대그래프, 품종별 막대, CSV 내려받기가 있는 흰 카드형 휴대폰 웹앱입니다.">
 <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#232428" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
 <style>
@@ -76,7 +77,7 @@ dialog[open]{animation:dlg 0.4s cubic-bezier(.2,.8,.2,1)}
 .volnum{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
 .volnum small{font-size:15px;color:var(--mute);font-weight:600;margin-left:3px}
 .ax{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-.ax th{position:sticky;top:0;background:#e3f1f8;color:var(--ink);font-weight:600;padding:6px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ax th{position:sticky;top:0;background:light-dark(#e3f1f8,#3b3e45);color:var(--ink);font-weight:600;padding:6px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
 .ax td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
 .ax td.r{text-align:right}.ax td.l{text-align:left}
 .gkhead{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.gkhead b{font-size:26px;letter-spacing:-.5px}.gkhead span{color:var(--mute);font-size:14px}
@@ -91,7 +92,7 @@ summary::-webkit-details-marker{display:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:30}
 @media(max-width:600px){.chart svg{height:210px}.card{padding:18px 16px}}
-.dtab{justify-self:start;background:light-dark(#e5e8eb,#26262b)}
+.dtab{justify-self:start;background:light-dark(#e5e8eb,#3b3e45)}
 .view[hidden],.chiprow[hidden],#dDown[hidden]{display:none!important}
 .stackv{display:grid;gap:12px;max-width:860px}
 .h3{font-size:18px;margin:2px 0 10px}
@@ -195,7 +196,7 @@ summary::-webkit-details-marker{display:none}
 .lkrow>span{display:flex;flex-direction:column}.lkrow img{width:28px;height:28px;margin-right:8px}
 .lkfr{border-top:1px solid var(--line);padding:8px 0}.lkfr .lkrow{border:0;padding:4px 0}.lkfr .vchips{display:flex;flex-wrap:wrap;gap:6px;padding-left:36px}
 .vchips button img{width:20px;height:20px;margin:-2px 4px -2px -4px;vertical-align:middle}
-.vchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit}
+.vchips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit}
 .vchips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .lkord{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
 .sw{position:relative;width:48px;height:28px;flex:none}
@@ -246,6 +247,12 @@ summary::-webkit-details-marker{display:none}
 .star svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
 .star[aria-pressed=true] svg{fill:#f5b400;stroke:#f5b400}
 .star:focus-visible{outline:2px solid var(--accent)}
+#thCard .h3{margin-bottom:10px}
+.thsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.thsw button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--soft);border:2px solid transparent;font-weight:600;font-size:15px}
+.thsw i{width:22px;height:22px;border-radius:50%;background:var(--c)}
+.thsw button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.thsw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 dialog{border:0;border-radius:24px;padding:0;background:var(--bg);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
 dialog::backdrop{background:rgb(0 0 0/.4)}
 .dlg{padding:16px 18px 20px;display:block}
@@ -411,6 +418,10 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 </main>
 <main class="page view stackv" id="v-about" hidden>
  <div class="card"><div class="watch about"><button class="eye" type="button" data-argus></button><div><h2>KREI ARGUS</h2><p><b>과일관측 통합정보시스템</b></p><p class="eyebrow">한국농촌경제연구원 과일관측팀</p><button class="btn sm" id="introAgain" type="button">인트로 다시 보기</button></div></div><div class="eyebrow">자료 상태</div><h2 id="abState">불러오는 중…</h2><div id="abFruits"></div></div>
+ <div class="card" id="thCard"><h3 class="h3">화면 색상</h3>
+  <div class="thsw" role="group" aria-label="메인 색"><button type="button" data-color="blue"><i style="--c:#3182f6"></i>파랑</button><button type="button" data-color="red"><i style="--c:#d92534"></i>빨강</button><button type="button" data-color="green"><i style="--c:#12924f"></i>초록</button></div>
+  <div class="eyebrow" style="margin-bottom:6px">바탕</div>
+  <div class="seg" role="group" aria-label="바탕"><button type="button" data-mode="auto">기기 설정대로</button><button type="button" data-mode="light">밝게</button><button type="button" data-mode="dark">짙은 회색</button></div></div>
  <div class="card"><h3 class="h3">휴대폰에 앱으로 설치</h3>
   <ol class="steps"><li><b>iPhone</b> 사파리 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬 ⋮ → <b>홈 화면에 추가</b></li></ol></div>
  <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯</span></span><span aria-hidden="true">›</span></a>
@@ -435,7 +446,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="lkrow"><span>거래량</span><label class="sw"><input type="checkbox" data-field="vol" aria-label="거래량"><span></span></label></div>
   <div id="pushMsg" class="eyebrow" style="margin-top:10px"></div>
   <div id="pushCodeBox" hidden><p class="eyebrow" style="margin:8px 0 4px">아직 저장되지 않았습니다. 코드를 복사해 PC의 <b>관리자 메뉴 → 휴대폰 알림</b>에 붙여 넣어 주세요.</p>
-   <textarea id="pushCode" readonly rows="3" style="width:100%;box-sizing:border-box;font:12px/1.4 monospace;border:1px solid #e5e8eb;border-radius:12px;padding:10px;background:#f9fafb"></textarea>
+   <textarea id="pushCode" readonly rows="3" style="width:100%;box-sizing:border-box;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft)"></textarea>
    <div class="btns"><button class="btn" type="button" id="pushCopy">코드 복사</button></div></div>
  </div>
  <div class="card"><h3 class="h3">품목</h3>
@@ -449,7 +460,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <li>잠금화면을 길게 눌러 사용자화 → 시계 아래 칸 → <b>Scriptable</b>. 홈 화면도 길게 눌러 + → Scriptable.</li>
   <li>위젯을 눌러 Script는 과수 시세, Parameter에는 <b>설정값 복사</b>한 값을 붙여 넣습니다. 품목을 바꾸면 다시 복사해 넣습니다.</li></ol>
   <div class="btns" style="margin:10px 0"><button class="btn primary" type="button" id="wgScript">스크립트 복사</button><button class="btn" type="button" id="wgParam">설정값 복사</button></div>
-  <input id="wgOut" readonly style="width:100%;box-sizing:border-box;border:1px solid #e5e8eb;border-radius:12px;padding:11px 12px;font:inherit;background:#f9fafb;color:inherit" aria-label="위젯 설정값">
+  <input id="wgOut" readonly style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:var(--soft);color:inherit" aria-label="위젯 설정값">
  </div>
  <p class="foot" style="padding:0 4px">갤럭시 잠금화면에 내용이 안 보이면 설정 → 잠금화면 → 알림 → 내용 표시를 켜 주세요.</p>
 </main>
@@ -473,7 +484,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><div class="eyebrow">휴대폰 알림</div><h3 class="h3">매일 아침 시세 알림</h3>
   <p class="eyebrow" style="margin:0 0 8px">처음 한 번 <b>알림 준비</b>를 누른 뒤, 휴대폰마다 <a href="#lock">잠금화면 설정</a>에서 <b>매일 시세 알림</b>을 켭니다.</p>
   <div id="adPush"><p class="eyebrow">연결하면 보입니다</p></div>
-  <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:10px"></textarea></label>
+  <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px"></textarea></label>
   <div class="btns"><button class="btn primary" id="adPushReady" type="button" disabled>알림 준비</button><button class="btn" id="adPushAdd" type="button" disabled>코드로 기기 추가</button><button class="btn" id="adPushTest" type="button" disabled>지금 알림 보내기</button></div></div>
  <div class="card"><div class="eyebrow">착색률 지도</div><h3 class="h3">분석 결과 올리기</h3>
   <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">착색률 지도</a>가 바뀝니다. 지도는 누구나 볼 수 있고, 지역별 평균과 사진 수만 올라갑니다.</p>
@@ -483,7 +494,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><div class="eyebrow">앱 배포</div><h3 class="h3">새 버전 올리기</h3>
   <p class="eyebrow" style="margin:0 0 8px">비밀번호로 잠가 올리며, 1~2분 뒤 <a href="apps.html">앱 내려받기</a>에 나옵니다. 50MB까지.</p>
   <div class="two"><label class="inp"><span>앱</span><select class="sel" id="arApp"></select></label><label class="inp"><span>버전</span><input id="arVer" placeholder="예: 1.0.0" autocomplete="off"></label></div>
-  <label class="inp"><span>바뀐 점 (내려받기 페이지에 그대로 나옵니다)</span><textarea id="arNotes" rows="3" style="font:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:10px"></textarea></label>
+  <label class="inp"><span>바뀐 점 (내려받기 페이지에 그대로 나옵니다)</span><textarea id="arNotes" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px"></textarea></label>
   <label class="inp"><span>파일 (zip, apk 등)</span><input type="file" id="arFile"></label>
   <label class="chk"><input type="checkbox" id="arPre"> 시험판으로 올리기 (최신판 버튼은 정식판 우선)</label>
   <div class="btns"><button class="btn primary" id="arGo" type="button" disabled>올리기</button><span class="eyebrow" id="arMsg"></span></div>
@@ -534,6 +545,9 @@ const dir=p=>p==null?"flat":p>0.5?"up":p<-0.5?"down":"flat";
 const pctTxt=p=>p==null?"–":`${p>0?"▲":p<0?"▼":""}${fmt(Math.abs(p),1)}%`;
 const pctHtml=p=>`<span class="${dir(p)}">${pctTxt(p)}</span>`;
 const pill=(lbl,p)=>`<span class="pill ${dir(p)}">${lbl} ${pctTxt(p)}</span>`;
+const markTheme=()=>document.querySelectorAll("#thCard button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.color?b.dataset.color===Theme.now.color:b.dataset.mode===Theme.now.mode));
+$("thCard").onclick=e=>{const b=e.target.closest("button");if(b)Theme.set(b.dataset.color?{color:b.dataset.color}:{mode:b.dataset.mode})};
+addEventListener("themechange",markTheme);markTheme();
 let sample=false;// store·meta·HOME·st와 계산 함수는 assets/calc.js
 try{Object.assign(st,JSON.parse(localStorage.getItem("fd-price")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("fd-price",JSON.stringify(st))}catch(e){}};
@@ -990,7 +1004,7 @@ function yearPick(el,avail,draw){
   save();draw()};
  return{ys,ref:ys[0],norm,normL:ys[0]===lim||!Y.on?"평년":`평년(${ys[0]}년 기준)`}}
 // 연도 색은 기준 연도에서 몇 해 전인지로 정해, 고른 연도가 바뀌어도 같은 해는 같은 색. 8해가 넘으면 점선으로 구분
-const YCOL=["var(--s1)","var(--s2)","light-dark(#00b894,#00a888)","light-dark(#f2a600,#d28e05)","light-dark(#ee7fac,#e24d8b)","light-dark(#008a17,#0aac23)","light-dark(#6a4ce2,#9887ef)","light-dark(#ec4647,#eb6263)"];
+const YCOL=[1,2,3,4,5,6,7,8].map(i=>`var(--p${i})`);
 const yStyle=y=>{const k=baseY()-y;return{c:k<0?"var(--ink)":YCOL[k%8],dash:k>7?"7 3":""}};
 const swatch=q=>`<i style="${q.dash?`background:none;border-top:${q.norm?2:3}px dashed ${q.c};height:0`:`background:${q.c}`}"></i>`;
 /* 여러 해를 겹친 선 그래프. o.lines: [{name,c,dash,w,pts:[[칸,값]]}] 뒤에 있는 선이 위에 그려짐 */
