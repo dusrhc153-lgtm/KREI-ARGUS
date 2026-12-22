@@ -303,13 +303,18 @@ const diff = (a,b) => { if (a==null||b==null) return '<span class="muted">–</s
 /* ── 화면: 선택 ─────────────────────────── */
 function renderStations(){
   const q = $('#stSearch').value.trim();
-  const list = Object.entries(stations[state.net]).map(([id,m])=>({id, ...m}))
+  // 종관 지점번호는 90 이상 (0·8·9 는 기상청 응답에 하루씩 섞여 온 번호라 숨김).
+  // 1년 넘게 자료가 없는 지점은 '운영 종료'로 표시하고 목록 맨 아래로.
+  const ended = s => s.last && s.last < addDays(fmt(new Date()), -365);
+  const all = Object.entries(stations[state.net]).map(([id,m])=>({id, ...m}))
+    .filter(s => state.net!=='asos' || +s.id >= 90);
+  const list = all
     .filter(s => !q || s.id.includes(q) || (s.name||'').includes(q))
-    .sort((a,b)=> (a.name||a.id).localeCompare(b.name||b.id,'ko'));
-  $('#stCount').textContent = `${NET_L[state.net]} ${Object.keys(stations[state.net]).length}곳`;
+    .sort((a,b)=> (ended(a)-ended(b)) || (a.name&&a.name!==a.id ? 0 : 1) - (b.name&&b.name!==b.id ? 0 : 1) || (a.name||a.id).localeCompare(b.name||b.id,'ko'));
+  $('#stCount').textContent = `${NET_L[state.net]} ${all.filter(s=>!ended(s)).length}곳`;
   $('#stList').innerHTML = list.slice(0,300).map(s => {
     const key = `${state.net}:${s.id}`;
-    return `<label><input type="checkbox" value="${key}" ${state.st.includes(key)?'checked':''}> ${s.name||s.id} <span class="muted">${s.id}</span><span class="meta">${s.first?s.first.slice(0,4):''}~${s.last||''}</span></label>`;
+    return `<label><input type="checkbox" value="${key}" ${state.st.includes(key)?'checked':''}> ${s.name&&s.name!==s.id ? s.name : '지점 '+s.id} <span class="muted">${s.id}</span><span class="meta">${ended(s)?'운영 종료 · ':''}${s.first?s.first.slice(0,4):''}~${s.last||''}</span></label>`;
   }).join('') || '<div class="muted" style="padding:10px">검색 결과가 없습니다</div>';
   renderChips();
 }
