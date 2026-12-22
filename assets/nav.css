@@ -3,7 +3,7 @@
 @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 :root{color-scheme:light dark;
  --bg:light-dark(#f2f4f6,#232428);--card:light-dark(#ffffff,#2e3036);--ink:light-dark(#191f28,#ffffff);
- --ink2:light-dark(#4e5968,#d9dbe0);--mute:light-dark(#8b95a1,#a9adb6);--line:light-dark(#e5e8eb,#43464e);
+ --ink2:light-dark(#4e5968,#d9dbe0);--mute:light-dark(#626c79,#a9adb6);--line:light-dark(#e5e8eb,#43464e);
  --soft:light-dark(#f2f4f6,#3b3e45);--accent:light-dark(#3182f6,#5b9dfa);--accent-soft:light-dark(#e8f3ff,#2b3f5e);
  --s1:var(--accent);--s2:light-dark(#f47230,#f07a3c);--norm:light-dark(#a0a8b2,#8e929c);
  --up:light-dark(#f04452,#ff7f89);--up-soft:light-dark(#feeced,#50303a);--down:light-dark(#3182f6,#74abff);--down-soft:light-dark(#e8f3ff,#2b3f5e);
@@ -63,7 +63,8 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .seg button[aria-pressed=true],.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
 .seg button:focus-visible,.btn:focus-visible,.sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn{cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--soft);font-weight:600;font-size:15px}
-.btn.primary{background:var(--accent);color:#fff}
+/* 흰 글씨가 잘 보이도록 메인 색보다 조금 짙게 */
+.btn.primary{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .sel{appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:12px;border:0;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b95a1' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;font-size:16px;font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:8px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--mute);white-space:nowrap}
 .pill.up{background:var(--up-soft);color:var(--up)}.pill.down{background:var(--down-soft);color:var(--down)}

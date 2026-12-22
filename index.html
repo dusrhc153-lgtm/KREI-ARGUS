@@ -172,7 +172,7 @@ summary::-webkit-details-marker{display:none}
 .chiprow button{all:unset;flex:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);font-weight:600;font-size:14px;color:var(--ink2)}
 .chiprow button img{width:26px;height:26px;margin-left:-6px}
 .chiprow button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-#varBar button[aria-pressed=true]{background:var(--accent);color:#fff}
+#varBar button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .chiprow button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chiprow button small{font-weight:500;opacity:.7}
 .vpick{display:grid;grid-template-columns:minmax(0,64px) minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
@@ -204,7 +204,7 @@ summary::-webkit-details-marker{display:none}
 .lkfr{border-top:1px solid var(--line);padding:8px 0}.lkfr .lkrow{border:0;padding:4px 0}.lkfr .vchips{display:flex;flex-wrap:wrap;gap:6px;padding-left:36px}
 .vchips button img{width:20px;height:20px;margin:-2px 4px -2px -4px;vertical-align:middle}
 .vchips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit}
-.vchips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.vchips button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));border-color:var(--accent);color:#fff}
 .lkord{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
 .sw{position:relative;width:48px;height:28px;flex:none}
 .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -248,7 +248,7 @@ summary::-webkit-details-marker{display:none}
 .vsplit h4{margin:4px 0 2px;font-size:12px;color:var(--mute);font-weight:600}
 .tile.empty{cursor:default;grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.6}
 .repbtn{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--ink2)}
-.repbtn[aria-pressed=true]{background:var(--accent);color:#fff}
+.repbtn[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .pill.thin{background:#fff4e5;color:#b45309}
 .star{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
 .star svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
@@ -265,7 +265,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 .dlg{padding:16px 18px 20px;display:block}
 .ipk{margin:8px 0}.ipk b{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}.ipk b img{width:22px;height:22px}
 .ipk .chiprow{flex-wrap:wrap;overflow:visible}
-.ipk .chiprow button[aria-pressed=true]{background:var(--accent);color:#fff}
+.ipk .chiprow button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .tile small.stale{display:block;color:var(--up);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
 </style>
 </head>
