@@ -66,4 +66,8 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* 관리자 메뉴 잠금: 비밀번호를 확인하기 전에는 잠금 카드만 보입니다(assets/admin.js) */
 #v-admin:not(.unlocked)>.card:not(.gate){display:none}#v-admin.unlocked>.gate{display:none}
+#v-admin .card{scroll-margin-top:84px}#adGuide details{border-top:1px solid var(--line)}#adGuide .h3+details{border-top:0}#adGuide details[open]{padding-bottom:12px}
+#adGuide summary{font-size:15px;line-height:44px;cursor:pointer}#adGuide p{margin:8px 0 0}#adGuide a{color:var(--accent);font-weight:600;text-decoration:none}
+.gd{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:8px 16px;margin:8px 0 0;font-size:15px;line-height:1.6}.gd dt{font-weight:600}.gd dd{margin:0;color:var(--ink2)}
+@media(max-width:600px){.gd{grid-template-columns:1fr;gap:0}.gd dd{margin-bottom:10px}}
 #v-admin.forgot>#adConnCard,#v-admin.forgot>#adPwCard{display:block}

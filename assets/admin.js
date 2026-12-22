@@ -201,6 +201,29 @@
     <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 잠그기</button></div></form>
     <div class="eyebrow" id="adPwMsg" role="status"></div>
     <details class="howto"><summary>무엇이 잠기나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일을 새 비밀번호로 다시 잠급니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일을 다시 올려야 합니다.</li></ul></details></div>`);
+  /* 운영 안내서: 담당자가 이 메뉴만 보고 관리할 수 있게 적습니다. 저장소가 공개이니 비밀번호·인증키·토큰 값은 쓰지 않습니다.
+     data-go는 이 화면의 해당 칸으로 가는 링크, data-gh는 지금 저장소의 GitHub 화면 링크(저장소 이름이 바뀌어도 따라감) */
+  const go = (id, t) => `<a href="#admin" data-go="${id}">${t}</a>`;
+  const GUIDE = [
+    ["자료가 안 들어올 때", `<p>${go("adSources", "자료원")}에서 상태 문구를 보고 아래대로 합니다.</p>
+      <dl class="gd"><dt>인증키 없음, 아이디·비밀번호가 없습니다</dt><dd>${go("adSecrets", "인증키")}를 넣고 저장합니다.</dd>
+      <dt>인증키가 틀렸거나, HTTP 401·403</dt><dd>아래 '인증키 바꾸기'대로 합니다.</dd>
+      <dt>거래 0건</dt><dd>휴장일이나 하루 조회 한도를 다 쓴 날입니다. 이틀 넘게 이어지면 가락시장 키를 확인합니다.</dd>
+      <dt>꺼져 있음</dt><dd>스위치를 켜고 <b>설정 저장</b>을 누릅니다.</dd>
+      <dt>그 밖의 실패</dt><dd>대부분 다음 수집 때 풀립니다. 급하면 ${go("adRuns", "수집 실행")}에서 지금 받습니다.</dd>
+      <dt>마지막 실행이 이틀 넘게 그대로</dt><dd><a data-gh="/actions" target="_blank" rel="noopener">GitHub 작업 화면</a>에서 멈춘 작업을 골라 <b>Enable workflow</b>를 누릅니다.</dd></dl>`],
+    ["인증키 바꾸기", `<ol class="steps"><li>${go("adSecrets", "인증키")}의 <b>발급받는 곳</b>에서 새 키를 받습니다.</li><li>같은 칸에 붙여 넣고 <b>저장</b>을 누릅니다.</li><li>${go("adRuns", "수집 실행")}에서 확인합니다. 가락시장은 <b>공사 자료만</b>, 기상청은 <b>기상청 접속 확인</b>, 네이버는 <b>뉴스만</b>.</li><li>몇 분 뒤 새로고침해 자료원이 정상인지 봅니다.</li></ol>
+      <p class="eyebrow">기상청 계정을 새로 만들었다면 API허브에서 종관(ASOS) 일자료, 방재(AWS) 일자료, 방재(AWS) 매시자료를 활용신청해야 합니다.</p>`],
+    ["GitHub 토큰이 만료됐을 때", `<ol class="steps"><li>${go("adConn", "API 관리")}의 <b>토큰 만드는 법</b>대로 새로 만듭니다.</li><li>토큰 칸에 넣고 <b>연결</b>을 누릅니다.</li></ol><p class="eyebrow">토큰이 만료돼도 자동 수집은 계속됩니다.</p>`],
+    ["담당자가 바뀔 때", `<ul class="steps"><li>GitHub, 기상청, 가락시장 공사, 네이버 계정을 넘겨받습니다. GitHub 계정이 없어지면 사이트도 멈춥니다.</li><li>${go("adPwCard", "관리자 비밀번호")}를 새로 정합니다.</li><li>이전 담당자의 토큰을 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 목록</a>에서 지우고 새로 만듭니다.</li></ul>`],
+    ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 거래량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 거래량 채우기</dd></dl><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
+    ["하지 말아야 할 것", `<ul class="steps"><li>비밀번호, 인증키, 토큰을 저장소 파일에 적지 않습니다. 저장소는 누구나 볼 수 있습니다.</li><li>저장소를 지우거나 비공개로 바꾸지 않습니다. 사이트가 닫힐 수 있습니다.</li><li>저장소 이름을 바꾸면 사이트 주소도 바뀝니다.</li></ul>`],
+  ];
+  $("adGate").insertAdjacentHTML("afterend", `<div class="card" id="adGuide"><div class="eyebrow">처음 맡은 분께</div><h3 class="h3">운영 안내서</h3>${GUIDE.map(([t, h]) => `<details class="howto"><summary>${t}</summary>${h}</details>`).join("")}</div>`);
+  $("adGuide").onclick = e => {
+    const a = e.target.closest("[data-go]"); if (!a) return;
+    e.preventDefault(); $(a.dataset.go).closest(".card").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   function renderLock() {
     view.classList.toggle("unlocked", opened); view.classList.toggle("forgot", !opened && forgot);
     $("adGateMsg").textContent = !opened && forgot ? "아래에 GitHub 토큰을 넣고 연결하면 비밀번호를 새로 정할 수 있습니다." : "";
@@ -327,6 +350,7 @@
     }).join("");
     $("adSaveCfg").disabled = ro;
     const rp = repo || guessRepo() || store.get(RP);
+    document.querySelectorAll("#adGuide [data-gh]").forEach(a => { a.href = `https://github.com/${rp || ""}${rp ? a.dataset.gh : ""}`; });
     const ghNew = n => rp ? `https://github.com/${rp}/settings/secrets/actions/new?name=${encodeURIComponent(n)}` : "";
     $("adSecrets").innerHTML = (on ? "" : `<p class="eyebrow" style="margin:0 0 10px">키를 붙여 넣은 뒤 <b>저장</b>을 누르면, 위 'GitHub 연결'이 안 돼 있을 때는 연결부터 안내합니다. 토큰 없이 넣으려면 각 키 아래 <b>GitHub 화면에서 바로 넣기</b>를 누르세요(Name 칸에 아래 영문 이름을 그대로 넣습니다).</p>`) +
       Object.entries(SECRETS).map(([name, [label, url]]) => {
