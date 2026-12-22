@@ -11,6 +11,7 @@
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
+<link rel="stylesheet" href="assets/chat.css">
 <style>
 .cm{display:grid;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "map top" "map list";grid-template-rows:auto auto 1fr;align-items:start}
 #cmHead{grid-area:head;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
@@ -134,5 +135,6 @@ $("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}
 })();
 }
 </script>
+<script src="assets/chat.js"></script>
 </body>
 </html>

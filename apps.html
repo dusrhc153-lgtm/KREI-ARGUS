@@ -10,6 +10,7 @@
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
+<link rel="stylesheet" href="assets/chat.css">
 <style>
 /* AI-ACES 프로그램의 시작 화면(둥근 KREI 인장, 청록 빛, 모눈, 훑는 선)을 따른 화면. 이 화면은 늘 어둡습니다. 설정에서 빨강을 고르면 청록 대신 붉은 빛이 됩니다. */
 :root{--glow:0 217 184}:root[data-color=red]{--glow:255 96 106}
@@ -161,5 +162,6 @@ async function list(){
 main().catch(e=>shut(`<p class="empty">목록을 불러오지 못했습니다: ${esc(e.message)}</p>`));
 }
 </script>
+<script src="assets/chat.js"></script>
 </body>
 </html>
