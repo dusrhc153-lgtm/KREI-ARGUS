@@ -6,7 +6,6 @@
     price: '<path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M7.5 14.5 11 10.5l3 2.5 5-6"/>',
     volume: '<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/><path d="M5 6l4 2 4-3 6 2"/>',
     compare: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
-    holiday: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15" r="2"/>',
     ai: '<path d="M10.5 4.5 12.2 9.3 17 11l-4.8 1.7-1.7 4.8-1.7-4.8L4 11l4.8-1.7z"/><path d="M18 15.5v5M15.5 18h5M18.5 3.5v3M17 5h3"/>',
     data: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/>',
     about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
@@ -17,7 +16,6 @@
     { id: "price", href: "index.html#price", label: "시세" },
     { id: "volume", href: "index.html#volume", label: "거래량" },
     { id: "compare", href: "index.html#compare", label: "비교" },
-    { id: "holiday", href: "index.html#holiday", label: "명절 비교", short: "명절" },
     { id: "data", href: "index.html#data", label: "자료" },
     { id: "about", href: "index.html#about", label: "정보" },
     { id: "ai", href: "color.html", label: "AI 분석" },
@@ -37,13 +35,14 @@
     const h = location.hash.slice(1);
     if (h.startsWith("fruit-")) return "price";
     if (h === "auction") return "data";
+    if (h === "holiday") return "compare";
     if (h === "admin") return "about";
     return TABS.some(t => t.id === h) ? h : "home";
   };
   const link = (t, icon) => {
     const href = onIndex && t.href.startsWith("index.html") ? "#" + t.id : t.href;
     const ic = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[t.id]}</svg>` : "";
-    return `<a href="${href}" data-tab="${t.id}">${ic}<span>${icon && t.short || t.label}</span></a>`;
+    return `<a href="${href}" data-tab="${t.id}">${ic}<span>${t.label}</span></a>`;
   };
   const top = document.getElementById("tabs");
   if (top) { top.setAttribute("aria-label", "화면"); top.innerHTML = TABS.map(t => link(t, false)).join(""); }
