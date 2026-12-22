@@ -244,6 +244,7 @@ def fetch_aws_day(day, meta, hourly=True):
     return out
 
 
+HOURLY_RANGE_DAYS = 25           # awsh 기간조회는 tm2와 상관없이 최근 30일치만 돌려줌 (2026-12 확인)
 HOURLY_MODE = {'range': True}   # awsh tm1~tm2 로 하루치를 한 번에 (안 되면 24번 나눠 부름)
 
 
@@ -275,12 +276,12 @@ def fetch_aws_hourly(day):
         return {}
     D, N = ymd(day), ymd(day + dt.timedelta(days=1))
     try:
-        if HOURLY_MODE['range']:
+        # 기간조회(tm1~)는 최근 약 30일까지만 돌려줌 → 최근 날짜만 한 번에, 그 전은 24번 나눠 받음
+        if HOURLY_MODE['range'] and (dt.date.today() - day).days <= HOURLY_RANGE_DAYS:
             out, hours = _hourly_mean([kma('awsh.php', {'tm1': D + '0100', 'tm2': N + '0000', 'stn': 0})], day)
             if hours >= MIN_HOURS:
                 return out
-            log(f'  awsh 기간조회 결과가 {hours}시간뿐이라 시간별로 나눠 받습니다')
-            HOURLY_MODE['range'] = False
+            log(f'  awsh 기간조회 결과가 {hours}시간뿐이라 시간별로 나눠 받습니다 ({day})')
         base = dt.datetime(day.year, day.month, day.day)
         tms = [(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)]
         with ThreadPoolExecutor(max_workers=6) as ex:
@@ -432,7 +433,7 @@ def main():
             r = tryrows('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})
             log(f'[시험] AWS 일자료 obs={obs}: {len(r)}줄  예: {" ".join(r[0])[:100] if r else "-"}')
         nd = ymd(end + dt.timedelta(days=1))
-        for t1, t2 in ((D + '0100', nd + '0000'), ('202406010100', '202406020000'), ('202203010100', '202203020000'), ('201801010100', '201801020000'), ('202406010000', '202406010600')):
+        for t1, t2 in ((D + '0100', nd + '0000'),):
             r = tryrows('awsh.php', {'tm1': t1, 'tm2': t2, 'stn': 0})
             ts = sorted({t[0] for t in r})
             log(f'[시험] AWS 매시 기간 {t1}~{t2}: {len(r)}줄, 시각 {len(ts)}개 {ts[:3]} … {ts[-3:]}')
@@ -489,8 +490,8 @@ def main():
                     s = d
                 prev = d
             fetched, fails = set(), 0
-            for c1, c2 in chunks:
-                if out_of_time() or over_cap():
+            for c1, c2 in sorted(chunks, reverse=True):     # 최근 구간 먼저
+                if out_of_time() or (over_cap() and c2 < min(recent)):
                     log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
                 try:
@@ -531,8 +532,8 @@ def main():
 
             # 연속 구간을 31일씩 묶어 일자료는 요소별 기간조회(5번), 평균은 하루 1번씩 병렬로
             chunks = consecutive_chunks(sorted(need), 31)
-            for c1, c2 in chunks:
-                if out_of_time() or over_cap():
+            for c1, c2 in sorted(chunks, reverse=True):     # 최근 구간 먼저 (한도에 닿아도 어제 자료는 받음)
+                if out_of_time() or (over_cap() and c2 < min(recent)):
                     log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
                 try:
