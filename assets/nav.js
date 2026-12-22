@@ -17,9 +17,9 @@
     { id: "volume", href: "index.html#volume", label: "거래량" },
     { id: "compare", href: "index.html#compare", label: "비교" },
     { id: "data", href: "index.html#data", label: "자료" },
-    { id: "about", href: "index.html#about", label: "설정" },
     { id: "ai", href: "color.html", label: "AI 분석" },
     { id: "weather", href: "weather.html", label: "기상" },
+    { id: "about", href: "index.html#about", label: "설정" },
   ];
   // AI 분석 탭 안의 화면들. 하나를 더하려면 여기에 적으면 됩니다(각 화면 위에 메뉴로 나옴)
   const AI = [
