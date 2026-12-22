@@ -171,6 +171,9 @@ def parse_asos(text):
         if len(t) < 41 or not (t[0].isdigit() and len(t[0]) >= 8):
             continue
         d, stn = iso(t[0][:8]), t[1]
+        if not stn.isdigit() or int(stn) < 90:     # 종관 지점번호는 90~299. 0·8·9 같은 행은 기록만 하고 버림
+            log(f'  [확인] 종관 응답에 지점번호 {stn} 행이 있어 건너뜀: {" ".join(t)[:160]}')
+            continue
         rec = {}
         for k, i in ASOS_COLS:
             lo = 0 if k in ('rain', 'sunshine', 'solar', 'rh', 'rh_min', 'ws', 'ws_max', 'ws_ins',
