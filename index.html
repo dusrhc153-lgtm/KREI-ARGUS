@@ -784,7 +784,10 @@ function render(){
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
   const nv=new Set(store[id]?.novol||[]);
   $("boxLine").textContent=`${BASIS_()} · ${nv.has(ds(Math.min(b.e,lastDay())))?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
-  $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+thinPill(b,box);
+  // 공사 표준가격: 직전 5개년 같은 달·같은 순의 물량 가중 평균 (자료가 모이면 표시)
+  const sd=ds(Math.min(b.e,lastDay())),sk=`${sd.slice(0,7)}-${+sd.slice(8)<=10?1:+sd.slice(8)<=20?2:3}`,stdv=store[id]?.std?.[UC]?.[st.gsel]?.[st.variety||""]?.[sk];
+  if(stdv)$("boxLine").textContent+=` · 표준가격 ${fmt(stdv)}원`;
+  $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+(stdv?pill("표준가격",pct(b.p*box,stdv)):"")+thinPill(b,box);
   $("volTitle").textContent=(u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`)+" · 전체 물량";
   $("volNum").innerHTML=b.v!=null?`${fmt(b.v/1000,1)}<small>톤</small>`:"–";
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+pill("전년",pct(b.v,b.vy))+pill("평년",pct(b.v,b.vn));

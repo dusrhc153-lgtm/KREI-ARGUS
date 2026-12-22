@@ -81,6 +81,48 @@ def home_summary():
         print(f"홈 요약을 만들지 못했습니다(가격 파일은 저장됨): {e}")
 
 
+def sun(d):
+    """순(旬): 1~10일 상순 1, 11~20일 중순 2, 21일~ 하순 3"""
+    x = int(d[8:10])
+    return 1 if x <= 10 else 2 if x <= 20 else 3
+
+
+def standard_prices(obs, vol, okv, recent):
+    """공사 표준가격: 해당 품목의 직전 5개년 같은 달·같은 순의 물량 가중 평균가격.
+    품종·포장 단위·등급마다 (품종 ''는 모든 품종). 가중치는 그날 그 품종·단위의 전체 반입량(모든 등급).
+    5개년 모두 값이 있고, 반입량을 아는 날이 80% 이상일 때만 냅니다.
+    돌려주는 모양: {단위: {등급: {품종: {"YYYY-MM-순": 원/상자}}}}"""
+    today = dt.datetime.now(KST).date()
+    want = set()  # 최근 1년 안에 가격이 있는 (연, 월, 순)
+    for dd in obs.values():
+        for d in dd:
+            if d >= (today - dt.timedelta(days=400)).isoformat():
+                want.add((int(d[:4]), d[5:7], sun(d)))
+    pool = {}  # (단위, 등급, 품종 또는 '') -> (월, 순) -> 연 -> [(가격, 물량 또는 None)]
+    for (v, u, g), dd in obs.items():
+        for d, p in dd.items():
+            ok = d in okv or d >= recent
+            w = vol.get(d, {}).get((v, u)) if ok else None
+            for vv in (v, ""):
+                pool.setdefault((u, g, vv), {}).setdefault((d[5:7], sun(d)), {}).setdefault(int(d[:4]), []).append((p, w))
+    out = {}
+    for (u, g, vv), bym in pool.items():
+        for (Y, m, sn) in want:
+            ys = bym.get((m, sn), {})
+            prev = [ys.get(y) for y in range(Y - 5, Y)]
+            if not all(prev):
+                continue
+            pts = [x for xs in prev for x in xs]
+            known = [(p, w) for p, w in pts if w]
+            if len(known) < 0.8 * len(pts):
+                continue
+            tw = sum(w for _, w in known)
+            if tw <= 0:
+                continue
+            out.setdefault(u, {}).setdefault(g, {}).setdefault(vv, {})[f"{Y}-{m}-{sn}"] = round(sum(p * w for p, w in known) / tw)
+    return out
+
+
 def main():
     """가격: 공사 '품목별등급별가격'(data36) 품종·단위·등급별 평균가 그대로.
     거래량(반입량): 공사 경매 자료(data12) 모든 등급 합 (공사 화면의 반입물량과 같은 값).
@@ -107,7 +149,7 @@ def main():
                     t[k] = t.get(k, 0.0) + float(r[8] or 0)
         by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]
         novol = set()
-        seen, stale = {}, 0
+        seen, stale, obs = {}, 0, {}
         for d in sorted(gp):
             for var, u, g, av, mx, mn in gp[d]:
                 # 그날 거래가 없으면 공사 자료에 마지막 거래 값이 그대로 이어져 나옴(평균·최고·최저가 앞 거래일과 똑같음): 빼기
@@ -121,6 +163,7 @@ def main():
                 v = canon(var, name)
                 if g not in GRADE4 or not av:
                     continue
+                obs.setdefault((v, u, g), {})[d] = av
                 w = vol.get(d, {}).get((v, u))
                 if not w:
                     w = uk  # 반입량을 모르면 한 상자 무게로 가중 (가격만 쓰임)
@@ -160,8 +203,9 @@ def main():
             if tot > 0:
                 vrows.append([d, round(tot, 1), {k: round(x, 1) for k, x in sorted(tv.items(), key=lambda a: -a[1])},
                               {k: round(x, 1) for k, x in sorted(tu.items(), key=lambda a: -a[1])}])
+        std = standard_prices(obs, vol, okv, recent)
         doc = {"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "rows": rows, "units": units,
-               "novol": sorted(novol), "vol": vrows}
+               "novol": sorted(novol), "vol": vrows, "std": std}
         docs.append(doc)
         alld = sorted(gp)
         meta["fruits"].append({"id": fid, "name": name, "unit": main["u"], "box_kg": main["kg"], "units": [x["u"] for x in units],
