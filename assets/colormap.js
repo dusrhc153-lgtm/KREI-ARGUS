@@ -3,11 +3,15 @@
    지도 자료는 누구나 볼 수 있으므로 여기서 만든 집계 말고는 저장소에 올리지 않습니다
    (사진 파일 이름·주소·좌표·사진별 값은 결과에 넣지 마세요). */
 {
+  // 이름은 2026년 12월 정식 명칭(전남광주통합특별시는 2026-07-01 출범). '|'는 지도에서 줄을 바꾸는 곳.
+  // 끝의 이름들은 AI-ACES 엑셀에 적혀 나오는 예전·줄인 이름으로, 지우면 그 엑셀을 못 읽습니다
   const REGIONS = [
-    ["gyeonggi", "경기도", 180, 125], ["gangwon", "강원도", 290, 90], ["chungbuk", "충청북도", 245, 240],
-    ["chungnam", "충청남도", 135, 235], ["gyeongbuk", "경상북도", 335, 250], ["gyeongnam", "경상남도", 295, 395],
-    ["jeonbuk", "전북", 175, 355], ["jeonnam", "전남", 175, 440], ["jeju", "제주도", 110, 610],
-  ].map(([id, name, x, y]) => ({ id, name, x, y }));
+    ["gyeonggi", "경기도", 180, 125, "경기"], ["gangwon", "강원|특별자치도", 290, 80, "강원도 강원"],
+    ["chungbuk", "충청북도", 245, 240, "충북"], ["chungnam", "충청남도", 135, 235, "충남"],
+    ["gyeongbuk", "경상북도", 335, 250, "경북"], ["gyeongnam", "경상남도", 295, 395, "경남"],
+    ["jeonbuk", "전북|특별자치도", 175, 335, "전북 전라북도"], ["jeonnam", "전남광주|통합특별시", 175, 425, "전남 전라남도 광주특별시"],
+    ["jeju", "제주특별자치도", 110, 592, "제주도 제주"],
+  ].map(([id, label, x, y, old]) => ({ id, name: label.replace("|", ""), lines: label.split("|"), x, y, old: old.split(" ") }));
   // 농촌진흥청 후지 색판지 기준 (AI-ACES와 같은 값과 색)
   const GRADES = [
     { id: "G1", name: "진한 적색", min: 78, color: "#b25357" }, { id: "G2", name: "적색", min: 56, color: "#b26661" },
@@ -36,13 +40,13 @@
     if (!head) throw new Error("AI-ACES 결과 엑셀이 아닙니다. 프로그램이 만든 '착색률_결과.xlsx'를 골라 주세요");
     const col = name => head.findIndex(h => h.startsWith(name));
     const C = { status: col("상태"), date: col("촬영일"), count: col("사과수"), avg: col("평균착색률"), region: col("지역"), city: col("시군") };
-    const byName = Object.fromEntries(REGIONS.map(r => [r.name, r.id]));
+    const byName = Object.fromEntries(REGIONS.flatMap(r => [r.name, ...r.old].map(n => [n, r.id])));
     const regions = {}, places = {}, dates = [];
     let photos = 0, apples = 0, unknown = 0;
     for (const r of body) {
       const raw = r[C.avg], avg = raw === "" || raw == null ? NaN : Number(raw);
       if ((C.status >= 0 && r[C.status] !== "성공") || !(avg >= 0 && avg <= 100)) continue;
-      const id = byName[String(r[C.region] ?? "").trim()];
+      const id = byName[norm(r[C.region])];
       if (!id) { unknown++; continue; }
       photos++; apples += Number(r[C.count]) || 0;
       const d = day(r[C.date]); if (d) dates.push(d);
