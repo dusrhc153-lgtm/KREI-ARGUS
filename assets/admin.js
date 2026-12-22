@@ -36,6 +36,7 @@
   const b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
   const u64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
   const when = iso => iso ? iso.replace("T", " ").slice(0, 16) : "–";
+  // github.io에서는 주소에서 저장소 이름을 읽습니다. 저장소 이름이 바뀌어도 기억해 둔 예전 이름을 쓰지 않습니다
   const guessRepo = () => location.hostname.endsWith("github.io") ? `${location.hostname.split(".")[0]}/${location.pathname.split("/").filter(Boolean)[0] || ""}` : "";
   const connected = () => !!info;
 
@@ -46,8 +47,10 @@
   }
   async function connect() {
     repo = $("adRepo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
-    token = $("adToken").value.trim();
+    // 붙여 넣을 때 섞이는 공백·줄바꿈·보이지 않는 글자는 뺍니다
+    token = $("adToken").value.replace(/[^\x21-\x7e]/g, "");
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast("저장소와 토큰을 넣어 주세요");
+    if (!/^(github_pat_|gh[a-z]_)\w{20,}$/.test(token)) return connFail("GitHub 토큰이 아닌 값입니다. <b>github_pat_</b>로 시작하는 값을 처음부터 끝까지 복사해 넣어 주세요. 관리자 비밀번호나 기상청·가락시장 인증키는 이 칸에 넣지 않습니다.");
     $("adConn").textContent = "연결하는 중…";
     try {
       info = await gh(`/repos/${repo}`);
@@ -56,8 +59,20 @@
       try { const f = await gh(`/repos/${repo}/contents/data/status.json`); status = JSON.parse(u64(f.content)); } catch (e) {}
       try { const f = await gh(`/repos/${repo}/contents/data/weather/status.json`); status.weather = JSON.parse(u64(f.content)); } catch (e) {}
       await loadSecrets(); await loadRuns();
-    } catch (e) { info = null; $("adConn").textContent = `연결 실패: ${e.message}`; return; }
+    } catch (e) {
+      info = null;
+      if (/^401/.test(e.message)) { store.del(TK); $("adToken").value = ""; }
+      return connFail(/^401/.test(e.message) ? "GitHub가 이 토큰을 인정하지 않습니다. 만료됐거나 지워졌거나 일부만 복사된 토큰입니다. 아래 순서로 새로 만들어 넣어 주세요."
+        : /^404/.test(e.message) ? "저장소를 찾지 못했습니다. 저장소 이름을 확인해 주세요."
+        : /^403/.test(e.message) ? `GitHub가 접근을 막았습니다. 토큰을 만들 때 이 저장소를 골랐는지 확인해 주세요. (${esc(e.message)})`
+        : /^\d/.test(e.message) ? esc(e.message) : `GitHub에 닿지 못했습니다. 인터넷 연결이나 기관 보안망을 확인해 주세요. (${esc(e.message)})`);
+    }
     render();
+  }
+  function connFail(html) {
+    render();
+    $("adConn").innerHTML = `<span role="alert" style="color:var(--up)"><b>연결 실패</b> · ${html}</span>`;
+    $("adConnCard").querySelector("details").open = true;
   }
   async function loadSecrets() {
     try { const j = await gh(`/repos/${repo}/actions/secrets?per_page=100`); secretsSet = Object.fromEntries(j.secrets.map(s => [s.name, s.updated_at])); }
@@ -278,7 +293,7 @@
         <div class="msg">${esc(msg)}</div></div>`;
     }).join("");
     $("adSaveCfg").disabled = ro;
-    const rp = repo || store.get(RP) || guessRepo();
+    const rp = repo || guessRepo() || store.get(RP);
     const ghNew = n => rp ? `https://github.com/${rp}/settings/secrets/actions/new?name=${encodeURIComponent(n)}` : "";
     $("adSecrets").innerHTML = (on ? "" : `<p class="eyebrow" style="margin:0 0 10px">키를 붙여 넣은 뒤 <b>저장</b>을 누르면, 위 'GitHub 연결'이 안 돼 있을 때는 연결부터 안내합니다. 토큰 없이 넣으려면 각 키 아래 <b>GitHub 화면에서 바로 넣기</b>를 누르세요(Name 칸에 아래 영문 이름을 그대로 넣습니다).</p>`) +
       Object.entries(SECRETS).map(([name, [label, url]]) => {
@@ -374,7 +389,7 @@
   async function ensure() {
       await needLock();
       if (!connected()) {
-        const t = store.get(TK), r = store.get(RP) || guessRepo();
+        const t = store.get(TK), r = guessRepo() || store.get(RP);
         if (!t || !r) return false;
         token = t; repo = r;
         try { info = await gh(`/repos/${repo}`); const f = await gh(`/repos/${repo}/contents/config/sources.json`); cfg = JSON.parse(u64(f.content)); cfgSha = f.sha; await loadSecrets(); } catch (e) { info = null; return false; }
@@ -394,7 +409,7 @@
   });
   async function enter() {
     opened = true; forgot = false;
-    if (!$("adRepo").value) $("adRepo").value = store.get(RP) || guessRepo();
+    if (!$("adRepo").value) $("adRepo").value = guessRepo() || store.get(RP);
     const t = store.get(TK); if (t && !$("adToken").value) { $("adToken").value = t; $("adRemember").checked = (() => { try { return !!localStorage.getItem(TK); } catch (e) { return false; } })(); }
     await loadPublic(); render();
     if (t && !connected() && $("adRepo").value) connect();
