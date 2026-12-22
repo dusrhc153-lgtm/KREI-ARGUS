@@ -35,7 +35,7 @@
     const h = location.hash.slice(1);
     if (h.startsWith("fruit-")) return "price";
     if (h === "auction") return "data";
-    if (h === "holiday" || h === "years") return "compare";
+    if (h === "holiday" || h === "variety" || h === "years") return "compare";
     if (h === "admin") return "about";
     return TABS.some(t => t.id === h) ? h : "home";
   };

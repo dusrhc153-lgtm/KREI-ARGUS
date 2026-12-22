@@ -174,17 +174,35 @@ function briefVol(id){
  return{wk,vs:ks.map(([k])=>({k,v:volChg(id,k,B)}))};
 }
 
-/* ── 연도 비교 화면: 한 해를 주(월요일 시작, 목요일이 있는 해)나 달로 나눠 해마다 겹쳐 봄 ── */
-const yrStart=(y,i,u)=>u==="month"?Math.round(Date.UTC(y,i,1)/DAY):bucketStart(Math.round(Date.UTC(y,0,4)/DAY),"week")+7*i;
-const yrLen=(y,u)=>u==="month"?12:(yrStart(y+1,0,u)-yrStart(y,0,u))/7;
+/* ── 년산: 새로 딴 것이 가락시장에 나오기 시작하는 달부터 이듬해 그 전달까지를 한 해로 묶음 ──
+   사과 7월·배 8월·단감 9월은 농업관측 과일 2026년 12월호의 년산 표와 같음. 나머지는 가락시장 자료(2021~2026년)에서
+   지난해 저장분이 끝나고 물량·가격이 바뀌는 때로 정함(월보의 노지감귤 표는 10월~이듬해 3월). 고치려면 숫자만 바꾸세요.
+   해 이름은 농업관측 월보처럼 수확 연도(감귤은 그 철이 시작된 해: 2026년 2월의 한라봉은 2025년산, 하우스는 5월 첫 수확부터 새 년산).
+   월동온주(비가림)를 전년산으로 둔 것은 추정이며 월보(2026년 12월호)에도 월별 표가 없음.
+   all: 품목 전체와 아래에 없는 품종. 1이면 한 해 안에 출하가 끝나 연도와 같음 */
+const CROP={apple:{all:7,by:[[/후지|부사|미시마|미얀마|미야비|후브락스|히로사|요까/,9]]},pear:{all:8,by:[[/신고/,9],[/원황/,7]]},
+ grape:{all:5,by:[[/샤인/,6],[/델라웨어/,4]]},peach:{all:1,by:[]},mandarin:{all:9,by:[[/하우스/,5]]},sweetpers:{all:9,by:[[/서촌/,8]]}};
+const cropM=(id,v)=>{const c=CROP[id];return c.by.find(([re])=>v&&re.test(v))?.[1]||c.all};
+const p2=x=>String(x).padStart(2,"0");
+// 날짜가 속한 년산. sm: 시작 달(1이면 달력 연도)
+const cropY=(n,sm=1)=>yearOf(n)-(+ds(n).slice(5,7)<sm?1:0);
+// y년(산)의 [첫날, 끝날]. r이 진행 중인 해면 모든 해를 같은 날짜까지만
+function yrSpan(r,sm=1){const L=lastDay(),cur=r===cropY(L,sm),m=ds(L).slice(5);
+ return y=>[dn(`${y}-${p2(sm)}-01`),cur?dn(`${y+yearOf(L)-r}-${m}`):dn(`${y+1}-${p2(sm)}-01`)-1]}
+
+/* ── 연도 비교 화면: 한 해를 주(월요일 시작, 첫 달 4일이 있는 주부터)나 달로 나눠 해마다 겹쳐 봄. sm: 한 해가 시작되는 달 ── */
+const yrStart=(y,i,u,sm=1)=>u==="month"?Math.round(Date.UTC(y,sm-1+i,1)/DAY):bucketStart(Math.round(Date.UTC(y,sm-1,4)/DAY),"week")+7*i;
+const yrLen=(y,u,sm=1)=>u==="month"?12:(yrStart(y+1,0,u,sm)-yrStart(y,0,u,sm))/7;
 // [[몇 번째 기간, 값]]. m이 "p"면 가격(원/kg), "v"면 거래량(kg)
 function yrVal(id,v,m,a,b){if(m==="p")return val(sum(daily(id,v),a,b),"week").p;const q=volOf(id,v,a,b);return q.full?q.kg:null}
-function yearLine(id,v,u,y,m){const L=lastDay(),out=[];
- for(let i=0;i<yrLen(y,u);i++){const s=yrStart(y,i,u);if(s>L)break;const x=yrVal(id,v,m,s,Math.min(bucketEnd(s,u),L));if(x!=null)out.push([i,x])}return out}
+function yearLine(id,v,u,y,m,sm=1){const L=lastDay(),out=[];
+ for(let i=0;i<yrLen(y,u,sm);i++){const s=yrStart(y,i,u,sm);if(s>L)break;const x=yrVal(id,v,m,s,Math.min(bucketEnd(s,u),L));if(x!=null)out.push([i,x])}return out}
 // y년 기준 평년: 시세 화면의 평년과 같은 방식으로 지난 5년의 같은 기간
-function normLine(id,v,u,y,m){const L=lastDay(),out=[];
- for(let i=0;i<yrLen(y,u);i++){const s=yrStart(y,i,u),f=bucketEnd(s,u),e=s<=L?Math.min(f,L):f,x=norm3([1,2,3,4,5].map(k=>yrVal(id,v,m,...shift(s,e,u,k))));if(x!=null)out.push([i,x])}return out}
-const yearsWith=(id,v)=>{const D=daily(id,v),out=[];if(D.last!=null)for(let y=yearOf(D.n0);y<=yearOf(D.last);y++)if(sum(D,dn(y+"-01-01"),dn(y+"-12-31")).kg)out.push(y);return out};
+function normLine(id,v,u,y,m,sm=1){const L=lastDay(),out=[];
+ for(let i=0;i<yrLen(y,u,sm);i++){const s=yrStart(y,i,u,sm),f=bucketEnd(s,u),e=s<=L?Math.min(f,L):f,x=norm3([1,2,3,4,5].map(k=>yrVal(id,v,m,...shift(s,e,u,k))));if(x!=null)out.push([i,x])}return out}
+// 자료가 시작되기 전에 출하가 시작된 년산(앞부분이 없음)은 다른 해와 견줄 수 없어 뺌
+const cropFull=(id,y,sm)=>sm===1||dn(`${y}-${p2(sm)}-01`)>=daily(id,"",true).n0-10;
+const yearsWith=(id,v,sm=1)=>{const D=daily(id,v),out=[];if(D.last!=null)for(let y=cropY(D.n0,sm);y<=cropY(D.last,sm);y++)if(cropFull(id,y,sm)&&sum(D,dn(`${y}-${p2(sm)}-01`),dn(`${y+1}-${p2(sm)}-01`)-1).kg)out.push(y);return out};
 
 /* ── 여러 화면 공통: 기간 하나 계산 ── */
 function bucketAt(D,s,u,cap){
