@@ -4,7 +4,7 @@ data/price/<품목>.json
   units: [{u: "10kg", kg: 10, rows: [[날짜, 중량kg, 금액원, {품종: [kg, 금액]}], ...]}, ...]  포장 단위(단량)별로 따로, 합치지 않음
   rows/box_kg/unit: 거래가 가장 많은 단위 (위젯·알림이 씀)
 data/price/meta.json
-data/price/_home-<등급 번호>.json: 홈 화면용 요약 (collect/home/build.mjs)
+data/price/_home-<등급 번호>.json: 홈 화면용 요약, _sum-<등급 번호>.json: 거래량·비교 화면용 요약 (collect/home/build.mjs)
 앱의 대시보드·차트·전년/평년 비교·아이폰 위젯·잠금화면 알림이 모두 이 파일을 씁니다.
 """
 import datetime as dt
@@ -20,11 +20,21 @@ KST = dt.timezone(dt.timedelta(hours=9))
 FRUITS = [("apple", "사과", 10), ("pear", "배", 15), ("grape", "포도", 2), ("peach", "복숭아", 4.5), ("mandarin", "감귤", 5), ("sweetpers", "단감", 10)]
 RULES = [(r"부사|후지", "후지"), (r"아오리|쓰가루", "쓰가루"), (r"미[안얀]마", "미얀마"), (r"샤인", "샤인머스캣"), (r"[캠켐]벨", "캠벨얼리"), (r"거봉", "거봉"),
          (r"신고", "신고"), (r"원황", "원황"), (r"조생", "조생"), (r"한라봉", "한라봉"), (r"레드향", "레드향"), (r"천혜향", "천혜향"), (r"황금향", "황금향"),
-         (r"시나노골드", "시나노골드"), (r"홍로", "홍로"), (r"감홍", "감홍"), (r"부유", "부유"), (r"태추", "태추")]
+         (r"시나노골드", "시나노골드"), (r"홍[로노]", "홍로"), (r"후[브부]락스", "후브락스"), (r"감홍", "감홍"), (r"부유", "부유"), (r"태추", "태추")]
+
+
+# 감귤만: 경매 결과의 '조생귤·조생온주·조생(감귤)'은 공사 가격표의 '온주', '유라조생'은 극조생.
+# 극조생을 조생으로 묶으면 끝물 가격에 조생 물량이 곱해지므로 반드시 먼저 가름
+MANDARIN = [(r"극조생|유라", "극조생"), (r"조생|온주", "온주")]
 
 
 def canon(name, fruit):
+    """가격표와 경매 결과의 품종 이름을 같은 이름으로. 고치면 index.html의 gvCanon도 같이 고치세요."""
     x = re.sub(rf"\(?{fruit}\)?", "", str(name or "")).replace(" ", "")
+    if fruit == "감귤":
+        for pat, nm in MANDARIN:
+            if re.search(pat, x):
+                return nm
     for pat, nm in RULES:
         if re.search(pat, x):
             return nm
@@ -123,13 +133,22 @@ def standard_prices(obs, vol, okv, recent):
     return out
 
 
+def collected_at():
+    """공사 가격을 마지막으로 받은 시각 (이 파일을 다시 만든 시각인 fetched_at과 다름)"""
+    try:
+        s = json.loads((ROOT / "data" / "status.json").read_text("utf-8"))
+        return s.get("garak_grade", {}).get("last_ok")
+    except Exception:
+        return None
+
+
 def main():
     """가격: 공사 '품목별등급별가격'(data36) 품종·단위·등급별 평균가 그대로.
     거래량(반입량): 공사 경매 자료(data12) 모든 등급 합 (공사 화면의 반입물량과 같은 값).
     rows: [날짜, kg, 금액, {품종: [kg, 금액]}] 에서 kg = 그 품종·단위 반입량, 금액 = 평균가 ÷ 단위kg × kg
     → 품종 하나는 공사 평균가와 똑같고, '전체'는 품종 평균가를 반입량으로 가중한 값."""
     OUT.mkdir(parents=True, exist_ok=True)
-    meta = {"fetched_at": dt.datetime.now(KST).isoformat(timespec="minutes"), "market": "서울 가락시장",
+    meta = {"fetched_at": dt.datetime.now(KST).isoformat(timespec="minutes"), "collected_at": collected_at(), "market": "서울 가락시장",
             "source": "서울시농수산식품공사 오픈데이터: 품목별등급별가격(도매시장법인거래) + 경매결과(반입량)",
             "grades": GRADE4, "grade_default": "상", "fruits": []}
     total, docs = 0, []

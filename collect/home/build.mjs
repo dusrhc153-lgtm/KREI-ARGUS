@@ -1,4 +1,4 @@
-/* 홈 화면이 읽는 작은 요약 data/price/_home-<등급 번호>.json 을 만듭니다. (collect/garak/to_price.py 가 끝에 부름)
+/* 홈 화면이 읽는 작은 요약 data/price/_home-<등급 번호>.json 과 거래량·비교 화면이 읽는 _sum-<등급 번호>.json 을 만듭니다. (collect/garak/to_price.py 가 끝에 부름)
    화면과 똑같은 계산(assets/calc.js)을 그대로 돌려서, 홈은 품목별 큰 파일을 받지 않아도 같은 숫자를 보여 줍니다.
    형식: {at: meta.json의 fetched_at, g: 등급, last: 마지막 날(날짜 번호), lastd,
           fruits: {품목: {u0: 기본 단위, vars: [최근 거래 많은 순 품종], vol: 관측 카드 반입량 전년 대비, recs: {품종: {단위: 이번 주 값}}, day·month: recs와 같은 모양의 일별·월별 값, def: {품종: 기본 단위}}}} */
@@ -43,6 +43,26 @@ const out = vm.runInContext(`{
     return JSON.stringify({ at: meta0.fetched_at, g, last: lastDay(), lastd: LASTD, fruits });
   });
 }`, ctx, { filename: "build.js" });
+
+// 거래량·비교 화면용: 기본 단위·전체 품종 값만. 품종이나 단위를 골랐으면 화면이 그 품목 파일을 받아 계산합니다
+const sums = vm.runInContext(`{
+  const R = (x, d) => x == null || !isFinite(x) ? null : +x.toFixed(d);
+  const slim = b => b && { s: b.s, e: b.e, partial: b.partial, p: R(b.p, 6), py: R(b.py, 6), pn: R(b.pn, 6), v: R(b.v, 1), vy: R(b.vy, 1), vn: R(b.vn, 1) };
+  meta0.grades.map(g => {
+    st.gsel = g; st.usel = {};
+    const cmp = {}, vol = {};
+    for (const id in docs) {
+      cmp[id] = {}; vol[id] = {};
+      for (const u of ["week", "month"]) cmp[id][u] = cmpSum(id, "", u).map(slim);
+      for (const u of ["day", "week", "month"]) {
+        const x = volSum(id, u), top = l => l.slice(0, 6).map(([k, v]) => [k, R(v, 1)]);
+        vol[id][u] = x && { bs: x.bs.map(b => { const { p, py, pn, ...r } = slim(b); return r; }), byU: top(x.byU), byV: top(x.byV) };
+      }
+    }
+    return JSON.stringify({ at: meta0.fetched_at, g, cmp, vol });
+  });
+}`, ctx, { filename: "build-sum.js" });
+sums.forEach((t, i) => writeFileSync(new URL(`data/price/_sum-${i}.json`, root), t));
 
 out.forEach((t, i) => writeFileSync(new URL(`data/price/_home-${i}.json`, root), t));
 console.log(`홈 요약 ${out.length}개(등급별) → ${fileURLToPath(new URL("data/price/", root))}, 가장 큰 파일 ${Math.max(...out.map(t => Buffer.byteLength(t))) >> 10}KB`);
