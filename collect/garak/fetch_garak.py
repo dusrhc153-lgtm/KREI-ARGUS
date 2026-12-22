@@ -333,6 +333,8 @@ def main():
         if (time.monotonic() - t0) / 60 > budget:
             print(f"시간 한도로 멈춤. 다음 실행 때 이어서 받습니다. (호출 {calls}회)")
             break
+        if backfill and d.weekday() == 6:
+            continue  # 일요일은 경매 없음 (하루 조회 횟수를 아낌)
         in_raw = d >= today - dt.timedelta(days=RAW_DAYS) and d <= today
         need = {}
         for fid, names in fruits.items():

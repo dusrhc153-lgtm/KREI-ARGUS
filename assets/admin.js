@@ -216,7 +216,7 @@
       <p class="eyebrow">기상청 계정을 새로 만들었다면 API허브에서 종관(ASOS) 일자료, 방재(AWS) 일자료, 방재(AWS) 매시자료를 활용신청해야 합니다.</p>`],
     ["GitHub 토큰이 만료됐을 때", `<ol class="steps"><li>${go("adConn", "API 관리")}의 <b>토큰 만드는 법</b>대로 새로 만듭니다.</li><li>토큰 칸에 넣고 <b>연결</b>을 누릅니다.</li></ol><p class="eyebrow">토큰이 만료돼도 자동 수집은 계속됩니다.</p>`],
     ["담당자가 바뀔 때", `<ul class="steps"><li>GitHub, 기상청, 가락시장 공사, 네이버 계정을 넘겨받습니다. GitHub 계정이 없어지면 사이트도 멈춥니다.</li><li>${go("adPwCard", "관리자 비밀번호")}를 새로 정합니다.</li><li>이전 담당자의 토큰을 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 목록</a>에서 지우고 새로 만듭니다.</li></ul>`],
-    ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 거래량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 거래량 채우기</dd></dl><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
+    ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 거래량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 거래량 채우기</dd></dl><p class="eyebrow">가락시장 공사 자료는 하루 1만 회까지 조회할 수 있고 자정에 다시 시작됩니다. 직접 채우기는 오후 3시 이후에 실행해야 그날 가격 수집이 밀리지 않습니다.</p><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
     ["하지 말아야 할 것", `<ul class="steps"><li>비밀번호, 인증키, 토큰을 저장소 파일에 적지 않습니다. 저장소는 누구나 볼 수 있습니다.</li><li>저장소를 지우거나 비공개로 바꾸지 않습니다. 사이트가 닫힐 수 있습니다.</li><li>저장소 이름을 바꾸면 사이트 주소도 바뀝니다.</li></ul>`],
   ];
   $("adGate").insertAdjacentHTML("afterend", `<div class="card" id="adGuide"><div class="eyebrow">처음 맡은 분께</div><h3 class="h3">운영 안내서</h3>${GUIDE.map(([t, h]) => `<details class="howto"><summary>${t}</summary>${h}</details>`).join("")}</div>`);

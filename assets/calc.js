@@ -72,10 +72,22 @@ function bucketEnd(s,u){
  if(u==="day")return s;if(u==="week")return s+6;
  const d=new Date(s*DAY);return Math.round(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/DAY)-1;
 }
+/* ── 명절: 해마다 날짜가 달라 52주 전과 비교하면 명절 앞 주와 평소 주가 짝지어짐 ── */
+const HOL={"설":["2020-01-25","2021-02-12","2022-02-01","2023-01-22","2024-02-10","2025-01-29","2026-02-17","2027-02-07","2028-01-27","2029-02-13","2030-02-03","2031-01-23","2032-02-11","2033-01-31","2034-02-19","2035-02-08"],"추석":["2020-10-01","2021-09-21","2022-09-10","2023-09-29","2024-09-17","2025-10-06","2026-09-25","2027-09-15","2028-10-03","2029-09-22","2030-09-12","2031-10-01","2032-09-19","2033-09-08","2034-09-27","2035-09-16"]}; // 양력 날짜. 2036년부터는 이어서 적어 주세요
+// 설은 5주 전부터 2주 뒤, 추석은 3주 전부터 1주 뒤까지면 그 명절. 주는 가운데 날(목요일)로 판단
+function holOf(a,u){if(u==="month")return null;const m=u==="week"?bucketStart(a,u)+3:a;
+ for(const n in HOL)for(const [i,h] of HOL[n].entries()){const r=m-dn(h);if(n==="설"?r>=-35&&r<=14:r>=-21&&r<=7)return{n,i}}return null}
+// k년 전 같은 명절까지의 날 수. 요일이 맞도록 7일 단위로 맞춤
+const holBack=(h,k)=>h.i<k?null:Math.round((dn(HOL[h.n][h.i])-dn(HOL[h.n][h.i-k]))/7)*7;
+// 비교할 과거까지의 날 수. 설은 명절끼리 맞추고, 추석은 수확기라 날짜(52주)로 두고 맞춘 값을 따로 보여 줌(holYoY)
+function back(a,u,k){const h=holOf(a,u);return(h?.n==="설"?holBack(h,k):null)??364*k}
+// 추석 앞뒤에만: 작년 추석에 맞춘 가격 전년비(%)
+function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;if(!o)return null;
+ const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.amt/q.kg):null}
 function shift(a,b,u,k){ // k년 전 같은 구간
  if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth();
   const s=Math.round(Date.UTC(y,m,1)/DAY);return[s,s+(b-a)];}
- const o=364*k+(u==="day"?0:0);return u==="day"?[a-o-3,b-o+3]:[a-o,b-o];
+ const o=back(a,u,k);return u==="day"?[a-o-3,b-o+3]:[a-o,b-o];
 }
 function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 평균)
  if(!S.kg)return{p:null,v:null};
@@ -94,7 +106,7 @@ function buckets(id,variety,u,count,all=false){
    out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
     ny:prevYears.filter(x=>x.p!=null).length});
    const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
-   addVol(B,D,u);
+   B.hol=holOf(s,u)?.n||null;B.hy=holYoY(D,B,u);addVol(B,D,u);
   }
   s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
  }
@@ -102,8 +114,8 @@ function buckets(id,variety,u,count,all=false){
 }
 function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
 // 반입량은 전년 같은 주와 비교. 전년에 장이 선 날 자료가 이번 주의 60%가 안 되면 아직 채우는 중으로 봄
-function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const c=sum(A,s,e),q=sum(A,s-364,e-364);
- return c.n&&q.n>=c.n*.6?{o:364,s,e,n:c.n,m:q.n}:null}
+function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const o=back(s,"week",1),c=sum(A,s,e),q=sum(A,s-o,e-o);
+ return c.n&&q.n>=c.n*.6?{o,s,e,n:c.n,m:q.n}:null}
 // 장이 선 날 수가 다를 수 있어 하루 평균으로 비교
 const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg,q=sum(V,B.s-B.o,B.e-B.o).kg;return q>0?pct(c/B.n,q/B.m):null};
 // 자료의 마지막 날: 품목을 일부만 받아도 같도록 홈 요약 값을 먼저 씀
