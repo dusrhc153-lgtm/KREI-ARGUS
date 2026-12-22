@@ -212,7 +212,7 @@
       <dt>꺼져 있음</dt><dd>스위치를 켜고 <b>설정 저장</b>을 누릅니다.</dd>
       <dt>그 밖의 실패</dt><dd>대부분 다음 수집 때 풀립니다. 급하면 ${go("adRuns", "수집 실행")}에서 지금 받습니다.</dd>
       <dt>마지막 실행이 이틀 넘게 그대로</dt><dd><a data-gh="/actions" target="_blank" rel="noopener">GitHub 작업 화면</a>에서 멈춘 작업을 골라 <b>Enable workflow</b>를 누릅니다.</dd></dl>`],
-    ["인증키 바꾸기", `<ol class="steps"><li>${go("adSecrets", "인증키")}의 <b>발급받는 곳</b>에서 새 키를 받습니다.</li><li>같은 칸에 붙여 넣고 <b>저장</b>을 누릅니다.</li><li>${go("adRuns", "수집 실행")}에서 확인합니다. 가락시장은 <b>공사 자료만</b>, 기상청은 <b>기상청 접속 확인</b>, 네이버는 <b>뉴스만</b>.</li><li>몇 분 뒤 새로고침해 자료원이 정상인지 봅니다.</li></ol>
+    ["인증키 바꾸기", `<ol class="steps"><li>${go("adSecrets", "인증키")}의 <b>발급받는 곳</b>에서 새 키를 받습니다.</li><li>같은 칸에 붙여 넣고 <b>저장</b>을 누릅니다.</li><li>${go("adRuns", "수집 실행")}에서 확인합니다. 가락시장은 <b>가격만</b>, 기상청은 <b>기상청 접속 확인</b>, 네이버는 <b>뉴스만</b>.</li><li>몇 분 뒤 새로고침해 자료원이 정상인지 봅니다.</li></ol>
       <p class="eyebrow">기상청 계정을 새로 만들었다면 API허브에서 종관(ASOS) 일자료, 방재(AWS) 일자료, 방재(AWS) 매시자료를 활용신청해야 합니다.</p>`],
     ["GitHub 토큰이 만료됐을 때", `<ol class="steps"><li>${go("adConn", "API 관리")}의 <b>토큰 만드는 법</b>대로 새로 만듭니다.</li><li>토큰 칸에 넣고 <b>연결</b>을 누릅니다.</li></ol><p class="eyebrow">토큰이 만료돼도 자동 수집은 계속됩니다.</p>`],
     ["담당자가 바뀔 때", `<ul class="steps"><li>GitHub, 기상청, 가락시장 공사, 네이버 계정을 넘겨받습니다. GitHub 계정이 없어지면 사이트도 멈춥니다.</li><li>${go("adPwCard", "관리자 비밀번호")}를 새로 정합니다.</li><li>이전 담당자의 토큰을 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 목록</a>에서 지우고 새로 만듭니다.</li></ul>`],
@@ -333,7 +333,7 @@
     document.querySelectorAll("#adKw input").forEach(i => { cfg.news.keywords[i.dataset.f] = i.value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 5); });
     const k = +$("adKeep").value, r = +$("adRecent").value;
     if (k) cfg.news.keep_days = Math.min(90, Math.max(3, k));
-    if (r) (cfg.price ??= {}).recent_days = Math.min(60, Math.max(3, r));
+    if (r) (cfg.garak_official ??= {}).recent_days = Math.min(30, Math.max(3, r));
   }
 
   function render() {
@@ -362,10 +362,10 @@
     }).join("");
     document.querySelectorAll("[data-run]").forEach(b => b.disabled = ro);
     $("adBackfillGo").disabled = ro; document.querySelectorAll("[data-wx]").forEach(b => b.disabled = ro);
-    if ($("adWxFrom")) $("adWxFrom").value ||= cfg?.weather?.backfill_from || "2015-01-01"; $("adBackfill").value ||= cfg?.price?.backfill_from || "2020-01-01";
+    if ($("adWxFrom")) $("adWxFrom").value ||= cfg?.weather?.backfill_from || "2015-01-01"; $("adBackfill").value ||= "2021-01-01";
     const kw = cfg?.news?.keywords || {};
     $("adKw").innerHTML = FRUITS.map(([id, name]) => `<label class="kw"><span><img src="${IMG(id)}" alt="" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">${name}</span><input data-f="${id}" value="${esc((kw[id] || []).join(", "))}"${ro ? " disabled" : ""} aria-label="${name} 뉴스 검색어"></label>`).join("");
-    $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.price?.recent_days || 14;
+    $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.garak_official?.recent_days || 7;
     $("adKeep").disabled = $("adRecent").disabled = ro;
     renderPush(); renderLock(); renderColor();
     $("arGo").disabled = ro; loadApps();
@@ -419,7 +419,8 @@
     if (w === "backfill" && !$("adWxFrom").value) return toast("시작일을 골라 주세요");
     try { await dispatch(inputs, "weather.yml"); } catch (e) { toast("실행 실패: " + e.message); }
   });
-  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); try { await dispatch({ only: "price", backfill: d }); } catch (e) { toast("실행 실패: " + e.message); } };
+  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); if (d < "2021-01-01") return toast("공사 자료는 2021년 1월 1일부터 있습니다"); // 가격과 거래량을 따로 채움(받은 날은 건너뜀). 상한은 매일 수집 몫의 하루 조회 한도를 남기려고 둠
+    try { for (const wf of ["garak-grade-backfill.yml", "garak-backfill.yml"]) await dispatch({ from: d, to: "", cap: "3000" }, wf); } catch (e) { toast("실행 실패: " + e.message); } };
   $("adPushReady").onclick = async e => { e.target.disabled = true; try { await pushReady(); } catch (err) { toast("준비 실패: " + err.message); e.target.disabled = false; } };
   $("adPushAdd").onclick = async () => { try { const n = await addPush($("adPushCode").value); $("adPushCode").value = ""; toast(`휴대폰을 등록했습니다 (${n})`); } catch (err) { toast("등록 실패: " + err.message); } };
   $("adPushTest").onclick = async () => { try { await dispatch({ only: "push", backfill: "" }); toast("알림을 보내는 중입니다. 1~2분 뒤 휴대폰을 보세요"); } catch (err) { toast("실패: " + err.message); } };

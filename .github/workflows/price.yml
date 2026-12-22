@@ -11,7 +11,7 @@ on:
         required: false
         default: ""
       only:
-        description: "all(가격+뉴스+공사) / price / news / garak(공사 경락가) / push(알림만)"
+        description: "all(가격+뉴스) / price(가격·거래량, 공사 자료) / news / garak(price와 같음) / push(알림만)"
         required: false
         default: "all"
 
@@ -43,14 +43,14 @@ jobs:
             python collect/price/fetch.py
           fi
       - name: 가락시장 공사 법인별 경락가 받기
-        if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' && github.event.inputs.only != 'price' }}
+        if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' }}
         continue-on-error: true
         env:
           GARAK_ID: ${{ secrets.GARAK_ID }}
           GARAK_PW: ${{ secrets.GARAK_PW }}
         run: python collect/garak/fetch_garak.py
       - name: 가락시장 품목별 등급별 가격 받기 (공사 가격정보와 같은 값)
-        if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' && github.event.inputs.only != 'price' }}
+        if: ${{ !cancelled() && github.event.inputs.only != 'news' && github.event.inputs.only != 'push' }}
         continue-on-error: true
         env:
           GARAK_ID: ${{ secrets.GARAK_ID }}

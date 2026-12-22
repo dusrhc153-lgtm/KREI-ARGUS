@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_garak as fg  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from status import record  # noqa: E402
+from status import config, record  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "gprice"
@@ -82,7 +82,7 @@ def main():
     today = dt.datetime.now(fg.KST).date()
     frm, to = os.environ.get("GARAK_FROM"), os.environ.get("GARAK_TO")
     backfill = bool(frm)
-    start = dt.date.fromisoformat(frm) if frm else today - dt.timedelta(days=int(os.environ.get("GARAK_DAYS") or 7))
+    start = dt.date.fromisoformat(frm) if frm else today - dt.timedelta(days=int(os.environ.get("GARAK_DAYS") or config().get("garak_official", {}).get("recent_days", 7)))
     end = dt.date.fromisoformat(to) if to else today
     only = [x for x in (os.environ.get("GARAK_FRUITS") or "").split(",") if x]
     fruits = {k: v for k, v in FRUITS.items() if not only or k in only}
