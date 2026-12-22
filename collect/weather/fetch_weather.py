@@ -73,12 +73,13 @@ def out_of_time():
     return time.time() - T0 > TIME_BUDGET
 
 
-DAILY_CAP = int(os.environ.get('KMA_DAILY_CAP', 21000))   # 기관회원 하루 30,000건의 70%
+DAILY_CAP = int(os.environ.get('KMA_DAILY_CAP', 27000))   # 기관회원 하루 30,000건의 90% (2026-12-22 요청)
+CAP_MARGIN = 750      # 한 묶음(30일×24시간 ≈ 720건)을 시작해도 한도를 넘지 않게 남겨 두는 여유
 CAP = {'prior': 0}                                        # 오늘(한국시간) 앞선 실행들이 쓴 호출 수
 
 
 def over_cap():
-    return CAP['prior'] + CALLS['n'] >= DAILY_CAP
+    return CAP['prior'] + CALLS['n'] + CAP_MARGIN > DAILY_CAP
 NOTES = []          # 상태에 남길 안내 (예: 활용신청 안 된 API)
 
 
