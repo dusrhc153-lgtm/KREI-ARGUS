@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
 <style>
-/* AI-ACES 프로그램의 시작 화면(둥근 인장, 청록 빛, 모눈, 훑는 선)을 따른 화면. 이 화면은 늘 어둡습니다. */
+/* AI-ACES 프로그램의 시작 화면(둥근 KREI 인장, 청록 빛, 모눈, 훑는 선)을 따른 화면. 이 화면은 늘 어둡습니다. */
 body{background:#040608}.appbar{--bg:#040608}
 #aces{--accent:#00d9b8;--card:#081110;--soft:#0c1917;--line:rgb(0 217 184/.2);--ink:#e8f4f0;--ink2:#c3d6d0;--mute:#8aa59e;--hud:rgb(0 217 184/.72);color:var(--ink);overflow-x:clip}
 .hero{position:relative;display:grid;place-items:center;align-content:center;overflow:hidden;padding:44px 20px 40px;min-height:calc(100svh - 125px - env(safe-area-inset-top))}
@@ -23,7 +23,7 @@ body{background:#040608}.appbar{--bg:#040608}
 .seal text{font-family:"Pretendard Variable",Pretendard,sans-serif}
 .ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:1056;filter:drop-shadow(0 0 6px rgb(0 217 184/.5))}
 .seal .abbr{fill:var(--accent);font-size:84px;font-weight:900;letter-spacing:-3px;filter:drop-shadow(0 0 12px rgb(0 217 184/.45))}
-.seal .arc{fill:var(--ink);font-weight:600}
+.seal .arc{fill:var(--ink);font-weight:700}
 .name{margin:clamp(16px,3vh,32px) 0 0;font-size:clamp(36px,5vw,60px);font-weight:800;line-height:1.1;letter-spacing:.14em;padding-left:.14em;color:var(--accent);text-shadow:0 0 18px rgb(0 217 184/.5)}
 .tag-en{margin:10px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-align:center}
 .tag-ko{margin:8px 0 0;font-size:clamp(15px,1.3vw,18px);font-weight:600;letter-spacing:.12em;color:var(--hud);text-align:center;word-break:keep-all}
@@ -91,10 +91,10 @@ body{background:#040608}.appbar{--bg:#040608}
   <dl class="hud r" aria-hidden="true"><div style="--i:0"><dt>PHOTO LIMIT</dt><dd>NONE</dd></div><div style="--i:1"><dt>WHITE BAL.</dt><dd>TRAY REF</dd></div><div style="--i:2"><dt>AUTOSAVE</dt><dd>100 / SET</dd></div><div style="--i:3"><dt>PLATFORM</dt><dd>WINDOWS</dd></div></dl>
   <div class="seal" aria-hidden="true"><svg viewBox="0 0 340 340">
    <circle class="ring" cx="170" cy="170" r="168"/><circle cx="170" cy="170" r="156" fill="none" stroke="rgb(0 217 184/.35)"/><circle cx="2" cy="170" r="3" fill="#00d9b8"/><circle cx="338" cy="170" r="3" fill="#00d9b8"/>
-   <defs><path id="arcT" d="M36 170A134 134 0 0 1 304 170"/><path id="arcB" d="M22 170A148 148 0 0 0 318 170"/></defs>
-   <text class="arc" font-size="17" letter-spacing="2.4"><textPath href="#arcT" startOffset="50%" text-anchor="middle">APPLE COLORATION ESTIMATION</textPath></text>
-   <text class="arc" font-size="19" letter-spacing="5"><textPath href="#arcB" startOffset="50%" text-anchor="middle">사과 착색률 일괄 분석</textPath></text>
-   <text class="abbr" x="168" y="198" text-anchor="middle">ACES</text></svg></div>
+   <defs><path id="arcT" d="M33 170A137 137 0 0 1 307 170"/><path id="arcB" d="M22 170A148 148 0 0 0 318 170"/></defs>
+   <text class="arc" font-size="17" letter-spacing="1.6"><textPath href="#arcT" startOffset="50%" text-anchor="middle">KOREA RURAL ECONOMIC INSTITUTE</textPath></text>
+   <text class="arc" font-size="19" letter-spacing="4.5"><textPath href="#arcB" startOffset="50%" text-anchor="middle">한국농촌경제연구원</textPath></text>
+   <text class="abbr" x="168" y="198" text-anchor="middle">KREI</text></svg></div>
   <h1 class="name">AI-ACES</h1><p class="tag-en">AI-based apple coloration estimation</p><p class="tag-ko">AI 기반 사과 착색률 분석 시스템</p>
   <div id="act"><p class="empty">불러오는 중…</p></div>
  </section>
