@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "price"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "data" / "widget.json"
-ALIAS = {"후지": "부사(후지)", "쓰가루": "아오리(쓰가루)"}
+ALIAS = {"후지": "부사(후지)", "쓰가루": "아오리(쓰가루)", "온주": "온주(조생)"}
 D = dt.date.fromisoformat
 
 

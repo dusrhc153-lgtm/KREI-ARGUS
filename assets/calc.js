@@ -125,3 +125,23 @@ function briefVol(id){
  const ks=Object.entries(vols).filter(([k,x])=>!["기타","수입","청","적"].includes(k)&&x>=tot*.002).sort((a,b)=>b[1]-a[1]).slice(0,8);
  return{wk,vs:ks.map(([k])=>({k,v:volChg(id,k,B)}))};
 }
+
+/* ── 여러 화면 공통: 기간 하나 계산 ── */
+function bucketAt(D,s,u,cap){
+ const end=Math.min(bucketEnd(s,u),cap);if(end<s)return null;
+ const c=sum(D,s,end);if(!c.kg)return{s,e:end,empty:true};
+ const v=val(c,u,false),pv=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,end,u,k);return val(sum(D,a,b),u,u==="day")});
+ return addVol({s,e:end,partial:bucketEnd(s,u)>cap&&cap>=lastDay(),p:v.p,v:v.v,py:pv[0].p,vy:pv[0].v,pn:normal(pv.map(x=>x.p)),vn:normal(pv.map(x=>x.v)),ny:pv.filter(x=>x.p!=null).length},D,u);
+}
+
+/* ── 거래량·비교 화면에 필요한 값 (화면과 요약 _sum-*.json이 함께 씀) ── */
+const CMPN=12,VOLN={day:30,week:26,month:24};
+function cmpStarts(u){const a=[];let s=bucketStart(lastDay(),u);for(let i=0;i<CMPN;i++){a.unshift(s);s=u==="month"?bucketStart(s-1,u):s-7}return a}
+const cmpSum=(id,v,u)=>cmpStarts(u).map(s=>{const b=bucketAt(daily(id,v),s,u,lastDay());return b&&!b.empty?b:null});
+function volSum(id,u){
+ const bs=buckets(id,"",u,VOLN[u],true),b=bs.at(-1);if(!b)return null;const bu={},byV={};
+ if(store[id]?.vol?.length){for(const r of store[id].vol){const n=dn(r[0]);if(n>=b.s&&n<=b.e){for(const [k,x] of Object.entries(r[2]||{}))byV[k]=(byV[k]||0)+x;for(const [k,x] of Object.entries(r[3]||{}))bu[k]=(bu[k]||0)+x}}}
+ else for(const t of unitsOf(id))for(const r of t.rows){const n=dn(r[0]);if(n>=b.s&&n<=b.e){bu[t.u]=(bu[t.u]||0)+r[1];for(const [k,x] of Object.entries(r[3]||{}))byV[k]=(byV[k]||0)+x[0]}}
+ const top=o=>Object.entries(o).filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]);
+ return{bs,byU:top(bu),byV:top(byV)};
+}
