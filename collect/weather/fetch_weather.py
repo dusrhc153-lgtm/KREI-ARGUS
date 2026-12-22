@@ -352,6 +352,15 @@ def main():
             log(f'AWS {obs}: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
         r = tryrows('awsh.php', {'tm': D + '1500', 'stn': 0})
         log(f'AWS 매시 15시: {len(r)}줄  예: {" ".join(r[0])[:120] if r else "-"}')
+        # 속도 올리기용 시험: 기간조회·일평균 요소가 되는지
+        D7 = ymd(end - dt.timedelta(days=6))
+        r = tryrows('sfc_aws_day.php', {'tm1': D7, 'tm2': D, 'obs': 'ta_max', 'stn': 0, 'disp': 0})
+        log(f'[시험] AWS 일자료 7일 기간조회: {len(r)}줄, 날짜 {len({t[0][:8] for t in r})}개')
+        for obs in ('ta_avg', 'hm_avg', 'ws_avg', 'ta', 'hm', 'ta_day', 'hm_min'):
+            r = tryrows('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})
+            log(f'[시험] AWS 일자료 obs={obs}: {len(r)}줄  예: {" ".join(r[0])[:100] if r else "-"}')
+        r = tryrows('awsh.php', {'tm1': D + '0100', 'tm2': D + '2400', 'stn': 0})
+        log(f'[시험] AWS 매시 기간(tm1~tm2): {len(r)}줄, 시각 {len({t[0] for t in r})}개')
         lab = {'kma_sfcdd3.php': 'ASOS 기간조회', 'kma_sfcdd.php': 'ASOS 일자료', 'sfc_aws_day.php': 'AWS 일자료', 'awsh.php': 'AWS 매시'}
         parts = [f'{lab[k]} {"활용신청 필요" if v is None else f"{v}줄"}' for k, v in ok.items()]
         n_asos = max(ok.get('kma_sfcdd3.php') or 0, ok.get('kma_sfcdd.php') or 0)
