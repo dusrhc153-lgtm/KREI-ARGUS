@@ -436,6 +436,29 @@ def main():
                 r = rows(kma(ep, params)); ok[ep] = len(r); return r
             except KmaDenied as e:
                 denied_note(ep, e); ok[ep] = None; return []
+        # 결측 표시 확인: 도움말에서 결측 설명, 한파일(2023-01-25) 값 분포
+        def vals(rs, i):
+            out = []
+            for t in rs:
+                try:
+                    out.append(float(t[i]))
+                except (IndexError, ValueError):
+                    pass
+            return out
+        for ep, prm in (('kma_sfcdd3.php', {'tm1': D, 'tm2': D}), ('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': 'ta_min'}), ('awsh.php', {'tm': D + '0600'})):
+            try:
+                tx = kma(ep, {**prm, 'stn': 0, 'help': 1})
+                hl = [l.strip() for l in tx.splitlines() if l.startswith('#') and ('결측' in l or '-9' in l or 'missing' in l.lower())]
+                log(f'[결측] {ep} 도움말: ' + (' | '.join(hl)[:400] or '언급 없음'))
+            except Exception as e:
+                log(f'[결측] {ep} 도움말 실패: {e}')
+        C = '20230125'
+        for ep, prm, i in (('kma_sfcdd3.php', {'tm1': C, 'tm2': C}, 13), ('sfc_aws_day.php', {'tm1': C, 'tm2': C, 'obs': 'ta_min'}, 5), ('awsh.php', {'tm': C + '0600'}, 2)):
+            try:
+                v = vals(rows(kma(ep, {**prm, 'stn': 0, 'disp': 0})), i)
+                log(f'[결측] {ep} {C} 기온 {len(v)}개: -9.0 정확히 {sum(x == -9 for x in v)}, -9 미만~-50 {sum(-50 <= x < -9 for x in v)}, -50 미만 {sum(x < -50 for x in v)} ({sorted(set(x for x in v if x < -50))[:5]}), -8.9~-9.1 근처 {sorted(x for x in v if -9.6 < x < -8.4)[:12]}')
+            except Exception as e:
+                log(f'[결측] {ep} 실패: {e}')
         for ep, prm in (('kma_sfcdd3.php', {'tm1': D, 'tm2': D}), ('kma_sfcdd.php', {'tm': D})):
             r = tryrows(ep, {**prm, 'stn': 0, 'disp': 0})
             log(f'{ep} {D}: {len(r)}줄, 열 {len(r[0]) if r else 0}개')
