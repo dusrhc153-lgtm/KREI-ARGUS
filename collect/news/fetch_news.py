@@ -14,6 +14,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -70,10 +72,31 @@ def ok(row: dict, must: list[str], fid: str | None = None) -> bool:
         return False
     return True
 PER_FRUIT = 12
+SIMILAR = 0.35  # 제목이 이만큼 겹치면 같은 소식으로 봄
 
 
 def clean(s: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def words(title: str) -> set[str]:
+    """제목을 비교용 두 글자 조각으로 (띄어쓰기·조사가 달라도 겹치도록)"""
+    return {w[i:i + 2] for w in re.findall(r"[가-힣A-Za-z0-9]+", title) for i in range(len(w) - 1)}
+
+
+def drop_similar(rows: list[dict], fid: str) -> list[dict]:
+    """같은 행사·보도자료를 여러 매체가 쓴 기사는 가장 최근 것 하나만. rows는 최신순"""
+    common = set().union(*(words(m) for m in TOPICS[fid]["must"]))
+    keep = []
+    for r in rows:
+        w, at = words(r["t"]) - common, dt.datetime.fromisoformat(r["at"])
+        if not any(len(w & w2) >= SIMILAR * min(len(w), len(w2)) and len(w & w2) >= 4 and abs((at2 - at).days) <= 4 for w2, at2 in keep_words(keep, common)):
+            keep.append(r)
+    return keep
+
+
+def keep_words(rows, common):
+    return [(words(r["t"]) - common, dt.datetime.fromisoformat(r["at"])) for r in rows]
 
 
 def search(q: str, cid: str, sec: str) -> list[dict]:
@@ -166,14 +189,18 @@ def main():
         for it in old.get("items", {}).get(fid, []):
             if not ok(it, t["must"], fid):
                 continue
-            if "news.google.com" in (it.get("u") or "") and fixes[0] < 80:
-                fixes[0] += 1
-                it["u"] = google_real_url(it["u"]) or it["u"]
             rows.append(it)
             seen.add(re.sub(r"\W", "", it["t"])[:30])
         for q, (ename, fn) in [(q, e) for q in t["q"] for e in engines]:
             try:
-                got = fn(q)
+                time.sleep(2)  # 잇달아 부르면 구글이 막음(429)
+                try:
+                    got = fn(q)
+                except urllib.error.HTTPError as e:
+                    if e.code != 429:
+                        raise
+                    time.sleep(30)
+                    got = fn(q)
             except Exception as e:  # 한 검색어가 실패해도 나머지는 계속
                 print(f"{fid} '{q}' {ename} 실패: {e}")
                 fails.append(f"{ename} {q}: {e}")
@@ -188,12 +215,14 @@ def main():
                 link = it.get("originallink") or it.get("link")
                 row = {"t": title, "d": desc[:160], "u": link, "n": it.get("link"), "s": it.get("press") or source_of(link), "at": d.isoformat(timespec="minutes")}
                 if ok(row, t["must"], fid):
-                    if "news.google.com" in (row["u"] or ""):
-                        row["u"] = google_real_url(row["u"]) or row["u"]
                     rows.append(row)
         rows = [r for r in rows if dt.datetime.fromisoformat(r["at"]) >= cutoff]
         rows.sort(key=lambda r: r["at"], reverse=True)
-        out[fid] = rows[:PER_FRUIT]
+        out[fid] = drop_similar(rows, fid)[:PER_FRUIT]
+        for r in out[fid]:  # 보여 줄 기사만 원래 주소로 바꿈 (구글 요청을 줄임)
+            if "news.google.com" in (r.get("u") or "") and fixes[0] < 80:
+                fixes[0] += 1
+                r["u"] = google_real_url(r["u"]) or r["u"]
         print(f"{fid}: {len(out[fid])}건")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     n = sum(len(v) for v in out.values())

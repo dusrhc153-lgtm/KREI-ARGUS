@@ -41,6 +41,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .items label{display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--soft);cursor:pointer;font-size:14px;font-weight:500}
 .items label:has(input:checked){background:var(--accent-soft)}
 .items label.dis{opacity:.4}
+.more-items{display:none}
+@media(max-width:640px){
+ .items{grid-template-columns:1fr 1fr}
+ .items.fold label:not(:has(input:checked)):nth-child(n+7){display:none} /* 폰: 고른 항목과 앞 6개만 */
+ .more-items{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:12px;background:var(--soft);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+}
 .items label small{color:var(--mute);font-size:11px;margin-left:auto}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -114,7 +120,8 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
     <!-- 항목·기간 -->
     <section class="card">
       <h2>항목</h2>
-      <div class="items" id="items"></div>
+      <div class="items fold" id="items"></div>
+      <button type="button" class="more-items" id="itemsMore" aria-expanded="false" aria-controls="items">항목 모두 보기</button>
       <h3>기간</h3>
       <div class="row">
         <input type="date" id="from"> <span>~</span> <input type="date" id="to">
@@ -553,6 +560,7 @@ $('#stList').addEventListener('change', e => {
   else state.st = state.st.filter(x=>x!==k);
   renderChips(); renderItems();
 });
+$('#itemsMore').onclick = e => { const open = !$('#items').classList.toggle('fold'); e.target.textContent = open ? '접기' : '항목 모두 보기'; e.target.setAttribute('aria-expanded', open); };
 $('#items').addEventListener('change', e => { const k = e.target.value; state.items = e.target.checked ? [...state.items.filter(x=>x!==k), k].sort((a,b)=>Object.keys(ITEMS).indexOf(a)-Object.keys(ITEMS).indexOf(b)) : state.items.filter(x=>x!==k); });
 $('#stSearch').addEventListener('input', renderStations);
 ['#from','#to'].forEach(id => $(id).addEventListener('change', () => { state.range='custom'; state.from=$('#from').value; state.to=$('#to').value; renderRange(); }));
