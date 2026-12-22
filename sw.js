@@ -1,5 +1,5 @@
 /* 오프라인에서도 마지막으로 본 화면과 자료를 보여 줍니다. 앱 화면을 고치면 VERSION을 올리세요. */
-const VERSION = "fd-v57";
+const VERSION = "fd-v58";
 const SHELL = ["./", "index.html", "weather.html", "apps.html", "color.html", "forecast.html", "assets/colormap.js", "assets/vendor/korea-map.json", "config/apps.json", "assets/calc.js", "assets/nav.js", "assets/nav.css", "assets/argus.js", "assets/argus.css", "assets/argus-mark.svg", "assets/admin.js", "assets/lock.js", "config/lock.json", "assets/sealbox.js", "assets/vendor/nacl-fast.min.js", "manifest.webmanifest", "assets/fruits/apple.png", "assets/fruits/pear.png", "assets/fruits/grape.png", "assets/fruits/peach.png", "assets/fruits/mandarin.png", "assets/fruits/sweetpers.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))).catch(() => {})).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
