@@ -316,6 +316,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div id="volList" class="stackv" style="max-width:none"></div>
 </main>
 <main class="page view stackv" id="v-compare" hidden>
+ <div class="seg dtab cmptab" role="group" aria-label="비교 종류"><button type="button" data-t="compare" aria-pressed="true">품목 비교</button><button type="button" data-t="holiday" aria-pressed="false">명절 비교</button></div>
  <div class="card">
   <div class="eyebrow" id="cmpDate">품목 비교</div>
   <h2>6개 품목 한눈에 비교</h2>
@@ -329,6 +330,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><div class="eyebrow" id="heatWhen"></div><h3 class="h3">흐름</h3><div class="scroll"><table class="heat" id="heat"></table></div></div>
 </main>
 <main class="page view stackv" id="v-holiday" hidden>
+ <div class="seg dtab cmptab" role="group" aria-label="비교 종류"><button type="button" data-t="compare" aria-pressed="false">품목 비교</button><button type="button" data-t="holiday" aria-pressed="true">명절 비교</button></div>
  <div class="card">
   <div class="eyebrow" id="hoNext"></div>
   <h2>명절 비교</h2>
@@ -1214,6 +1216,7 @@ async function route(){
 }
 $("waitAgain").onclick=route;
 $("dTab").onclick=e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.t};
+document.querySelectorAll(".cmptab").forEach(x=>x.onclick=e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.t});
 addEventListener("hashchange",route);
 
 // 옆으로 넘기는 줄(품목·품종 등): 화살표 버튼 + 보이는 스크롤 바 + 마우스 휠로 옆으로
