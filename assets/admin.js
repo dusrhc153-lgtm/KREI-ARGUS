@@ -1,4 +1,5 @@
 /* 관리자 화면: 자료원 상태·켜기/끄기, 인증키(GitHub Secrets), 수집 실행, 검색어 설정.
+   관리자 비밀번호 잠금(assets/lock.js)과 앱 파일 암호화 배포도 여기서 합니다.
    비밀 값은 이 파일·저장소·브라우저 어디에도 저장하지 않습니다. GitHub 토큰만 원하면 이 기기에 기억합니다. */
 {
   const { FRUITS, IMG, esc, toast, isSample } = window.FD;
@@ -27,7 +28,7 @@
     del(k) { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) {} },
   };
   async function gh(path, opt = {}) {
-    const r = await fetch(API + path, { ...opt, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+    const r = await fetch(API + path, { cache: "no-store", ...opt, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
     if (!r.ok) { let m = ""; try { m = (await r.json()).message; } catch (e) {} throw new Error(`${r.status} ${m || r.statusText}`); }
     const t = r.status === 204 ? "" : await r.text();
     return t ? JSON.parse(t) : null;
@@ -145,33 +146,111 @@
         : '<p class="eyebrow">알림 받는 휴대폰이 아직 없습니다</p>');
     $("adPushReady").disabled = !on || ready; $("adPushAdd").disabled = !on || !ready; $("adPushTest").disabled = !on || !ready || !devs.length;
   }
-  /* 앱 배포 (GitHub Releases) */
+  /* 여러 파일을 커밋 하나로 저장합니다. 수집 작업이 먼저 커밋했으면 최신 내용으로 다시 만듭니다.
+     build(read, readBytes) → [{path, text | bytes | remove:true}] */
+  async function commitFiles(message, build) {
+    for (let n = 0; ; n++) {
+      const head = (await gh(`/repos/${repo}/git/ref/heads/${info.default_branch}`)).object.sha;
+      const base = (await gh(`/repos/${repo}/git/commits/${head}`)).tree.sha;
+      // 1MB가 넘는 파일은 contents로 못 읽어, 폴더 목록에서 번호를 찾아 blob으로 읽습니다
+      const readBytes = async p => { const i = p.lastIndexOf("/"), f = (await gh(`/repos/${repo}/contents/${p.slice(0, i).split("/").map(encodeURIComponent).join("/")}?ref=${head}`)).find(x => x.name === p.slice(i + 1)); if (!f) throw new Error("저장소에 파일이 없습니다: " + p); return window.FDLock.unb64((await gh(`/repos/${repo}/git/blobs/${f.sha}`)).content); };
+      const read = async p => JSON.parse(new TextDecoder().decode(await readBytes(p)));
+      const tree = [];
+      for (const f of await build(read, readBytes)) {
+        if (f.remove) { tree.push({ path: f.path, mode: "100644", type: "blob", sha: null }); continue; }
+        const blob = await gh(`/repos/${repo}/git/blobs`, { method: "POST", body: JSON.stringify({ encoding: "base64", content: f.bytes ? window.FDLock.b64(f.bytes) : b64u(f.text) }) });
+        tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      const t = await gh(`/repos/${repo}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: base, tree }) });
+      const c = await gh(`/repos/${repo}/git/commits`, { method: "POST", body: JSON.stringify({ message, tree: t.sha, parents: [head] }) });
+      try { await gh(`/repos/${repo}/git/refs/heads/${info.default_branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.sha, force: false }) }); return; }
+      catch (e) { if (n >= 3 || !/^(409|422)/.test(e.message)) throw e; }
+    }
+  }
+  const json = o => JSON.stringify(o, null, 1) + "\n";
+  const canWrite = () => !!(info?.permissions?.admin || info?.permissions?.push);
+
+  /* 관리자 비밀번호 */
+  let opened = false, forgot = false, lockSet = false;
+  const view = $("v-admin");
+  view.insertAdjacentHTML("afterbegin", `<div class="card gate" id="adGate"><div class="eyebrow">관리자 전용</div><h2>관리자 메뉴가 잠겨 있습니다</h2>
+    <form id="adGateForm" class="field"><input type="text" name="username" value="admin" autocomplete="username" hidden><label class="inp"><span>관리자 비밀번호</span><input id="adGatePw" type="password" autocomplete="current-password" required></label>
+    <div class="btns"><button class="btn primary" type="submit">열기</button><button class="btn" type="button" id="adForgot">비밀번호를 잊었어요</button></div></form>
+    <div class="eyebrow" id="adGateMsg" role="alert"></div></div>`);
+  $("adConn").closest(".card").id = "adConnCard";
+  $("adConnCard").insertAdjacentHTML("afterend", `<div class="card" id="adPwCard"><div class="eyebrow">잠금</div><h3 class="h3">관리자 비밀번호</h3>
+    <p class="eyebrow" id="adPwState" style="margin:0 0 8px"></p>
+    <form id="adPwForm"><input type="text" name="username" value="admin" autocomplete="username" hidden><div class="two"><label class="inp"><span>새 비밀번호 (12자 이상)</span><input id="adPw1" type="password" autocomplete="new-password"></label><label class="inp"><span>한 번 더</span><input id="adPw2" type="password" autocomplete="new-password"></label></div>
+    <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 잠그기</button></div></form>
+    <div class="eyebrow" id="adPwMsg" role="status"></div>
+    <details class="howto"><summary>무엇이 잠기나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 길고 다른 곳에 쓰지 않는 비밀번호로 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일을 새 비밀번호로 다시 잠급니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일을 다시 올려야 합니다.</li></ul></details></div>`);
+  function renderLock() {
+    view.classList.toggle("unlocked", opened); view.classList.toggle("forgot", !opened && forgot);
+    $("adGateMsg").textContent = !opened && forgot ? "아래에 GitHub 토큰을 넣고 연결하면 비밀번호를 새로 정할 수 있습니다." : "";
+    $("adPwState").textContent = !lockSet ? "아직 비밀번호가 없습니다. 지금은 누구나 이 메뉴를 볼 수 있습니다." : window.FDLock.key ? "설정됨 · 앱 내려받기와 이 메뉴가 잠겨 있습니다." : "설정됨 · 잊은 비밀번호로 잠근 앱 파일은 새 비밀번호를 정한 뒤 다시 올려야 합니다.";
+    $("adPwGo").disabled = !connected() || !canWrite(); $("adLockNow").disabled = !lockSet;
+    if (!connected()) $("adPwMsg").textContent = "비밀번호를 정하려면 먼저 위에서 GitHub에 연결해 주세요.";
+    else if (!canWrite()) $("adPwMsg").textContent = "이 토큰에는 쓰기 권한이 없습니다.";
+    else if (/먼저 위에서|쓰기 권한/.test($("adPwMsg").textContent)) $("adPwMsg").textContent = "";
+  }
+  async function setPassword(pw) {
+    const K = window.FDLock, next = await K.create(pw), stale = [];
+    await commitFiles("관리자 비밀번호 설정, 앱 파일 다시 잠금", async (read, readBytes) => {
+      stale.length = 0;
+      const cur = await read("config/lock.json"), apps = await read("config/apps.json"), out = [];
+      if (cur.set && K.key && cur.kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
+      if (cur.set && !K.key && !forgot) throw new Error("이미 비밀번호가 있습니다. 새로고침한 뒤 비밀번호로 열어 주세요");
+      for (const a of apps.apps) for (const v of a.versions || []) {
+        const name = v.name || v.file.split("/").pop();
+        if (v.kid && (v.kid !== cur.kid || !K.key)) { stale.push(`${a.name} ${v.version}`); continue; }
+        const raw = await readBytes(v.file), plain = v.kid ? await K.open(K.key, raw, name) : raw;
+        const path = `downloads/${a.id}/${name}.${next.lock.kid}.enc`;
+        out.push({ path, bytes: await K.seal(next.key, plain, name) }, { path: v.file, remove: true });
+        Object.assign(v, { file: path, name, size: plain.length, kid: next.lock.kid });
+      }
+      return [...out, { path: "config/apps.json", text: json(apps) }, { path: "config/lock.json", text: json(next.lock) }];
+    });
+    next.use(); lockSet = opened = true; forgot = false;
+    return stale;
+  }
+
+  /* 앱 배포: 비밀번호로 암호화해 downloads/ 에 커밋 */
   let APPS = null;
+  const MAXMB = 50;
   async function loadApps() {
-    if (!APPS) { try { APPS = (await (await fetch("config/apps.json", { cache: "no-cache" })).json()).apps; } catch (e) { APPS = []; } }
-    $("arApp").innerHTML = APPS.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.platform)})</option>`).join("");
-    if (!connected()) { $("arList").innerHTML = ""; return; }
     try {
-      const rel = await gh(`/repos/${repo}/releases?per_page=20`);
-      $("arList").innerHTML = rel.length ? rel.map(r => `<div class="sec"><div class="h"><span><b>${esc(r.name || r.tag_name)}</b>${r.prerelease ? " <span class=\"eyebrow\">시험판</span>" : ""}</span><span class="eyebrow">${esc((r.published_at || "").slice(0, 10))} · 파일 ${r.assets.length}개 · <a href="${esc(r.html_url)}" target="_blank" rel="noopener">GitHub에서 보기</a></span></div></div>`).join("") : '<p class="eyebrow">아직 올린 버전이 없습니다</p>';
-    } catch (e) { $("arList").innerHTML = `<p class="eyebrow">버전 목록을 못 읽었습니다: ${esc(e.message)}</p>`; }
+      if (connected()) APPS = JSON.parse(u64((await gh(`/repos/${repo}/contents/config/apps.json`)).content)).apps;
+      else if (!APPS) APPS = (await (await fetch("config/apps.json", { cache: "no-cache" })).json()).apps;
+    } catch (e) { APPS ??= []; }
+    const was = $("arApp").value;
+    $("arApp").innerHTML = APPS.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.platform)})</option>`).join("");
+    if (was) $("arApp").value = was;
+    $("arList").innerHTML = APPS.flatMap(a => (a.versions || []).map(v => `<div class="sec"><div class="h"><span><b>${esc(a.name)} ${esc(v.version)}</b>${v.pre ? ' <span class="eyebrow">시험판</span>' : ""}</span><span class="eyebrow">${esc(v.date)} · ${!v.kid ? "잠기지 않음" : v.kid === window.FDLock.kid ? "잠김" : "예전 비밀번호로 잠김, 다시 올려 주세요"}</span></div></div>`)).join("") || '<p class="eyebrow">아직 올린 버전이 없습니다</p>';
   }
   async function release() {
-    const a = APPS.find(x => x.id === $("arApp").value), ver = $("arVer").value.trim().replace(/^v/i, ""), file = $("arFile").files[0];
-    if (!a || !/^[\w.-]+$/.test(ver)) return toast("버전을 1.0.0 처럼 넣어 주세요");
+    const K = window.FDLock, id = $("arApp").value, ver = $("arVer").value.trim().replace(/^v/i, ""), file = $("arFile").files[0];
+    if (!lockSet || !K.key) return toast("먼저 위에서 관리자 비밀번호를 설정해 주세요");
+    if (!id || !/^[\w-]+(\.[\w-]+)*$/.test(ver)) return toast("버전을 1.0.0 처럼 넣어 주세요");
     if (!file) return toast("올릴 파일을 골라 주세요");
-    const tag = a.tag_prefix + ver, msg = t => $("arMsg").textContent = t;
-    msg("버전 만드는 중…");
-    const r = await gh(`/repos/${repo}/releases`, { method: "POST", body: JSON.stringify({ tag_name: tag, target_commitish: info.default_branch, name: `${a.name} ${ver}`, body: $("arNotes").value.trim(), prerelease: $("arPre").checked }) });
-    msg(`파일 올리는 중… (${(file.size / 1e6).toFixed(1)}MB)`);
-    const safe = `${a.id}-${ver}${(file.name.match(/\.[a-z0-9]+$/i) || [".apk"])[0]}`;
-    try {
-      const u = await fetch(`https://uploads.github.com/repos/${repo}/releases/${r.id}/assets?name=${encodeURIComponent(safe)}`, { method: "POST", headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": file.type || "application/octet-stream" }, body: file });
-      if (!u.ok) throw new Error(u.status + " " + ((await u.json().catch(() => ({}))).message || ""));
-      msg(""); toast(`${a.name} ${ver} 올렸습니다`); $("arVer").value = ""; $("arNotes").value = ""; $("arFile").value = "";
-    } catch (e) {
-      msg(""); $("arMsg").innerHTML = `버전은 만들었지만 파일 올리기가 막혔습니다(${esc(e.message)}). <a href="${esc(r.html_url.replace("/tag/", "/edit/"))}" target="_blank" rel="noopener">GitHub 편집 화면</a>에서 파일을 끌어다 놓고 Update를 눌러 주세요.`;
-    }
+    if (file.size > MAXMB * 1e6) return toast(`파일은 ${MAXMB}MB까지 올릴 수 있습니다`);
+    $("arMsg").textContent = `암호화해서 올리는 중… (${(file.size / 1e6).toFixed(1)}MB)`;
+    const plain = new Uint8Array(await file.arrayBuffer()), name = `${id}-${ver}${(file.name.match(/\.[a-z0-9]+$/i) || [".zip"])[0]}`;
+    const path = `downloads/${id}/${name}.${K.kid}.enc`, bytes = await K.seal(K.key, plain, name);
+    const notes = $("arNotes").value.trim(), pre = $("arPre").checked;
+    let label = "";
+    await commitFiles(`앱 배포: ${id} ${ver}`, async read => {
+      const cur = await read("config/lock.json"), apps = await read("config/apps.json"), a = apps.apps.find(x => x.id === id);
+      if (cur.kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
+      if (!a) throw new Error("앱 목록에 없는 앱입니다");
+      const old = (a.versions ??= []).find(v => v.version === ver), out = [];
+      if (old && old.kid === K.kid) throw new Error(`${ver} 버전이 이미 있습니다. 버전 번호를 올려 주세요`);
+      if (old && old.file !== path) out.push({ path: old.file, remove: true });
+      const v = { version: ver, date: new Date().toLocaleDateString("sv-SE"), file: path, name, size: plain.length, kid: K.kid, notes: notes || old?.notes || "", ...(pre ? { pre: true } : {}) };
+      a.versions = [v, ...a.versions.filter(x => x !== old)]; label = `${a.name} ${ver}`;
+      return [...out, { path, bytes }, { path: "config/apps.json", text: json(apps) }];
+    });
+    $("arMsg").textContent = "올렸습니다. 1~2분 뒤 내려받기 페이지에 나옵니다."; toast(`${label} 올렸습니다`);
+    $("arVer").value = ""; $("arNotes").value = ""; $("arFile").value = "";
     loadApps();
   }
   function readForm() {
@@ -214,12 +293,31 @@
     $("adKw").innerHTML = FRUITS.map(([id, name]) => `<label class="kw"><span><img src="${IMG(id)}" alt="" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">${name}</span><input data-f="${id}" value="${esc((kw[id] || []).join(", "))}"${ro ? " disabled" : ""} aria-label="${name} 뉴스 검색어"></label>`).join("");
     $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.price?.recent_days || 14;
     $("adKeep").disabled = $("adRecent").disabled = ro;
-    renderPush();
+    renderPush(); renderLock();
     $("arGo").disabled = ro; loadApps();
   }
 
   /* 이벤트 */
   $("adConnect").onclick = connect;
+  $("adGateForm").onsubmit = async e => {
+    e.preventDefault(); const b = e.submitter || $("adGateForm").querySelector("[type=submit]"), m = $("adGateMsg"); b.disabled = true; m.textContent = "확인하는 중…";
+    try {
+      if (await window.FDLock.unlock($("adGatePw").value)) { $("adGatePw").value = ""; await enter(); }
+      else { m.textContent = "비밀번호가 맞지 않습니다. 방금 바꿨다면 1~2분 뒤에 다시 해 주세요."; $("adGatePw").select(); }
+    } catch (err) { m.textContent = err.message; }
+    b.disabled = false;
+  };
+  $("adForgot").onclick = () => { forgot = true; token = ""; info = null; $("adToken").value = ""; render(); $("adToken").focus(); };
+  $("adLockNow").onclick = () => { window.FDLock.forget(); opened = forgot = false; token = ""; info = null; secretsSet = null; $("adToken").value = ""; render(); scrollTo(0, 0); };
+  $("adPwForm").onsubmit = async e => {
+    e.preventDefault(); const p = $("adPw1").value, m = $("adPwMsg"), bad = window.FDLock.weak(p) || (p !== $("adPw2").value ? "두 칸의 비밀번호가 다릅니다" : "");
+    if (bad) { m.textContent = bad; return; }
+    $("adPwGo").disabled = true; m.textContent = "앱 파일을 새 비밀번호로 잠그는 중…";
+    try {
+      const stale = await setPassword(p); $("adPw1").value = $("adPw2").value = ""; render();
+      m.textContent = "저장했습니다. 1~2분 뒤부터 사이트에 적용됩니다." + (stale.length ? ` 다시 올려야 하는 파일: ${stale.join(", ")}` : "");
+    } catch (err) { m.textContent = "저장 실패: " + err.message; $("adPwGo").disabled = false; }
+  };
   $("adLogout").onclick = () => { store.del(TK); token = ""; info = null; secretsSet = null; $("adToken").value = ""; $("adRuns").innerHTML = '<p class="eyebrow">연결하면 보입니다</p>'; render(); toast("연결을 끊고 이 기기의 토큰을 지웠습니다"); };
   $("v-admin").addEventListener("change", e => { if (e.target.matches("[data-src], #adKw input, #adKeep, #adRecent")) { dirty = true; $("adCfgMsg").textContent = "저장하지 않은 변경이 있습니다"; } });
   $("adSaveCfg").onclick = async () => { try { await saveConfig(); toast("설정을 저장했습니다"); } catch (e) { toast("저장 실패: " + e.message); } };
@@ -268,7 +366,11 @@
     async removePush(code) { if (!(await ensure())) return false; return removePush(code); },
     async addPush(code) { if (!(await ensure())) return false; await addPush(code); return true; },
   };
+  async function needLock() {
+    if (!window.FDLock) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lock.js"; s.onload = ok; s.onerror = () => no(new Error("잠금 화면을 불러오지 못했습니다")); document.head.append(s); });
+  }
   async function ensure() {
+      await needLock();
       if (!connected()) {
         const t = store.get(TK), r = store.get(RP) || guessRepo();
         if (!t || !r) return false;
@@ -279,10 +381,20 @@
   }
   Object.assign(window.FDAdmin, {
     async show() {
-      if (!$("adRepo").value) $("adRepo").value = store.get(RP) || guessRepo();
-      const t = store.get(TK); if (t && !$("adToken").value) { $("adToken").value = t; $("adRemember").checked = (() => { try { return !!localStorage.getItem(TK); } catch (e) { return false; } })(); }
-      await loadPublic(); render();
-      if (t && !connected() && $("adRepo").value) connect();
+      if (opened) return enter();
+      try {
+        await needLock();
+        lockSet = !!(await window.FDLock.load()).set;
+        if (!lockSet || await window.FDLock.resume()) return enter();
+      } catch (e) { $("adGateMsg").textContent = e.message; return; } // 잠금 정보를 못 읽으면 열지 않습니다
+      if (!forgot) $("adGatePw").focus();
     },
   });
+  async function enter() {
+    opened = true; forgot = false;
+    if (!$("adRepo").value) $("adRepo").value = store.get(RP) || guessRepo();
+    const t = store.get(TK); if (t && !$("adToken").value) { $("adToken").value = t; $("adRemember").checked = (() => { try { return !!localStorage.getItem(TK); } catch (e) { return false; } })(); }
+    await loadPublic(); render();
+    if (t && !connected() && $("adRepo").value) connect();
+  }
 }
