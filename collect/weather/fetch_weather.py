@@ -452,6 +452,13 @@ def main():
                 log(f'[결측] {ep} 도움말: ' + (' | '.join(hl)[:400] or '언급 없음'))
             except Exception as e:
                 log(f'[결측] {ep} 도움말 실패: {e}')
+        try:
+            rs = rows(kma('kma_sfcdd3.php', {'tm1': '20230101', 'tm2': '20230131', 'stn': 0, 'disp': 0}))
+            for i, nm in ((10, 'TA_AVG'), (11, 'TA_MAX'), (13, 'TA_MIN'), (15, 'TD'), (16, 'TS'), (17, 'TG_MIN'), (18, 'HM_AVG'), (32, 'SS_DAY'), (38, 'RN_DAY')):
+                v = vals(rs, i)
+                log(f'[결측] ASOS 2023-01 {nm} {len(v)}개: -9.0 {sum(x == -9 for x in v)}, -8.9 {sum(x == -8.9 for x in v)}, -9.1 {sum(x == -9.1 for x in v)}, -99 {sum(x == -99 for x in v)}, -50 미만 {sorted(set(x for x in v if x < -50))[:4]}')
+        except Exception as e:
+            log(f'[결측] ASOS 한 달 실패: {e}')
         C = '20230125'
         for ep, prm, i in (('kma_sfcdd3.php', {'tm1': C, 'tm2': C}, 13), ('sfc_aws_day.php', {'tm1': C, 'tm2': C, 'obs': 'ta_min'}, 5), ('awsh.php', {'tm': C + '0600'}, 2)):
             try:
