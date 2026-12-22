@@ -4,7 +4,7 @@
      파일 주소를 직접 열어도 암호문만 받아집니다.
    - 열쇠는 이 탭(sessionStorage)에만 있고 탭을 닫으면 사라집니다. */
 {
-  const SS = "fd-lock-key", ITER = 600000, MIN = 12;
+  const SS = "fd-lock-key", ITER = 600000, MIN = 6;
   const enc = new TextEncoder(), dec = new TextDecoder(), CHECK = "KREI-FAIOS lock v1";
   const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0));
@@ -60,8 +60,6 @@
   function forget() { key = null; keyKid = ""; try { sessionStorage.removeItem(SS); } catch (e) {} }
   function weak(pw) {
     if ([...pw].length < MIN) return `비밀번호는 ${MIN}자 이상으로 정해 주세요`;
-    if (new Set(pw).size < 6) return "같은 글자가 너무 많습니다. 다른 글자를 섞어 주세요";
-    if (/^\d+$/.test(pw)) return "숫자만으로는 쉽게 뚫립니다. 글자를 섞어 주세요";
     return "";
   }
   window.FDLock = {
