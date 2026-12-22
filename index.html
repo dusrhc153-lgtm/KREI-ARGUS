@@ -250,7 +250,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="chiprow" id="grpBar" role="group" aria-label="그룹"></div>
   <div class="tiles" id="cards"></div>
   <div class="card"><div class="news" id="newsHome"></div></div>
-  <p class="sample" id="sampleBar" hidden>지금 보이는 숫자는 예시입니다. 서울 가락시장 공사 자료가 수집되면 실제 숫자로 바뀝니다.</p>
+  <p class="sample" id="sampleBar" hidden>지금 보이는 숫자는 예시입니다.</p>
  </div>
 </main>
 <main class="page layout view" id="v-price" hidden>
@@ -287,9 +287,9 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="gkhead" id="gkHead"></div>
    <div class="seg" id="gkTab" role="tablist" style="margin:12px 0 6px"><button type="button" data-g="corp" aria-pressed="true">법인</button><button type="button" data-g="sangi" aria-pressed="false">산지</button><button type="button" data-g="var" aria-pressed="false">품종</button></div>
    <div id="gkList"></div>
-   <p class="eyebrow" style="margin:8px 0 0">위쪽 큰 가격은 공사의 <b>등급별 가격표</b>, 여기는 경매 기록에 적힌 <b>경매 등급</b> 기준입니다. 등급을 나누는 방법이 달라 같은 '상'이라도 값이 다릅니다. 6개 청과법인 경락 건으로 계산하며, 가격은 고른 무게 단위 한 상자 값(경락가 × 수량 합 ÷ 수량 합), kg당 값은 금액 ÷ 중량.</p>
+   <p class="eyebrow" style="margin:8px 0 0">위 가격은 공사 가격표, 여기는 경매 등급 기준이라 같은 '상'이라도 값이 다릅니다.</p>
   </div>
-  <a class="card adminlink" href="#auction" id="axGo"><span><b>경매 결과</b><span class="eyebrow">법인·산지·등급별 경락 한 건 한 건은 자료 화면에서 봅니다</span></span><span aria-hidden="true">›</span></a>
+  <a class="card adminlink" href="#auction" id="axGo"><span><b>경매 결과</b><span class="eyebrow">경락 한 건씩 보기</span></span><span aria-hidden="true">›</span></a>
   <div class="card"><div class="eyebrow" id="newsWhen">최신 뉴스</div><h2 style="font-size:18px" id="newsTitle">뉴스</h2><div class="news" id="newsFruit"></div></div>
   <div class="card">
    <details id="tblBox"><summary>기간별 표 · 내려받기</summary>
@@ -297,14 +297,12 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
     <div class="scroll"><table id="tbl"></table></div>
    </details>
   </div>
-  <p class="foot" style="padding:0 4px">가락시장 정산 기준 · 원/kg 거래량 가중 평균. 계산 방법은 <a href="#about">정보</a> 화면에 있습니다.</p>
  </div>
 </main>
 <main class="page view stackv" id="v-volume" hidden>
  <div class="card">
   <div class="eyebrow" id="volDate">거래량</div>
   <h2>품목별 거래량</h2>
-  <p class="eyebrow" style="margin:0" id="volNote">그날 경매된 물량을 모두 더한 값(톤)입니다. 등급이나 무게 단위로 거르지 않습니다.</p>
   <div class="ctl"><div class="seg" role="group" aria-label="기간 단위" id="vUnit"><button type="button" data-u="day">일별</button><button type="button" data-u="week">주별</button><button type="button" data-u="month">월별</button></div></div>
  </div>
  <div id="volList" class="stackv" style="max-width:none"></div>
@@ -313,7 +311,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card">
   <div class="eyebrow" id="cmpDate">품목 비교</div>
   <h2>6개 품목 한눈에 비교</h2>
-  <p class="eyebrow" style="margin:0">빨강은 비싸거나 많음, 파랑은 싸거나 적음. 칸을 누르면 그 품목으로 갑니다.</p>
+  <p class="eyebrow" style="margin:0">빨강은 높음, 파랑은 낮음</p>
   <div class="ctl">
    <div class="seg" role="group" aria-label="비교 기준" id="cmpMetric"><button type="button" data-m="pn" aria-pressed="true">가격 평년비</button><button type="button" data-m="py" aria-pressed="false">가격 전년비</button><button type="button" data-m="vy" aria-pressed="false">거래량 전년비</button></div>
    <div class="seg" role="group" aria-label="기간 단위" id="cmpUnit"><button type="button" data-u="week" aria-pressed="true">주별</button><button type="button" data-u="month" aria-pressed="false">월별</button></div>
@@ -327,7 +325,6 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="stackv" id="dDown">
  <div class="card">
   <h2>자료 내려받기</h2>
-  <p class="eyebrow" style="margin:0 0 6px">엑셀에서 바로 열리는 CSV 파일(UTF-8)로 받습니다.</p>
   <div class="field"><div class="flabel">품목</div><div class="fchips" id="dFruits" role="group" aria-label="품목"></div></div>
   <div class="field"><div class="flabel">단위</div><div class="seg" role="group" aria-label="단위" id="dUnit"><button type="button" data-u="day" aria-pressed="false">일별</button><button type="button" data-u="week" aria-pressed="true">주별</button><button type="button" data-u="month" aria-pressed="false">월별</button></div></div>
   <div class="field"><div class="flabel">기간</div>
@@ -339,7 +336,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="btns"><button class="btn primary" id="dGo" type="button">CSV 내려받기</button><button class="btn" id="dCopy" type="button">복사해서 엑셀에 붙여넣기</button></div>
   <div class="eyebrow" id="dCount"></div>
  </div>
- <div class="card"><h3 class="h3">미리보기</h3><p class="eyebrow" style="margin:0 0 8px">앞 20줄</p><div class="scroll"><table id="dPrev"></table></div></div>
+ <div class="card"><h3 class="h3">미리보기 <small class="eyebrow">앞 20줄</small></h3><div class="scroll"><table id="dPrev"></table></div></div>
  </div>
  <div class="card" id="axCard" hidden>
   <div class="eyebrow" id="axWhen">서울 가락시장 · 경매 결과</div>
@@ -347,23 +344,22 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="pick" style="margin:10px 0 12px"><div class="chiprow" id="axFruit" role="group" aria-label="품목"></div><div class="chiprow" id="axDays" role="group" aria-label="날짜"></div><div class="chiprow" id="axVar" role="group" aria-label="품종"></div><div class="chiprow" id="axUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="axGrade" role="group" aria-label="등급"></div></div>
   <div class="scroll" style="max-height:560px;overflow:auto"><table class="ax" id="axTbl"></table></div>
   <div class="btns" style="margin-top:10px"><button class="btn primary" id="axCsv" type="button">이 날 경매 결과 CSV</button></div>
-  <p class="eyebrow" style="margin:8px 0 0">서울시농수산식품공사 오픈데이터 경락 건 그대로(모든 등급). 경락은 단위(한 상자)당 값입니다. 최근 약 두 달만 보관합니다.</p>
+  <p class="eyebrow" style="margin:8px 0 0">경락은 한 상자 값입니다. 최근 두 달 자료만 있습니다.</p>
  </div>
 </main>
 <main class="page view stackv" id="v-about" hidden>
- <div class="card"><div class="watch about"><button class="eye" type="button" data-argus></button><div><h2>KREI ARGUS</h2><p><b>과일관측 통합정보시스템</b></p><p>백 개의 눈을 가진 아르고스처럼 가격, 거래량, 기상, 뉴스를 한곳에서 살핍니다.</p><p class="eyebrow">한국농촌경제연구원 과일관측팀</p><button class="btn sm" id="introAgain" type="button">인트로 다시 보기</button></div></div><div class="eyebrow">자료 상태</div><h2 id="abState">불러오는 중…</h2><div id="abFruits"></div></div>
+ <div class="card"><div class="watch about"><button class="eye" type="button" data-argus></button><div><h2>KREI ARGUS</h2><p><b>과일관측 통합정보시스템</b></p><p class="eyebrow">한국농촌경제연구원 과일관측팀</p><button class="btn sm" id="introAgain" type="button">인트로 다시 보기</button></div></div><div class="eyebrow">자료 상태</div><h2 id="abState">불러오는 중…</h2><div id="abFruits"></div></div>
  <div class="card"><h3 class="h3">휴대폰에 앱으로 설치</h3>
-  <ol class="steps"><li><b>iPhone</b> 사파리로 이 주소를 열고 아래 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬으로 열고 오른쪽 위 ⋮ → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></li><li>홈 화면 아이콘으로 열면 주소창 없이 앱처럼 열리고, 인터넷이 끊겨도 마지막 자료가 보입니다.</li></ol></div>
- <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯 · 품목과 내용 켜기·끄기</span></span><span aria-hidden="true">›</span></a>
+  <ol class="steps"><li><b>iPhone</b> 사파리 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬 ⋮ → <b>홈 화면에 추가</b></li></ol></div>
+ <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">계산 방법</h3>
-  <ul class="steps"><li><b>가격</b> 서울시농수산식품공사가 발표하는 품목별 등급별 가격(특·상·보통·하)의 평균가입니다. 처음에는 '상'이 보이고 시세 화면에서 바꿀 수 있습니다. '전체' 품종과 주·월 가격은 품종별 물량으로 가중 평균합니다.</li><li><b>법인·산지별 가격</b> 시세 화면 아래쪽 값은 경매 기록에 적힌 등급으로 계산해 위쪽 가격과 다릅니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량(톤)입니다. 아직 받지 않은 지난 기간은 –로 나옵니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일의 하루 평균, 주별은 52주 전 같은 주, 월별은 작년 같은 달. 진행 중인 주·달은 같은 날 수만큼만 비교합니다.</li><li><b>평년</b> 지난 5년 같은 기간 중 가장 높은 해와 낮은 해를 뺀 3년 평균(5년이 안 되면 있는 해의 평균).</li><li><b>상자</b> 무게 단위마다 값이 달라 합치지 않고, 고른 단위 한 상자의 값으로 보여 줍니다.</li><li>거래량은 경매 결과 그대로라 '수입'으로 적힌 포도도 들어 있습니다.</li></ul></div>
- <a class="card adminlink" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">API 인증키, 자료원 켜기·끄기, 수집 실행</span></span><span aria-hidden="true">›</span></a>
+  <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. '전체'와 주·월 값은 물량으로 가중 평균합니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 작년 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
+ <a class="card adminlink" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">인증키, 수집, 앱 배포</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">자료 출처</h3>
-  <ul class="steps"><li>가격·거래량: 서울특별시농수산식품공사 오픈데이터 법인별 경락가(서울 가락시장 6개 청과법인: 서울·농협·중앙·동부팜·한국·대아). 다른 시장 자료는 쓰지 않습니다.</li><li>과일 뉴스: 구글 뉴스(필요하면 네이버 뉴스 검색도). 기사 제목과 링크만 보여 주고, 누르면 원래 언론사 기사로 갑니다.</li><li>과일 아이콘: Microsoft Fluent Emoji(MIT 라이선스), 배·단감은 이를 바탕으로 다듬음</li></ul></div>
+  <ul class="steps"><li>가격·거래량: 서울시농수산식품공사 오픈데이터 (가락시장 6개 청과법인)</li><li>뉴스: 구글 뉴스, 네이버 뉴스</li><li>과일 아이콘: Microsoft Fluent Emoji(MIT 라이선스). 배·단감은 고쳐 씀</li></ul></div>
 </main>
 <main class="page view stackv" id="v-lock" hidden>
  <div class="card"><div class="eyebrow">갤럭시 · 아이폰</div><h2>잠금화면</h2>
-  <p class="eyebrow" style="margin:4px 0 12px">여기서 켜고 끈 품목과 내용이 그대로 잠금화면 알림(갤럭시)과 위젯(아이폰)에 나옵니다.</p>
   <div class="lockprev" aria-label="잠금화면 미리보기"><div class="lpclock" id="lpClock">7:00</div><div class="lpnote"><div class="lph"><img src="assets/icon-192.png" alt=""><b>KREI ARGUS</b><span>지금</span></div><b id="lpTitle"></b><div id="lpBody"></div></div></div>
  </div>
  <div class="card"><h3 class="h3">알림 (이 휴대폰)</h3>
@@ -376,12 +372,12 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="lkrow"><span>평년 대비</span><label class="sw"><input type="checkbox" data-field="pn" aria-label="평년 대비"><span></span></label></div>
   <div class="lkrow"><span>거래량</span><label class="sw"><input type="checkbox" data-field="vol" aria-label="거래량"><span></span></label></div>
   <div id="pushMsg" class="eyebrow" style="margin-top:10px"></div>
-  <div id="pushCodeBox" hidden><p class="eyebrow" style="margin:8px 0 4px">이 휴대폰은 관리자 연결이 안 돼 있어 설정을 바로 저장하지 못했습니다. 코드를 복사해 PC의 <b>관리자 메뉴 → 휴대폰 알림</b>에 붙여 넣어 주세요. (이 휴대폰에서 관리자 메뉴에 한 번 연결해 두면 앞으로는 스위치만 누르면 바로 저장됩니다.)</p>
+  <div id="pushCodeBox" hidden><p class="eyebrow" style="margin:8px 0 4px">아직 저장되지 않았습니다. 코드를 복사해 PC의 <b>관리자 메뉴 → 휴대폰 알림</b>에 붙여 넣어 주세요.</p>
    <textarea id="pushCode" readonly rows="3" style="width:100%;box-sizing:border-box;font:12px/1.4 monospace;border:1px solid #e5e8eb;border-radius:12px;padding:10px;background:#f9fafb"></textarea>
    <div class="btns"><button class="btn" type="button" id="pushCopy">코드 복사</button></div></div>
  </div>
  <div class="card"><h3 class="h3">품목</h3>
-  <p class="eyebrow" style="margin:0 0 8px">켜진 순서대로 나옵니다. 잠금화면 위젯은 앞의 3개, 알림은 6개까지.</p>
+  <p class="eyebrow" style="margin:0 0 8px">켠 순서대로 위젯은 3개, 알림은 6개까지 나옵니다.</p>
   <div class="chiprow" id="lkFill"></div>
   <div id="lkItems"></div>
  </div>
@@ -389,17 +385,17 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <ol class="steps"><li>App Store에서 무료 앱 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a>을 설치합니다.</li>
   <li><b>스크립트 복사</b> → Scriptable 열고 오른쪽 위 <b>+</b> → 붙여 넣기 → 제목을 <b>과수 시세</b>로 바꾸고 Done.</li>
   <li>잠금화면을 길게 눌러 사용자화 → 시계 아래 칸 → <b>Scriptable</b>. 홈 화면도 길게 눌러 + → Scriptable.</li>
-  <li>위젯을 눌러 Script는 과수 시세, Parameter에는 <b>설정값 복사</b>한 값을 붙여 넣습니다. 위 품목 스위치를 바꾸면 설정값도 바뀝니다.</li></ol>
+  <li>위젯을 눌러 Script는 과수 시세, Parameter에는 <b>설정값 복사</b>한 값을 붙여 넣습니다. 품목을 바꾸면 다시 복사해 넣습니다.</li></ol>
   <div class="btns" style="margin:10px 0"><button class="btn primary" type="button" id="wgScript">스크립트 복사</button><button class="btn" type="button" id="wgParam">설정값 복사</button></div>
   <input id="wgOut" readonly style="width:100%;box-sizing:border-box;border:1px solid #e5e8eb;border-radius:12px;padding:11px 12px;font:inherit;background:#f9fafb;color:inherit" aria-label="위젯 설정값">
  </div>
- <p class="foot" style="padding:0 4px">알림과 위젯은 같은 요약 자료(매일 수집한 가락시장 이번 주 평균)를 씁니다. 아이폰도 iOS 16.4 이상, 홈 화면에 추가한 앱에서는 알림을 받을 수 있습니다. 갤럭시에서 잠금화면에 내용이 안 보이면 설정 → 잠금화면 → 알림 → 내용 표시를 켜 주세요.</p>
+ <p class="foot" style="padding:0 4px">갤럭시 잠금화면에 내용이 안 보이면 설정 → 잠금화면 → 알림 → 내용 표시를 켜 주세요.</p>
 </main>
 <main class="page view stackv" id="v-admin" hidden>
  <div class="card">
   <div class="eyebrow">관리자</div>
   <h2>API 관리</h2>
-  <p class="eyebrow" style="margin:0">인증키는 이 화면에서 암호화되어 GitHub 비밀 보관함(Secrets)으로 바로 들어갑니다. 앱 파일이나 이 기기에는 남지 않고, 저장한 뒤에는 누구도 다시 읽을 수 없습니다(바꾸기만 가능).</p>
+  <p class="eyebrow" style="margin:0">인증키는 암호화해 저장하며, 저장한 뒤에는 볼 수 없고 바꾸기만 됩니다.</p>
   <div class="field">
    <div class="two"><label class="inp"><span>저장소 (아이디/이름)</span><input id="adRepo" autocomplete="off" placeholder="예: myid/fruit-dashboard"></label>
    <label class="inp"><span>GitHub 토큰</span><input id="adToken" type="password" autocomplete="off" placeholder="github_pat_…"></label></div>
@@ -413,17 +409,17 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="btns"><button class="btn primary" id="adSaveCfg" type="button" disabled>설정 저장</button><span class="eyebrow" id="adCfgMsg"></span></div></div>
  <div class="card"><div class="eyebrow">GitHub 비밀 보관함</div><h3 class="h3">인증키</h3><div id="adSecrets"></div></div>
  <div class="card"><div class="eyebrow">휴대폰 알림</div><h3 class="h3">매일 아침 시세 알림</h3>
-  <p class="eyebrow" style="margin:0 0 8px">처음 한 번 <b>알림 준비</b>를 누르면 알림용 키가 만들어져 비밀 보관함에 들어갑니다. 그다음 각 휴대폰에서 <a href="#about">정보 → 잠금화면에 시세 띄우기</a>의 <b>알림 받기</b>를 누릅니다. 매일 07시에 보냅니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">처음 한 번 <b>알림 준비</b>를 누른 뒤, 휴대폰마다 <a href="#lock">잠금화면 설정</a>에서 <b>매일 시세 알림</b>을 켭니다.</p>
   <div id="adPush"><p class="eyebrow">연결하면 보입니다</p></div>
   <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:10px"></textarea></label>
   <div class="btns"><button class="btn primary" id="adPushReady" type="button" disabled>알림 준비</button><button class="btn" id="adPushAdd" type="button" disabled>코드로 기기 추가</button><button class="btn" id="adPushTest" type="button" disabled>지금 알림 보내기</button></div></div>
  <div class="card"><div class="eyebrow">착색률 지도</div><h3 class="h3">분석 결과 올리기</h3>
-  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">착색률 지도</a>가 그 결과로 바뀝니다. 지도는 누구나 볼 수 있습니다. 엑셀은 이 기기에서만 읽고, 시·도와 시·군별 평균과 사진 수만 올립니다. 사진 이름, 주소, 좌표는 올라가지 않습니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">착색률 지도</a>가 바뀝니다. 지도는 누구나 볼 수 있고, 지역별 평균과 사진 수만 올라갑니다.</p>
   <label class="inp"><span>AI-ACES 엑셀 (xlsx)</span><input type="file" id="cmFile" accept=".xlsx"></label>
   <div id="cmPreview" role="status"></div>
   <div class="btns"><button class="btn primary" id="cmGo" type="button" disabled>지도에 올리기</button><span class="eyebrow" id="cmMsg" role="status"></span></div></div>
  <div class="card"><div class="eyebrow">앱 배포</div><h3 class="h3">새 버전 올리기</h3>
-  <p class="eyebrow" style="margin:0 0 8px">관리자 비밀번호로 암호화해 올리고, 1~2분 뒤 <a href="apps.html">앱 내려받기</a> 페이지에 최신판으로 나옵니다. 50MB까지. 앱 목록은 config/apps.json에 있습니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">비밀번호로 잠가 올리며, 1~2분 뒤 <a href="apps.html">앱 내려받기</a>에 나옵니다. 50MB까지.</p>
   <div class="two"><label class="inp"><span>앱</span><select class="sel" id="arApp"></select></label><label class="inp"><span>버전</span><input id="arVer" placeholder="예: 1.0.0" autocomplete="off"></label></div>
   <label class="inp"><span>바뀐 점 (내려받기 페이지에 그대로 나옵니다)</span><textarea id="arNotes" rows="3" style="font:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:10px"></textarea></label>
   <label class="inp"><span>파일 (zip, apk 등)</span><input type="file" id="arFile"></label>
@@ -451,7 +447,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="flabel" style="margin-top:12px">이 그룹에 넣을 품목·품종 <span class="eyebrow">누르면 넣고 빼기</span></div>
   <div id="itemPick"></div>
   <details style="margin-top:12px"><summary>다른 기기·동료와 나누기</summary>
-   <p class="eyebrow">즐겨찾기와 그룹은 이 기기에 저장됩니다. 코드를 복사해 다른 휴대폰·PC에 붙여 넣으면 똑같이 옮겨집니다.</p>
+   <p class="eyebrow">코드를 복사해 다른 기기에 붙여 넣으면 똑같이 옮겨집니다.</p>
    <div class="btns"><button class="btn" id="grpCopy" type="button">내 그룹 코드 복사</button></div>
    <label class="inp"><span>받은 코드 붙여넣기</span><textarea id="grpCode" rows="3" style="font:inherit;font-size:14px;border:0;border-radius:12px;background:var(--soft);padding:10px;color:var(--ink)"></textarea></label>
    <div class="btns"><button class="btn primary" id="grpImport" type="button">가져오기 (합치기)</button></div>
@@ -612,7 +608,7 @@ function renderList(){
  $("cards").innerHTML=items.length?items.map(tile).join(""):`<div class="tile empty">${st.grp==="fav"?"아직 즐겨찾기가 없습니다. 시세 화면 오른쪽 위 ☆를 누르면 여기에 모입니다.":"이 그룹은 비어 있습니다. 그룹 편집에서 품목·품종을 넣어 주세요."}</div>`;
  const latest=FRUITS.map(([id,name])=>[name,homeRec(id,"",st.unit)]).filter(x=>x[1]);
  const last=Math.max(...latest.map(x=>x[1].e));
- if(isFinite(last)){const d=ds(last);$("listDate").textContent=`${+d.slice(5,7)}월 ${+d.slice(8)}일까지 · ${{day:"마지막 거래일 하루",week:"이번 주 평균",month:"이번 달 평균"}[st.unit]} · 서울 가락시장${sample?"":" "+gradeTxt()} 기준`}
+ if(isFinite(last)){const d=ds(last);$("listDate").textContent=`${+d.slice(5,7)}월 ${+d.slice(8)}일까지 · ${{day:"마지막 거래일 하루",week:"이번 주 평균",month:"이번 달 평균"}[st.unit]} · 가락시장${sample?"":" "+gradeTxt()}`}
  renderBrief();
 }
 /* ── ARGUS 이번 주 관측: 글이 품목별로 넘어가며 품종별 가격 상승·하락, 반입량 증가·감소를 보여 줌 ── */
@@ -990,7 +986,7 @@ const unb64url=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"==
 async function adminApi(){if(!window.FDAdmin)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="assets/admin.js";s.onload=ok;s.onerror=no;document.body.append(s)});return window.FDAdmin}
 async function pushSubscribe(quiet){
  const m=t=>$("pushMsg").textContent=t,fail=t=>{m(t);LK.on=false;save();renderLock()};
- if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return fail(/iPhone|iPad/.test(navigator.userAgent)?"아이폰은 사파리 공유 → 홈 화면에 추가한 앱에서 열어야 알림을 켤 수 있습니다. 아래 위젯은 지금도 됩니다.":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 삼성 인터넷으로 열어 주세요.");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return fail(/iPhone|iPad/.test(navigator.userAgent)?"아이폰 알림은 홈 화면에 추가한 앱에서만 켤 수 있습니다(iOS 16.4 이상).":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 삼성 인터넷으로 열어 주세요.");
  if(!location.hostname.endsWith("github.io"))return fail("알림은 앱 주소(github.io)에서만 켤 수 있습니다.");
  let vp=null;try{vp=(await (await fetch("config/sources.json",{cache:"no-cache"})).json()).push?.vapid_public}catch(e){}
  if(!vp)return fail("아직 알림 준비 전입니다. 관리자 메뉴 → 휴대폰 알림에서 '알림 준비'를 먼저 눌러 주세요.");
@@ -1010,7 +1006,7 @@ async function pushOff(){const code=localStorage.getItem("fd-push");
  try{const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
  let removed=false;if(code)try{removed=await (await adminApi()).removePush(code)}catch(e){}
  localStorage.removeItem("fd-push");LK.on=false;save();renderLock();$("pushCodeBox").hidden=true;
- $("pushMsg").textContent=removed?"이 휴대폰의 알림을 껐습니다.":"이 휴대폰의 알림을 껐습니다. (관리자 메뉴의 기기 목록에서도 지워 두면 깔끔합니다)"}
+ $("pushMsg").textContent=removed?"이 휴대폰의 알림을 껐습니다.":"이 휴대폰의 알림을 껐습니다."}
 $("wgParam").onclick=()=>copyText($("wgOut").value,$("wgOut").value?"설정값을 복사했습니다":"빈 값: 6개 품목 전체가 나옵니다");
 let wgSrc=null;function loadWg(){if(wgSrc==null)fetch("widget/krei-widget.js",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>wgSrc=t).catch(()=>{})}
 $("wgScript").onclick=()=>{if(wgSrc)copyText(wgSrc,"스크립트를 복사했습니다");else location.href="widget/krei-widget.js"};
@@ -1043,7 +1039,7 @@ function renderNews(){
   if(v){const k=[v,vname];list.sort((a,b)=>(k.some(x=>(b.t+b.d).includes(x))-k.some(x=>(a.t+a.d).includes(x)))||b.at.localeCompare(a.at))}
   $("newsWhen").textContent=`최신 뉴스 · ${esc((NEWS.fetched_at||"").slice(5,16).replace("T"," "))} 기준`;
   $("newsFruit").innerHTML=(list.slice(0,5).map(n=>item(n,id,v&&[v,vname].some(x=>(n.t+n.d).includes(x))?vname:"")).join("")||`<p class="empty">최근 30일 기사가 없습니다.</p>`)+`<a class="more" href="${naverUrl(q)}" target="_blank" rel="noopener">네이버 뉴스에서 더 보기 ›</a>`}
- else{$("newsWhen").textContent="최신 뉴스";$("newsFruit").innerHTML=`<p class="empty">뉴스 수집이 한 번 돌면 이 품목의 최신 기사가 여기에 모입니다. 지금은 아래 버튼으로 네이버 뉴스 최신순 검색 결과를 바로 엽니다.</p><a class="more" href="${naverUrl(q)}" target="_blank" rel="noopener">네이버에서 "${esc(q)}" 최신 뉴스 보기 ›</a>`}
+ else{$("newsWhen").textContent="최신 뉴스";$("newsFruit").innerHTML=`<p class="empty">아직 모은 기사가 없습니다.</p><a class="more" href="${naverUrl(q)}" target="_blank" rel="noopener">네이버에서 "${esc(q)}" 최신 뉴스 보기 ›</a>`}
 }
 
 /* ── 관리자 (필요할 때만 불러옴) ── */
@@ -1063,7 +1059,7 @@ function shareRows(list,tot){const mx=list[0]?.[1]||1;return list.slice(0,6).map
 function renderVolume(){
  const u=st.vu,word={day:"일",week:"주",month:"달"}[u],_=0;
  document.querySelectorAll("#vUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
- const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 서울 가락시장 · 모든 등급·포장 단위 합친 전체 물량`:"거래량";
+ const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 모든 등급과 무게 단위 합계`:"거래량";
  $("volList").innerHTML=FRUITS.map(([id,name])=>{const S=store[id]||!SUM?volSum(id,u):SUM.vol[id]?.[u],bs=S?.bs||[],b=bs.at(-1),prev=bs.at(-2);
   if(!b)return`<div class="card vcard"><div class="vtop"><img src="${IMG(id)}" alt=""><div class="t"><b>${name}</b><div class="eyebrow">거래 자료 없음</div></div></div></div>`;
   const byU=S.byU,lv=S.byV.map(([k,x])=>[vn(k),x,VIMG(id,k)]);
