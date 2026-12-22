@@ -4,7 +4,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 홈, `#fruit-apple` 등 품목별 시세, `#compare` 6개 품목 비교, `#data` 자료 내려받기(CSV), `#auction` 경매 결과, `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
+| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 홈, `#fruit-apple` 등 품목별 시세, `#compare` 6개 품목 비교, `#holiday` 설·추석 앞뒤 기간을 연도끼리 비교(명절 날짜는 `assets/calc.js`의 `HOL`, 2035년까지), `#data` 자료 내려받기(CSV), `#auction` 경매 결과, `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
 | `forecast.html` | 가격 예측 화면 자리 (준비 중) |
 | `weather.html` | 기상 화면 (기상 담당) |
 | `color.html`, `assets/colormap.js` | 사과 착색률 지도(전국 → 시·군)와 시·군 TOP 10. 누구나 볼 수 있음. 자료는 `data/color/map.json` |

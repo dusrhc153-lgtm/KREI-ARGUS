@@ -108,6 +108,14 @@ summary::-webkit-details-marker{display:none}
 .heat td.nm{cursor:default;text-align:left;padding-right:6px;min-width:0;white-space:nowrap}
 .heat td.nm img{width:26px;height:26px;vertical-align:middle;margin-right:6px}
 .heat td.na{background:var(--soft);color:var(--mute);font-weight:400}
+.hoset{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px}
+.hostep{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.hostep button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;background:var(--soft);text-align:center;font-size:20px;line-height:44px}
+.hostep button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hostep input{width:56px;min-height:44px;border:0;border-radius:12px;background:var(--soft);text-align:center;font-size:16px;font-weight:700;appearance:textfield;-moz-appearance:textfield}
+.hostep input::-webkit-inner-spin-button{appearance:none;margin:0}
+#hoWhen{word-break:keep-all}#hoSpan .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+#hoTbl tbody tr{cursor:pointer}#hoTbl tr.on td{background:var(--accent-soft)}#hoTbl small{display:block;color:var(--mute);font-size:12px}
 .field{margin:14px 0}
 .flabel{font-size:14px;font-weight:600;margin-bottom:6px}
 .fchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -320,6 +328,33 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><div class="eyebrow" id="rankWhen">가장 최근</div><h3 class="h3">순위</h3><div id="rank"></div></div>
  <div class="card"><div class="eyebrow" id="heatWhen"></div><h3 class="h3">흐름</h3><div class="scroll"><table class="heat" id="heat"></table></div></div>
 </main>
+<main class="page view stackv" id="v-holiday" hidden>
+ <div class="card">
+  <div class="eyebrow" id="hoNext"></div>
+  <h2>명절 비교</h2>
+  <div class="hoset" style="margin:10px 0 14px"><div class="seg" role="group" aria-label="명절" id="hoName"><button type="button" data-n="설">설</button><button type="button" data-n="추석">추석</button></div></div>
+  <div class="pick" style="margin:0;padding:0;border:0"><div class="chiprow" id="hoFruit" role="group" aria-label="품목"></div><div class="chiprow" id="hoVar" role="group" aria-label="품종"></div><div class="chiprow" id="hoUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="hoGrade" role="group" aria-label="등급"></div></div>
+  <div class="hoset" id="hoSpan">
+   <span class="hostep"><label for="hoB">명절 앞</label><button type="button" data-k="b" data-d="-1" aria-label="앞 기간 하루 줄이기">−</button><input id="hoB" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-k="b" data-d="1" aria-label="앞 기간 하루 늘리기">+</button>일</span>
+   <span class="hostep"><label for="hoA">명절 뒤</label><button type="button" data-k="a" data-d="-1" aria-label="뒤 기간 하루 줄이기">−</button><input id="hoA" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-k="a" data-d="1" aria-label="뒤 기간 하루 늘리기">+</button>일</span>
+   <span class="quick" style="margin:0"><button type="button" class="btn sm" data-w="1">1주씩</button><button type="button" class="btn sm" data-w="2">2주씩</button><button type="button" class="btn sm" data-w="3">3주씩</button><button type="button" class="btn sm" data-w="4">4주씩</button></span>
+  </div>
+ </div>
+ <div class="card">
+  <div class="chiprow" id="hoYear" role="group" aria-label="기준 연도"></div>
+  <div class="eyebrow" id="hoWhen" style="margin-top:8px"></div>
+  <div class="big" id="hoBig" style="margin-top:4px"></div>
+  <div class="pills" id="hoPills"></div>
+  <div class="chart" style="margin-top:16px"><svg id="chH" role="img" aria-label="명절 앞뒤 가격. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipH"></div></div>
+  <div class="legend" id="lgH"></div>
+ </div>
+ <div class="card">
+  <h3 class="h3">연도별</h3>
+  <div class="scroll"><table id="hoTbl"></table></div>
+  <div class="btns"><button class="btn primary" id="hoCsv" type="button">엑셀용 CSV</button></div>
+  <p class="foot" style="margin:0">가격은 거래일 평균가의 평균입니다. 거래량은 모든 등급과 무게 단위를 합친 물량입니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
+ </div>
+</main>
 <main class="page view stackv" id="v-data" hidden>
  <div class="seg dtab" role="group" aria-label="자료 종류" id="dTab"><button type="button" data-t="data" aria-pressed="true">가격·거래량</button><button type="button" data-t="auction" aria-pressed="false">경매 결과</button></div>
  <div class="stackv" id="dDown">
@@ -353,7 +388,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <ol class="steps"><li><b>iPhone</b> 사파리 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬 ⋮ → <b>홈 화면에 추가</b></li></ol></div>
  <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">계산 방법</h3>
-  <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. '전체'와 주·월 값은 물량으로 가중 평균합니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 작년 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>명절</b> 설 5주 전부터 2주 뒤까지의 일별·주별은 지난 설에 날짜를 맞춰 비교합니다. 추석 무렵에는 추석에 맞춘 전년비를 따로 보여 줍니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
+  <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. '전체'와 주·월 값은 물량으로 가중 평균합니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 작년 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>명절</b> 설 5주 전부터 2주 뒤까지의 일별·주별은 지난 설에 날짜를 맞춰 비교합니다. 추석 무렵에는 추석에 맞춘 전년비를 따로 보여 줍니다. <a href="#holiday">명절 비교</a>는 해마다 명절 앞뒤 기간만 모아 비교합니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
  <a class="card adminlink" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">인증키, 수집, 앱 배포</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">자료 출처</h3>
   <ul class="steps"><li>가격·거래량: 서울시농수산식품공사 오픈데이터 (가락시장 6개 청과법인)</li><li>뉴스: 구글 뉴스, 네이버 뉴스</li><li>과일 아이콘: Microsoft Fluent Emoji(MIT 라이선스). 배·단감은 고쳐 씀</li></ul></div>
@@ -543,7 +578,7 @@ async function refresh(){
   const h=await getJSON(homeFile(st.gsel)).catch(()=>null);
   meta=m;store={};HOME=SUM=null;if(h&&h.g===st.gsel&&h.at===m.fetched_at)setHome(h);
   for(const k in inflight)delete inflight[k];for(const c of [cache,VC,MR,GK,AX.idx,AX.day])for(const k in c)delete c[k];
-  $("upd").textContent=`갱신 ${updAt(m)}`;if(["home","price","volume","compare","lock"].includes(prevV))route()}catch(e){}
+  $("upd").textContent=`갱신 ${updAt(m)}`;if(["home","price","volume","compare","holiday","lock"].includes(prevV))route()}catch(e){}
 }
 document.addEventListener("visibilitychange",refresh);addEventListener("hashchange",refresh);
 async function load(){
@@ -889,6 +924,81 @@ $("cmpUnit").onclick=e=>{const b=e.target.closest("button");if(b){st.cmp.u=b.dat
 const goFruit=e=>{const c=e.target.closest("[data-f]");if(!c||e.type==="keydown"&&e.key!=="Enter")return;st.unit=st.cmp.u;st.span=DEF[st.unit];location.hash="fruit-"+c.dataset.f};
 $("rank").onclick=goFruit;$("rank").onkeydown=goFruit;$("heat").onclick=goFruit;
 
+/* ── 명절 비교 화면: 날짜는 assets/calc.js의 HOL, 품목 자료는 고른 것만 받음 ── */
+st.hol={n:null,f:"apple",v:{},b:14,a:14,...st.hol};
+let hoY=null,hoL=[];// 고른 기준 연도(없으면 가장 최근), 지금 보이는 연도들
+const hoFull=date=>`${date.replaceAll("-",".")}(${"일월화수목금토"[new Date(date).getUTCDay()]})`;
+const hoD=k=>k?`${k<0?"명절 "+-k+"일 전":"명절 "+k+"일 뒤"}`:"명절 당일";
+const hoTon=(v,why=true)=>v.kg==null?"자료 없음":v.kg?`${fmt(v.kg/1000,v.kg<1e4?1:0)}톤${v.full||!why?"":`<small>${v.days}일치만</small>`}`:"거래 없음";
+const hoPick=()=>hoL.find(r=>r.y===hoY)||hoL.at(-1);
+function renderHoliday(){
+ const H=st.hol,L=lastDay();
+ if(!IDS.includes(H.f))H.f=IDS[0];
+ // 처음 열면 오늘과 가장 가까운 명절
+ if(!HOL[H.n])H.n=Object.keys(HOL).sort((x,y)=>Math.min(...HOL[x].map(d=>Math.abs(dn(d)-L)))-Math.min(...HOL[y].map(d=>Math.abs(dn(d)-L))))[0];
+ if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
+ const id=H.f,name=FRUITS.find(f=>f[0]===id)[1],wins=HOL[H.n].map(d=>[ds(dn(d)-H.b),ds(dn(d)+H.a)]),inWin=d=>wins.some(w=>d>=w[0]&&d<=w[1]);
+ // 이 기간에 거래된 품종·무게 단위만, 거래일이 많은 순
+ const near=allRows(id).filter(r=>inWin(r[0])),cnt={};for(const r of near)for(const k in r[3]||{})cnt[k]=(cnt[k]||0)+1;
+ const vars=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);let v=H.v[id]||"";if(!vars.includes(v))v="";
+ const cu=unitTxt(id,v),units=unitsWith(id,v).filter(t=>t.u===cu||t.rows.some(r=>inWin(r[0])&&(!v||r[3]?.[v])));
+ document.querySelectorAll("#hoName button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===H.n));
+ $("hoFruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
+ $("hoVar").innerHTML=["",...vars].map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===v}">${k?`<img src="${VIMG(id,k)}" alt="">${esc(vn(k))}`:"전체"}</button>`).join("");
+ $("hoUnit").hidden=units.length<2;$("hoUnit").innerHTML=units.map(t=>`<button type="button" data-u="${esc(t.u)}" aria-pressed="${t.u===cu}">${esc(t.u)}</button>`).join("");
+ $("hoGrade").hidden=!GMODE();$("hoGrade").innerHTML=GMODE()?meta.grades.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${esc(g)}</button>`).join(""):"";
+ for(const [i,k] of [["hoB","b"],["hoA","a"]])if(document.activeElement!==$(i))$(i).value=H[k];
+ document.querySelectorAll("#hoSpan [data-w]").forEach(b=>b.setAttribute("aria-pressed",H.a===b.dataset.w*7&&H.b===b.dataset.w*7));
+ const next=HOL[H.n].find(d=>dn(d)>=L);$("hoNext").textContent=next?`다음 ${H.n} ${hoFull(next)} · ${dn(next)-L}일 남음`:"";
+ hoL=holYears(id,v,H.n,H.b,H.a);
+ const r=hoPick(),box=boxOf(id,v),ut=cu||box+"kg",won=p=>p==null?"–":fmt(p*box);
+ $("hoYear").innerHTML=hoL.map(x=>`<button type="button" data-y="${x.y}" aria-pressed="${x===r}">${x.y}년</button>`).reverse().join("");
+ $("hoCsv").disabled=!r;
+ if(!r){$("hoWhen").textContent=`${H.n} 앞 ${H.b}일 ~ 뒤 ${H.a}일`;$("hoBig").innerHTML=`<small style="margin:0">이 기간에 ${esc(name)}${v?" "+esc(vn(v)):""} ${esc(ut)} 거래 자료가 없습니다</small>`;$("hoPills").innerHTML=$("hoTbl").innerHTML=$("lgH").innerHTML=$("chH").innerHTML="";return}
+ const c=holCmp(hoL,r,H.b),end=r.d+r.cap;
+ $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""} 평균`;
+ $("hoBig").innerHTML=`${won(c.p)}<small>원/${esc(ut)}</small>`;
+ $("hoPills").innerHTML=pill(`전년 ${H.n}`,c.py)+pill(`평년 ${H.n}`,c.pn)+(c.vy!=null?pill("거래량 전년",c.vy):"");
+ $("hoTbl").innerHTML=`<thead><tr><th>${H.n}</th>${H.b?`<th>앞 ${H.b}일</th>`:""}${H.a?`<th>뒤 ${H.a}일</th>`:""}<th>전체 기간</th><th>전년비</th><th>거래량</th></tr></thead><tbody>`+
+  hoL.slice().reverse().map(x=>`<tr data-y="${x.y}"${x===r?' class="on"':""}><td><b>${x.y}</b><small>${hoFull(x.date).slice(5)}${x.partial?" 진행 중":""}</small></td>${H.b?`<td>${won(holAvg(x,-H.b,-1))}</td>`:""}${H.a?`<td>${won(holAvg(x,1,H.a))}</td>`:""}<td><b>${won(holAvg(x,-H.b,H.a))}</b></td><td>${pctHtml(holCmp(hoL,x,H.b).py)}</td><td>${hoTon(x.vol(-H.b,H.a))}</td></tr>`).join("")+"</tbody>";
+ drawHoliday(r,box);
+}
+function drawHoliday(r,box){
+ const {b:B,a:A,n:nm}=st.hol,svg=$("chH"),tip=$("tipH"),W=svg.clientWidth||600,H=svg.clientHeight||230,py=hoL.find(x=>x.y===r.y-1);
+ const rest=hoL.filter(x=>x!==r&&x!==py),all=hoL.flatMap(x=>x.pts.map(p=>p[1]*box));
+ let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.06||1,step=niceStep((mx-mn+2*pad)/4);mn=Math.max(0,Math.floor((mn-pad)/step)*step);mx=Math.ceil((mx+pad)/step)*step;
+ const l=58,R=10,T=20,Bt=24,pw=W-l-R,ph=H-T-Bt,N=A+B||1,x=k=>l+(k+B)/N*pw,y=p=>T+ph-(p-mn)/(mx-mn)*ph;
+ let g="";for(let t=mn;t<=mx+1e-9;t+=step)g+=`<line x1="${l}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="${t===mn?"":"2 4"}"/><text x="${l-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(t)}</text>`;
+ const every=[1,2,7,14,21,28].find(s=>N/s*52<=pw)||30;
+ for(let k=-Math.floor(B/every)*every;k<=A;k+=every)g+=`<text x="${x(k)}" y="${H-6}" text-anchor="${x(k)>W-24?"end":"middle"}" font-size="11" fill="var(--mute)">${k?`${k<0?"−":"+"}${Math.abs(k)}일`:nm}</text>`;
+ g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T-6}" y2="${T+ph}" stroke="var(--mute)"/><text x="${x(0)}" y="${T-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink2)">${nm} 당일</text>`;
+ const line=(q,c,w,o=1)=>q.pts.length>1?`<path d="${q.pts.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]*box).toFixed(1)}`).join("")}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`:q.pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1]*box)}" r="${w+1}" fill="${c}" opacity="${o}"/>`).join("");
+ g+=rest.map(q=>line(q,"var(--norm)",1.3,.55)).join("")+(py?line(py,"var(--s2)",1.8):"")+line(r,"var(--s1)",2.6);
+ g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" opacity="0"/><rect class="hit" x="${l}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+ $("lgH").innerHTML=`<span><i style="background:var(--s1)"></i>${r.y}년</span>${py?`<span><i style="background:var(--s2)"></i>${py.y}년</span>`:""}${rest.length?`<span><i style="background:var(--norm)"></i>다른 해</span>`:""}`;
+ const hit=svg.querySelector(".hit"),cx=svg.querySelector(".cx"),hide=()=>{tip.style.display="none";cx.setAttribute("opacity","0")};hide();
+ hit.onpointermove=hit.onpointerdown=ev=>{const q=svg.getBoundingClientRect(),k=Math.max(-B,Math.min(A,Math.round(((ev.clientX-q.left)*W/q.width-l)/pw*N-B)));
+  cx.setAttribute("x1",x(k));cx.setAttribute("x2",x(k));cx.setAttribute("opacity",".5");
+  tip.innerHTML=`<b>${hoD(k)}</b>`+hoL.slice().reverse().map(z=>{const p=z.pts.find(p=>p[0]===k),d=ds(z.d+k);return`<span style="${z===r?"color:var(--accent);font-weight:700":z===py?"color:var(--s2);font-weight:600":""}">${z.y} (${+d.slice(5,7)}/${+d.slice(8)}) ${p?fmt(p[1]*box)+"원":z.d+k>lastDay()?"아직":"장 없음"}</span>`}).join("<br>");
+  tip.style.display="block";const tx=x(k)/W*q.width;tip.style.left=Math.min(q.width-tip.offsetWidth,Math.max(0,tx>q.width/2?tx-tip.offsetWidth-12:tx+12))+"px";tip.style.top="0px"};
+ hit.onpointerleave=hide;
+}
+{const on=(i,sel,f)=>{$(i).onclick=e=>{const b=e.target.closest(sel);if(b){f(b);save();renderHoliday()}}},H=()=>st.hol,cap=x=>Math.max(0,Math.min(60,Math.round(x)));
+ on("hoName","button",b=>{H().n=b.dataset.n;hoY=null});
+ on("hoVar","button",b=>{H().v[H().f]=b.dataset.v});
+ on("hoUnit","button",b=>setUnit(H().f,$("hoVar").querySelector('[aria-pressed="true"]')?.dataset.v||"",b.dataset.u));
+ on("hoGrade","button",b=>{st.gsel=b.dataset.g});
+ on("hoYear","button",b=>{hoY=+b.dataset.y});on("hoTbl","tr[data-y]",b=>{hoY=+b.dataset.y});
+ on("hoSpan","button",b=>{if(b.dataset.w)H().b=H().a=b.dataset.w*7;else H()[b.dataset.k]=cap(H()[b.dataset.k]+ +b.dataset.d)});
+ $("hoFruit").onclick=e=>{const b=e.target.closest("button");if(b){H().f=b.dataset.f;save();route()}};
+ for(const [i,k] of [["hoB","b"],["hoA","a"]]){$(i).oninput=e=>{if(e.target.value!==""&&isFinite(e.target.value)){H()[k]=cap(+e.target.value);save();renderHoliday()}};$(i).onchange=()=>{$(i).value=H()[k]}}
+ $("hoCsv").onclick=()=>{const {n,f,b,a}=H(),name=FRUITS.find(x=>x[0]===f)[1],v=$("hoVar").querySelector('[aria-pressed="true"]')?.dataset.v||"",box=boxOf(f,v),ut=unitTxt(f,v),V=volD(f,v),A=volD(f,"");
+  const rows=[["명절","연도","명절 날짜","날짜","명절 기준 일수","품목","품종","포장 단위","등급",`가격(원/${ut||box+"kg"})`,"가격(원/kg)","거래량(kg, 전 등급·단위)"]];
+  for(const x of hoL)for(const [k,p] of x.pts){const d=x.d+k,has=A&&sum(A,d,d).n;rows.push([n,x.y,x.date,ds(d),k,name,v?vn(v):"전체",ut,GMODE()?st.gsel:"",Math.round(p*box),r1(p),has?r1(sum(V,d,d).kg):""])}
+  download(`가락_${n}비교_${name}${v?"_"+vn(v):""}_앞${b}일뒤${a}일_${today()}.csv`,rows)};
+ new ResizeObserver(()=>{const r=hoPick();if(r&&!$("v-holiday").hidden)drawHoliday(r,boxOf(H().f,$("hoVar").querySelector('[aria-pressed="true"]')?.dataset.v||""))}).observe($("chH"));}
+
 /* ── 자료 화면 ── */
 st.d??={fruits:FRUITS.map(f=>f[0]),u:"week",m:12,from:"",to:"",var:false,cmp:true};
 function dRange(){const L=lastDay();if(!isFinite(L))return[0,-1];
@@ -1069,7 +1179,7 @@ function renderVolume(){
    <div class="vsplit"><div><h4>무게 단위별</h4>${shareRows(byU,b.v)}</div><div><h4>품종별</h4>${shareRows(lv,b.v)}</div></div></div>`}).join("");
 }
 $("vUnit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.vu=b.dataset.u;save();renderVolume()};
-const VIEWS=["home","price","volume","compare","data","about","admin","lock"];
+const VIEWS=["home","price","volume","compare","holiday","data","about","admin","lock"];
 function show(v){for(const id of ["wait",...VIEWS])$("v-"+id).hidden=id!==v}
 async function route(){
  const my=++routeN,h=location.hash.slice(1);let v=VIEWS.includes(h)?h:"home";
@@ -1078,7 +1188,7 @@ async function route(){
  if(!IDS.includes(st.fruit))st.fruit=IDS[0];
  // 화면에 필요한 자료만 받기 (자료 화면은 고른 품목만 스스로 받음)
  const sm=!sample&&(v==="volume"||v==="compare"),home=v==="home"||v==="lock";
- let need=v==="price"?[st.fruit]:[];
+ let need=v==="price"?[st.fruit]:v==="holiday"?[IDS.includes(st.hol.f)?st.hol.f:IDS[0]]:[];
  if(sm&&IDS.some(id=>!store[id])){if(SUM?.g!==st.gsel){$("waitMsg").textContent="자료를 불러오는 중…";$("waitBtns").hidden=true;show("wait")}
   await ensureSum();if(my!==routeN)return;
   need=!SUM?IDS:v==="compare"?IDS.filter(id=>st.vsel?.[id]||st.usel?.[id+"|"]):[]} // 품종·단위를 고른 품목만 자세한 파일
@@ -1091,7 +1201,7 @@ async function route(){
  show(v);
  if(v==="home"){renderList();renderNews()}
  else if(v==="price"){render();renderNews()}
- else if(v==="volume")renderVolume();else if(v==="compare")renderCompare();
+ else if(v==="volume")renderVolume();else if(v==="compare")renderCompare();else if(v==="holiday")renderHoliday();
  else if(v==="data"){const ax=h==="auction";$("dDown").hidden=ax;$("axCard").hidden=!ax;document.querySelectorAll("#dTab button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.t==="auction")===ax));ax?renderAx():renderData()}
  else if(v==="admin")openAdmin();else if(v==="lock"){renderLock();loadWg()}else renderAbout();
  scrollTo(0,0);
@@ -1122,7 +1232,7 @@ function hsWrap(el){
  new MutationObserver(()=>{up();const on=el.querySelector('[aria-pressed="true"]');if(on&&on!==el.firstElementChild){const x=on.offsetLeft-el.offsetLeft,vw=el.clientWidth;if(x<el.scrollLeft||x+on.offsetWidth>el.scrollLeft+vw)el.scrollLeft=Math.max(0,x-vw/3)}}).observe(el,{childList:true});
  up();
 }
-["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
+["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","hoFruit","hoVar","hoUnit","hoGrade","hoYear","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
 
 
 load();

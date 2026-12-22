@@ -84,6 +84,23 @@ function back(a,u,k){const h=holOf(a,u);return(h?.n==="설"?holBack(h,k):null)??
 // 추석 앞뒤에만: 작년 추석에 맞춘 가격 전년비(%)
 function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;if(!o)return null;
  const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.amt/q.kg):null}
+/* ── 명절 비교 화면: 해마다 명절 앞 before일 ~ 뒤 after일의 날마다 가격(원/kg)과 거래량 ──
+   물량을 모르는 해가 있어 가격은 모든 해를 똑같이 '거래일 가격의 단순 평균'으로 냄 */
+function holYears(id,v,n,before,after){
+ const D=daily(id,v),A=volD(id,""),V=volD(id,v),L=lastDay(),any=new Set(allRows(id).map(r=>dn(r[0]))),out=[];
+ for(const date of HOL[n]){const d=dn(date),pts=[];
+  for(let k=-before;k<=Math.min(after,L-d);k++){const s=sum(D,d+k,d+k);if(s.kg)pts.push([k,s.amt/s.kg])}
+  if(pts.length)out.push({y:+date.slice(0,4),date,d,pts,cap:Math.min(after,L-d),partial:d+after>L,
+   vol(a,b){ // 받은 날이 장이 선 날의 80%가 안 되면 full=false (아직 채우는 중)
+    b=Math.min(b,L-d);let m=0;for(let k=a;k<=b;k++)if(any.has(d+k))m++;
+    const c=A?sum(A,d+a,d+b).n:0;return{kg:c&&V?sum(V,d+a,d+b).kg:null,days:c,full:c>0&&c>=m*.8}}})}
+ return out}
+const holAvg=(r,a,b)=>{const x=r.pts.filter(p=>p[0]>=a&&p[0]<=b);return x.length?x.reduce((t,p)=>t+p[1],0)/x.length:null};
+// r해를 다른 해들과 비교. 진행 중이면 지난 해도 같은 날까지만. 평년은 지난 3년 이상 자료가 있을 때만
+function holCmp(list,r,before){
+ const prev=k=>list.find(x=>x.y===r.y-k),avg=x=>x?holAvg(x,-before,r.cap):null,p=avg(r),pv=[1,2,3,4,5].map(k=>avg(prev(k)));
+ const v=r.vol(-before,r.cap),q=prev(1)?.vol(-before,r.cap);
+ return{p,py:pct(p,pv[0]),pn:pv.filter(x=>x!=null).length>=3?pct(p,normal(pv)):null,vy:v.full&&q?.full?pct(v.kg,q.kg):null}}
 function shift(a,b,u,k){ // k년 전 같은 구간
  if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth();
   const s=Math.round(Date.UTC(y,m,1)/DAY);return[s,s+(b-a)];}
