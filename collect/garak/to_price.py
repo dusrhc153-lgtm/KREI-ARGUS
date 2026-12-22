@@ -4,11 +4,13 @@ data/price/<품목>.json
   units: [{u: "10kg", kg: 10, rows: [[날짜, 중량kg, 금액원, {품종: [kg, 금액]}], ...]}, ...]  포장 단위(단량)별로 따로, 합치지 않음
   rows/box_kg/unit: 거래가 가장 많은 단위 (위젯·알림이 씀)
 data/price/meta.json
+data/price/_home-<등급 번호>.json: 홈 화면용 요약 (collect/home/build.mjs)
 앱의 대시보드·차트·전년/평년 비교·아이폰 위젯·잠금화면 알림이 모두 이 파일을 씁니다.
 """
 import datetime as dt
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +71,14 @@ def gshort(ddd):
 
 GSRC = ROOT / "data" / "gprice"
 GRADE4 = ["특", "상", "보통", "하"]
+
+
+def home_summary():
+    """홈 화면용 작은 요약(_home-*.json). 실패해도 가격 파일은 그대로 쓰고, 홈은 품목 파일로 직접 계산합니다."""
+    try:
+        subprocess.run(["node", str(ROOT / "collect" / "home" / "build.mjs")], check=True, timeout=300)
+    except Exception as e:
+        print(f"홈 요약을 만들지 못했습니다(가격 파일은 저장됨): {e}")
 
 
 def main():
@@ -163,6 +173,7 @@ def main():
         for doc in docs:
             (OUT / f"{doc['id']}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
         (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), "utf-8")
+        home_summary()
     else:
         print("등급별 가격(data/gprice)이 아직 없어 가격 파일을 바꾸지 않습니다.")
 

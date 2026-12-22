@@ -4,13 +4,15 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 시세 목록, `#fruit-apple` 등 품목 상세, `#compare` 6개 품목 비교, `#data` 자료 내려받기(CSV), `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
+| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 홈, `#fruit-apple` 등 품목별 시세, `#compare` 6개 품목 비교, `#data` 자료 내려받기(CSV), `#auction` 경매 결과, `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
 | `weather.html` | 기상 화면 (기상 담당) |
+| `assets/calc.js` | 시세 계산(주·월 묶기, 전년·평년, 거래량). 화면과 홈 요약 만들기가 함께 씀 |
 | `assets/nav.js`, `assets/nav.css` | 공통 디자인(색·글꼴·카드)과 이동 메뉴(PC 위쪽 탭, 휴대폰 아래 탭 바) |
 | `assets/fruits/*.jpg` | 품목 사진 (Fruits-360, MIT) |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | 홈 화면 설치·오프라인 |
 | `collect/price/fetch.py`, `fruits.json` | 가락시장 시세 수집 (표준 라이브러리만) |
 | `data/price/<품목>.json` | 날짜별 `[날짜, 총kg, 총금액, {품종: [kg, 금액]}]` |
+| `data/price/_home-<0~3>.json` | 홈 화면용 요약(등급 특·상·보통·하 순). `to_price.py`가 끝에 `collect/home/build.mjs`(Node)로 만듦. 홈은 이 파일만 받고, 시세는 누른 품목 파일만 받음. 요약이 없거나 `meta.json`보다 오래되면 품목 파일로 직접 계산 |
 | `data/price/_names.json` | 실제 응답에 나온 과일 품목·품종 이름 (설정 점검용) |
 | `collect/news/fetch_news.py` | 과일 뉴스 수집 (구글 뉴스 RSS, 키 불필요. 네이버 키가 있으면 함께 사용) → `data/news.json` |
 | `.github/workflows/price.yml` | 매일 07:00·14:00(KST) 수집 후 커밋 |
