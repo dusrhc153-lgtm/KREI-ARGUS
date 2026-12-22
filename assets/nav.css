@@ -58,3 +58,6 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 .scroll{overflow-x:auto}
 .foot{font-size:13px;color:var(--mute);line-height:1.6;max-width:72ch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 관리자 메뉴 잠금: 비밀번호를 확인하기 전에는 잠금 카드만 보입니다(assets/admin.js) */
+#v-admin:not(.unlocked)>.card:not(.gate){display:none}#v-admin.unlocked>.gate{display:none}
+#v-admin.forgot>#adConnCard,#v-admin.forgot>#adPwCard{display:block}

@@ -17,9 +17,15 @@
 .dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;padding:15px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;text-decoration:none;transition:transform .2s}
 .dl:active{transform:scale(.97)}.dl[aria-disabled=true]{background:var(--line);color:var(--mute);pointer-events:none}
 .notes{white-space:pre-line;font-size:14px;line-height:1.6;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px}
-.hist a,.hist span{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
+.hist>span{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
 .badge{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .empty{color:var(--mute);font-size:14px}
+.dl{border:0;cursor:pointer;font-family:inherit}.dl[disabled]{background:var(--line);color:var(--mute);cursor:default}
+.hist button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;font-size:14px;text-align:left}
+.lockform{display:grid;gap:10px;margin-top:14px;max-width:420px}.lockform input{font-size:16px;min-height:48px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;color:var(--ink)}
+.lockform input:focus-visible,.dl:focus-visible,.hist button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--up);font-size:14px;margin:0;min-height:1.5em}
+.bar{margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}.bar .btn{background:var(--card)}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .6s cubic-bezier(.2,.8,.2,1) both}.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}@keyframes in{from{opacity:0;transform:translateY(14px)}}}
 </style>
 </head>
@@ -27,31 +33,52 @@
 <header class="appbar"><div class="in"><a class="brand" href="index.html"><i></i>KREI FAIOS</a><nav id="tabs"></nav></div></header>
 <main class="page stackv" id="apps"><div class="card"><p class="empty">불러오는 중…</p></div></main>
 <script src="assets/nav.js"></script>
+<script src="assets/lock.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const repo=location.hostname.endsWith("github.io")?`${location.hostname.split(".")[0]}/${location.pathname.split("/").filter(Boolean)[0]||""}`:"dusrhc153-lgtm/KREI-FAIOS";
 const mb=n=>n>=1e6?(n/1e6).toFixed(1)+"MB":Math.max(1,Math.round(n/1e3))+"KB";
 const day=s=>s?s.slice(0,10):"";
 const isAndroid=/Android/i.test(navigator.userAgent),isIOS=/iPhone|iPad/.test(navigator.userAgent);
+const L0=window.FDLock;
+function gate(){
+ $("apps").innerHTML=`<section class="card"><div class="eyebrow">관리자 전용</div><h2>앱 내려받기가 잠겨 있습니다</h2><p class="empty" style="margin:6px 0 0">관리자 비밀번호를 넣으면 이 탭에서만 열립니다.</p>
+  <form class="lockform" id="lkForm"><input type="text" name="username" value="admin" autocomplete="username" hidden><input type="password" id="lkPw" autocomplete="current-password" placeholder="관리자 비밀번호" aria-label="관리자 비밀번호" required><button class="btn primary" type="submit">열기</button><p class="err" id="lkErr" role="alert"></p></form></section>`;
+ $("lkForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button"),m=$("lkErr");b.disabled=true;m.textContent="";b.textContent="확인하는 중…";
+  try{if(await L0.unlock($("lkPw").value))return await list();m.textContent="비밀번호가 맞지 않습니다. 방금 바꿨다면 1~2분 뒤에 다시 해 주세요.";$("lkPw").select()}catch(err){m.textContent=err.message}
+  b.disabled=false;b.textContent="열기"};
+ $("lkPw").focus()}
 async function main(){
- const cfg=await (await fetch("config/apps.json",{cache:"no-cache"})).json();
- let rel=[];try{const r=await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`);if(r.ok)rel=await r.json()}catch(e){}
- $("apps").innerHTML=cfg.apps.map(a=>{
-  const fromCfg=(a.versions||[]).map(x=>({tag_name:a.tag_prefix+x.version,published_at:x.date,prerelease:!!x.pre,body:x.notes||"",assets:[{name:x.file.split("/").pop(),size:x.size||0,browser_download_url:x.file}]}));
-  const seen=new Set(),vs=[...rel.filter(r=>!r.draft&&r.tag_name.startsWith(a.tag_prefix)),...fromCfg].filter(r=>!seen.has(r.tag_name)&&seen.add(r.tag_name)).sort((x,y)=>{const n=r=>r.tag_name.slice(a.tag_prefix.length).split(".").map(Number);const A=n(x),B=n(y);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(B[i]||0)-(A[i]||0);if(d)return d}return y.published_at.localeCompare(x.published_at)});
-  const L=vs.find(r=>!r.prerelease)||vs[0],asset=L&&(L.assets.find(x=>/\.(apk|zip|exe|msi)$/i.test(x.name))||L.assets[0]);
+ const l=await L0.load();
+ if(!l.set){$("apps").innerHTML=`<section class="card"><div class="eyebrow">관리자 전용</div><h2>앱 내려받기가 잠겨 있습니다</h2><p class="empty" style="margin:6px 0 0">아직 관리자 비밀번호가 정해지지 않았습니다. <a href="index.html#admin">관리자 메뉴</a>에서 비밀번호를 설정하면 여기서 열 수 있습니다.</p></section>`;return}
+ if(await L0.resume())await list();else gate()}
+async function get(f,btn){
+ const label=btn.innerHTML;btn.disabled=true;$("dlMsg").textContent="";
+ try{const r=await fetch(f.path);if(!r.ok)throw new Error(r.status===404?"파일이 아직 사이트에 반영되지 않았습니다. 1~2분 뒤 다시 눌러 주세요":"파일을 받지 못했습니다 ("+r.status+")");
+  const u=await L0.open(L0.key,new Uint8Array(await r.arrayBuffer()),f.name);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u]));a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ catch(e){$("dlMsg").textContent=e.name==="OperationError"?"파일을 풀지 못했습니다. 새로고침한 뒤 다시 해 주세요":e.message;$("dlMsg").scrollIntoView({block:"center"})}
+ btn.disabled=false;btn.innerHTML=label}
+async function list(){
+ const cfg=await (await fetch("config/apps.json",{cache:"no-cache"})).json(),files=[];
+ // 지금 비밀번호로 잠근 파일만 버튼이 나옵니다
+ const btn=(f,cls,html)=>`<button type="button" ${cls} data-f="${files.push(f)-1}">${html}</button>`;
+ $("apps").innerHTML=`<div class="bar"><span class="eyebrow">이 탭을 닫으면 다시 잠깁니다</span><button class="btn" type="button" id="lkOut">잠그기</button></div><p class="err" id="dlMsg" role="alert" style="min-height:0;padding:0 4px"></p>`+cfg.apps.map(a=>{
+  const vs=(a.versions||[]).map(x=>({tag_name:a.tag_prefix+x.version,published_at:x.date,prerelease:!!x.pre,body:x.notes||"",file:x.kid===L0.kid?{path:x.file,name:x.name,size:x.size||0}:null})).sort((x,y)=>{const n=r=>r.tag_name.slice(a.tag_prefix.length).split(".").map(Number);const A=n(x),B=n(y);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(B[i]||0)-(A[i]||0);if(d)return d}return y.published_at.localeCompare(x.published_at)});
+  const L=vs.find(r=>!r.prerelease)||vs[0],asset=L&&L.file;
   const v=r=>r.tag_name.slice(a.tag_prefix.length);
   return`<section class="card"><div class="app"><img src="${esc(a.icon)}" alt=""><div><h2>${esc(a.name)}</h2><p>${esc(a.desc)}</p></div></div>
   ${L?`<div class="ver"><span>최신 <b>${esc(v(L))}</b>${L.prerelease?'<span class="badge">시험판</span>':""}</span><span>${esc(day(L.published_at))}</span>${asset?`<span>${mb(asset.size)}</span>`:""}<span>${esc(a.platform)}</span></div>
-   <a class="dl" ${asset?`href="${esc(asset.browser_download_url)}" download`:'aria-disabled="true"'}>${asset?`내려받기 (${esc(asset.name)})`:"파일 준비 중"}</a>
+   ${asset?btn(asset,'class="dl"',`내려받기 (${esc(asset.name)})`):'<button class="dl" type="button" disabled>관리자가 파일을 다시 올려야 합니다</button>'}
    ${L.body?`<details class="notes"${L.body.split("\n").length>6?"":" open"}><summary><b>이번 버전에서 바뀐 점</b></summary>${esc(L.body)}</details>`:""}`
    :`<div class="ver"><span>${esc(a.platform)}</span></div><a class="dl" aria-disabled="true">첫 버전 준비 중</a><p class="empty">버전이 올라오면 여기에 바로 내려받기 버튼이 생깁니다.</p>`}
   ${a.install?`<details style="margin-top:14px"${L?"":" open"}><summary><b>설치·실행 방법</b></summary><ol class="steps">${a.install.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>${isAndroid||isIOS?'<p class="empty">PC용 프로그램입니다. 휴대폰에서는 설치할 수 없으니 PC에서 이 페이지를 열어 주세요.</p>':""}</details>`:""}
   ${a.platform==="Android"?`<details style="margin-top:14px"><summary><b>설치 방법</b> (갤럭시)</summary><ol class="steps"><li>위 버튼으로 파일을 내려받습니다${isAndroid?"":". PC라면 휴대폰으로 이 페이지를 열어 주세요"}.</li><li>알림창이나 내 파일 → 다운로드에서 받은 파일을 누릅니다.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 <b>설정 → 이 출처 허용</b>을 켜고 돌아와 <b>설치</b>를 누릅니다.</li><li>새 버전도 같은 방법으로 설치하면 기존 앱 위에 업데이트됩니다(자료 유지).</li></ol>${isIOS?'<p class="empty">아이폰에는 이 파일을 설치할 수 없습니다(안드로이드 전용).</p>':""}</details>`:""}
-  ${vs.length>1?`<h3 class="h3" style="margin-top:18px">지난 버전</h3><div class="hist">${vs.filter(r=>r!==L).map(r=>{const f=r.assets[0];return f?`<a href="${esc(f.browser_download_url)}"><span>${esc(v(r))}${r.prerelease?'<span class="badge">시험판</span>':""}</span><span class="eyebrow">${esc(day(r.published_at))} · ${mb(f.size)}</span></a>`:`<span><span>${esc(v(r))}</span><span class="eyebrow">${esc(day(r.published_at))}</span></span>`}).join("")}</div>`:""}
-  </section>`}).join("")+`<p class="foot" style="padding:0 4px">새 버전은 관리자 메뉴 → <b>앱 배포</b>에서 올립니다. 올리면 이 페이지에 바로 반영됩니다.</p>`;
+  ${vs.length>1?`<h3 class="h3" style="margin-top:18px">지난 버전</h3><div class="hist">${vs.filter(r=>r!==L).map(r=>{const f=r.file;return f?btn(f,"",`<span>${esc(v(r))}${r.prerelease?'<span class="badge">시험판</span>':""}</span><span class="eyebrow">${esc(day(r.published_at))} · ${mb(f.size)}</span>`):`<span><span>${esc(v(r))}</span><span class="eyebrow">${esc(day(r.published_at))}</span></span>`}).join("")}</div>`:""}
+  </section>`}).join("")+`<p class="foot" style="padding:0 4px">새 버전은 관리자 메뉴 → <b>앱 배포</b>에서 올립니다. 올리면 1~2분 뒤 이 페이지에 반영됩니다.</p>`;
+ $("lkOut").onclick=()=>{L0.forget();gate()};
+ $("apps").onclick=e=>{const b=e.target.closest("[data-f]");if(b)get(files[+b.dataset.f],b)};
 }
 main().catch(e=>{$("apps").innerHTML=`<div class="card"><p class="empty">목록을 불러오지 못했습니다: ${esc(e.message)}</p></div>`});
 }
