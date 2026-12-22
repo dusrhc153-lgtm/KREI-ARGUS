@@ -1,9 +1,9 @@
 /* ARGUS 상징(가운데 큰 눈 + 둘레의 눈 6개)과 인트로 화면.
    - data-argus 가 붙은 칸에는 작은 상징을 그려 넣습니다.
-   - 시세 첫 화면을 열 때 인트로를 한 번 보여 줍니다(앱·탭을 새로 열 때마다 한 번, 누르면 건너뜀).
-   화면이 그려지기 전에 인트로가 덮이도록 index.html의 <body> 바로 아래에서 부릅니다. */
+   - 앱·탭을 새로 열 때 인트로를 한 번 보여 줍니다(누르면 건너뜀).
+   화면이 그려지기 전에 인트로가 덮이도록 각 화면의 <body> 바로 아래에서 부릅니다. */
 {
-  const KEY = "argusIntro";
+  const KEY = "argusIntroSeen";
   const HOLD = 3800;       // 인트로가 머무는 시간(ms)
   const HOLD_STILL = 1500; // 움직임 줄이기 설정일 때
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -59,10 +59,10 @@
     el.addEventListener("click", close);
   };
 
-  const onHome = /(\/|index\.html)$/.test(location.pathname) && ["", "#home"].includes(location.hash);
+  // 앱·탭을 새로 열면 어느 화면으로 들어와도 한 번 나오고, 새로고침이나 화면 이동 때는 나오지 않습니다.
   let seen = false;
   try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) {}
-  if (onHome && !seen) play();
+  if (!seen) play();
 
   addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-argus]").forEach(n => { n.innerHTML = emblem(false); });
