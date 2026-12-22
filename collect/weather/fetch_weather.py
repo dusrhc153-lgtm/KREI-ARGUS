@@ -398,7 +398,7 @@ def main():
     ap.add_argument('--refresh', type=int, default=3, help='최근 며칠은 늘 다시 받음 (자료 정정 반영)')
     ap.add_argument('--network', choices=['asos', 'aws', 'all'], default='all')
     ap.add_argument('--no-hourly', action='store_true', help='AWS 일평균(기온·습도·풍속) 계산 생략 → 호출 24회/일 절약')
-    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 150)),
+    ap.add_argument('--hourly-days', type=int, default=int(os.environ.get('HOURLY_DAYS', 5000)),
                     help='이미 받은 AWS 날짜 중 평균값이 빈 날을 한 번에 며칠 채울지')
     ap.add_argument('--probe', action='store_true')
     a = ap.parse_args()
@@ -549,8 +549,10 @@ def main():
                         break
                     continue
                 fails = 0
-                if not a.no_hourly:
-                    for ds, hv in hourly_many(sorted(rng)):
+                # 평균(매시 24번 호출)은 최근 날짜만 바로 받고, 과거는 일자료부터 다 채운 뒤 아래에서 최신→과거로
+                quick = [ds for ds in sorted(rng) if (dt.date.today() - dt.date.fromisoformat(ds)).days <= HOURLY_RANGE_DAYS]
+                if not a.no_hourly and quick:
+                    for ds, hv in hourly_many(quick):
                         for stn, rec in hv.items():
                             rng[ds].setdefault(stn, {}).update(rec)
                 got_days.update(rng)
