@@ -1,9 +1,8 @@
-/* ARGUS 상징(가운데 큰 눈 + 품목 6개의 눈)과 인트로 화면.
+/* ARGUS 상징(가운데 큰 눈 + 둘레의 눈 6개)과 인트로 화면.
    - data-argus 가 붙은 칸에는 작은 상징을 그려 넣습니다.
    - 시세 첫 화면을 열 때 인트로를 한 번 보여 줍니다(앱·탭을 새로 열 때마다 한 번, 누르면 건너뜀).
    화면이 그려지기 전에 인트로가 덮이도록 index.html의 <body> 바로 아래에서 부릅니다. */
 {
-  const FRUITS = ["apple", "pear", "grape", "peach", "mandarin", "sweetpers"];
   const KEY = "argusIntro";
   const HOLD = 3000;       // 인트로가 머무는 시간(ms)
   const HOLD_STILL = 1500; // 움직임 줄이기 설정일 때
@@ -11,14 +10,11 @@
 
   const almond = (w, h) => `M${-w} 0Q0 ${-h * 2} ${w} 0Q0 ${h * 2} ${-w} 0Z`;
 
-  // 바깥 눈 6개: 위에서부터 60도 간격. 눈은 원둘레 방향으로 눕고 과일은 똑바로 섭니다.
-  const outer = fruits => FRUITS.map((f, i) => {
-    const deg = i * 60, a = (deg - 90) * Math.PI / 180;
+  // 바깥 눈 6개: 위에서부터 60도 간격. 눈은 원둘레 방향으로 눕습니다.
+  const outer = Array.from({ length: 6 }, (_, i) => {
+    const a = (i * 60 - 90) * Math.PI / 180;
     const x = (90 * Math.cos(a)).toFixed(1), y = (90 * Math.sin(a)).toFixed(1);
-    const iris = fruits
-      ? `<image href="assets/fruits/${f}.png" x="-12.5" y="-12.5" width="25" height="25" transform="rotate(${-deg})"/>`
-      : `<circle class="ag-iris" r="8"/>`;
-    return `<g transform="translate(${x} ${y}) rotate(${deg})"><g class="ag-lid" style="--i:${i}"><path class="ag-eye" d="${almond(30, 17)}"/>${iris}</g></g>`;
+    return `<g transform="translate(${x} ${y}) rotate(${i * 60})"><g class="ag-lid" style="--i:${i}"><path class="ag-eye" d="${almond(30, 17)}"/><circle class="ag-iris" r="8"/></g></g>`;
   }).join("");
 
   const LINES = [
@@ -30,7 +26,7 @@
   const lines = LINES.map(([d, x, y]) => `<path class="ag-line" pathLength="1" d="${d}"/><circle class="ag-node" cx="${x}" cy="${y}" r="6"/>`).join("");
 
   const emblem = full => `<svg class="ag" viewBox="${full ? "-335 -132 670 264" : "-132 -132 264 264"}" aria-hidden="true">
-    ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/>${outer(full)}
+    ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/>${outer}
     <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-gaze"><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g></g></svg>`;
 
   const play = () => {
