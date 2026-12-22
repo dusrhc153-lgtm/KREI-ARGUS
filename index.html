@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KREI FAIOS · 과일 시세</title>
+<title>KREI ARGUS · 과일 시세</title>
 <meta name="claude:search" content="가락시장 과일 시세 대시보드. 사과·배·포도·복숭아·감귤·단감의 일별·주별·월별 경락가격과 거래량을 전년·평년과 비교합니다. 과일 사진이 있는 시세 목록, 가격 그래프와 거래량 막대그래프, 품종별 막대, CSV 내려받기가 있는 흰 카드형 휴대폰 웹앱입니다.">
 <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="stylesheet" href="assets/nav.css">
+<link rel="stylesheet" href="assets/argus.css">
 <style>
 @media (prefers-reduced-motion:no-preference){
 .enter{animation:vIn 0.43s cubic-bezier(.2,.8,.2,1)}
@@ -237,13 +238,15 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 </style>
 </head>
 <body>
-<header class="appbar"><div class="in"><a class="brand" href="index.html"><i></i>KREI FAIOS</a><nav id="tabs"></nav><span class="upd" id="upd"></span></div></header>
+<script src="assets/argus.js"></script>
+<header class="appbar"><div class="in"><a class="brand" href="index.html"><i></i>KREI ARGUS</a><nav id="tabs"></nav><span class="upd" id="upd"></span></div></header>
 <main class="page layout view" id="v-home">
  <div class="side">
+  <div class="card watch"><div data-argus></div><div><div class="eyebrow">ARGUS 이번 주 관측</div><div class="line1" id="oneLine"></div></div></div>
   <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>대시보드</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">잠금화면</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
   <div class="chiprow" id="grpBar" role="group" aria-label="그룹"></div>
   <div class="tiles" id="cards"></div>
-  <div class="card"><div class="eyebrow">이번 주 한 줄</div><div class="line1" id="oneLine"></div><div class="news" id="newsHome"></div></div>
+  <div class="card"><div class="news" id="newsHome"></div></div>
   <p class="sample" id="sampleBar" hidden>지금 보이는 숫자는 예시입니다. 서울 가락시장 공사 자료가 수집되면 실제 숫자로 바뀝니다.</p>
  </div>
  <div class="main" id="detail">
@@ -341,7 +344,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card"><h3 class="h3">미리보기</h3><p class="eyebrow" style="margin:0 0 8px">앞 20줄</p><div class="scroll"><table id="dPrev"></table></div></div>
 </main>
 <main class="page view stackv" id="v-about" hidden>
- <div class="card"><div class="eyebrow">KREI FAIOS · Fruit AI Integrated Observation System</div><p style="margin:2px 0 14px;color:var(--mute);font-size:14px">한국농촌경제연구원 과일 AI 통합 관측 시스템</p><div class="eyebrow">자료 상태</div><h2 id="abState">불러오는 중…</h2><div id="abFruits"></div></div>
+ <div class="card"><div class="watch about"><div data-argus></div><div><h2>KREI ARGUS</h2><p><b>과일산업 통합 관측정보 시스템</b></p><p>백 개의 눈을 가진 아르고스처럼 가격, 거래량, 기상, 뉴스를 한곳에서 살핍니다.</p><p class="eyebrow">한국농촌경제연구원 과일관측팀</p><button class="btn sm" id="introAgain" type="button">인트로 다시 보기</button></div></div><div class="eyebrow">자료 상태</div><h2 id="abState">불러오는 중…</h2><div id="abFruits"></div></div>
  <div class="card"><h3 class="h3">휴대폰에 앱으로 설치</h3>
   <ol class="steps"><li><b>iPhone</b> 사파리로 이 주소를 열고 아래 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬으로 열고 오른쪽 위 ⋮ → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></li><li>홈 화면 아이콘으로 열면 주소창 없이 앱처럼 열리고, 인터넷이 끊겨도 마지막 자료가 보입니다.</li></ol></div>
  <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯 · 품목과 내용 켜기·끄기</span></span><span aria-hidden="true">›</span></a>
@@ -354,7 +357,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page view stackv" id="v-lock" hidden>
  <div class="card"><div class="eyebrow">갤럭시 · 아이폰</div><h2>잠금화면</h2>
   <p class="eyebrow" style="margin:4px 0 12px">여기서 켜고 끈 품목과 내용이 그대로 잠금화면 알림(갤럭시)과 위젯(아이폰)에 나옵니다.</p>
-  <div class="lockprev" aria-label="잠금화면 미리보기"><div class="lpclock" id="lpClock">7:00</div><div class="lpnote"><div class="lph"><img src="assets/icon-192.png" alt=""><b>KREI FAIOS</b><span>지금</span></div><b id="lpTitle"></b><div id="lpBody"></div></div></div>
+  <div class="lockprev" aria-label="잠금화면 미리보기"><div class="lpclock" id="lpClock">7:00</div><div class="lpnote"><div class="lph"><img src="assets/icon-192.png" alt=""><b>KREI ARGUS</b><span>지금</span></div><b id="lpTitle"></b><div id="lpBody"></div></div></div>
  </div>
  <div class="card"><h3 class="h3">알림 (이 휴대폰)</h3>
   <div class="lkrow"><span><b>매일 시세 알림</b><span class="eyebrow" id="lkOnSub">꺼져 있음</span></span><label class="sw"><input type="checkbox" id="lkOn" aria-label="매일 시세 알림"><span></span></label></div>

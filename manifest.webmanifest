@@ -1,12 +1,12 @@
 {
-  "name": "KREI FAIOS — Fruit AI Integrated Observation System",
-  "short_name": "KREI FAIOS",
-  "description": "한국농촌경제연구원 과일 AI 통합 관측 시스템: 가락시장 과일 시세, 잠금화면 알림, 사과 착색률 앱",
+  "name": "KREI ARGUS — 과일산업 통합 관측정보 시스템",
+  "short_name": "KREI ARGUS",
+  "description": "한국농촌경제연구원 과일산업 통합 관측정보 시스템: 가락시장 과일 시세, 잠금화면 알림, 사과 착색률 앱",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#7d1424",
+  "background_color": "#f2f4f6",
+  "theme_color": "#f2f4f6",
   "lang": "ko",
   "icons": [
     {
