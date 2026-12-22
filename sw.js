@@ -1,6 +1,6 @@
 /* 오프라인에서도 마지막으로 본 화면과 자료를 보여 줍니다. 앱 화면을 고치면 VERSION을 올리세요. */
-const VERSION = "fd-v41";
-const SHELL = ["./", "index.html", "weather.html", "apps.html", "config/apps.json", "assets/nav.js", "assets/nav.css", "assets/argus.js", "assets/argus.css", "assets/argus-mark.svg", "assets/admin.js", "assets/lock.js", "config/lock.json", "assets/sealbox.js", "assets/vendor/nacl-fast.min.js", "manifest.webmanifest", "assets/vendor/chart.umd.js", "assets/vendor/xlsx.full.min.js", "assets/fruits/apple.png", "assets/fruits/pear.png", "assets/fruits/grape.png", "assets/fruits/peach.png", "assets/fruits/mandarin.png", "assets/fruits/sweetpers.png"];
+const VERSION = "fd-v42";
+const SHELL = ["./", "index.html", "weather.html", "apps.html", "config/apps.json", "assets/calc.js", "assets/nav.js", "assets/nav.css", "assets/argus.js", "assets/argus.css", "assets/argus-mark.svg", "assets/admin.js", "assets/lock.js", "config/lock.json", "assets/sealbox.js", "assets/vendor/nacl-fast.min.js", "manifest.webmanifest", "assets/fruits/apple.png", "assets/fruits/pear.png", "assets/fruits/grape.png", "assets/fruits/peach.png", "assets/fruits/mandarin.png", "assets/fruits/sweetpers.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))).catch(() => {})).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // 화면(탭)이 따로 기억하는 것도 막으려고 응답에도 no-cache를 붙임
@@ -11,6 +11,11 @@ const fresh = r => {
 };
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  // 과일 그림과 외부 라이브러리는 바뀌지 않으므로 저장본 먼저 (바꿀 때는 VERSION을 올리면 새로 받음)
+  if (/\/assets\/(fruits|vendor)\//.test(e.request.url)) {
+    e.respondWith(caches.open(VERSION).then(c => c.match(e.request).then(m => m || fetch(e.request, { cache: "no-cache" }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
   // 자료와 화면 모두 네트워크 먼저, 안 되면 저장본. no-cache: 브라우저가 10분간 기억하는 예전 파일을 쓰지 않고 매번 새 파일인지 확인
   e.respondWith(fetch(e.request, { cache: "no-cache" }).then(fresh).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
     .catch(() => caches.match(e.request)));

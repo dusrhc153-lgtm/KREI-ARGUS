@@ -1,0 +1,127 @@
+/* 시세 계산 공통 부분: 화면(index.html)과 홈 요약 만들기(collect/home/build.mjs)가 함께 씁니다.
+   계산을 고치면 두 곳에 같이 반영됩니다. 화면(document)을 건드리는 코드는 넣지 마세요. */
+const FRUITS=[["apple","사과",10],["pear","배",15],["grape","포도",2],["peach","복숭아",4.5],["mandarin","감귤",5],["sweetpers","단감",10]];
+const DAY=864e5;
+const dn=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/DAY);
+const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
+const pct=(a,b)=>a==null||b==null||!b?null:(a/b-1)*100;
+// 고른 것(품목·품종·단위·등급)과 받은 자료
+const st={fruit:"apple",unit:"week",span:null,variety:""};
+let store={},meta=null;
+let HOME=null;// 홈 요약(data/price/_home-<등급 번호>.json). 없으면 품목 자료로 직접 계산
+// 받은 품목 자료 넣기
+function setFruit(id,doc){
+ const [,name,box]=FRUITS.find(f=>f[0]===id);store[id]={id,name,box_kg:box,...doc};
+ for(const t of store[id].units||[])if(t.g){const g=t.g;Object.defineProperty(t,"rows",{get(){return st.gsel&&st.gsel!=="전체"?(g[st.gsel]||[]):(g["전체"]||[])}})}
+ for(const t of store[id].units||[{rows:store[id].rows||[]}])for(const r of t.g?Object.values(t.g):[t.rows]){const l=r?.at(-1)?.[0];if(l&&l>LASTD)LASTD=l}
+ for(const c of [cache,VC])for(const k of Object.keys(c))if(k.startsWith(id+"|"))delete c[k];
+ delete MR[id];
+}
+/* ── 포장 단위(단량): 같은 품종도 10kg·5kg 값이 달라 합치지 않고 하나를 골라 봅니다 ── */
+function unitsOf(id){return store[id]?.units||[]}
+let LASTD="";// 모든 자료 중 가장 늦은 날짜 (단위 고르기 기준)
+const VT=new WeakMap();// 같은 합계를 여러 번 부르므로 기억해 둠 (자료 묶음별)
+function vtot(rows,v,days=120){let m=VT.get(rows);if(!m)VT.set(rows,m={});return m[v+"|"+days+"|"+LASTD]??=vtot0(rows,v,days)}
+const vtot0=(rows,v,days)=>{const from=LASTD&&days<1e4?new Date(Date.parse(LASTD)-days*864e5).toISOString().slice(0,10):"";let t=0;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(r[0]<from)break;t+=v?(r[3]?.[v]?.[0]||0):r[1]}return t};
+// 품종별로 고른 무게 단위. 고른 적 없거나 그 품종 거래가 없는 단위면 최근 거래가 가장 많은 단위
+function unitFor(id,v=""){const U=unitsOf(id);if(!U.length)return null;st.usel??={};
+ const has=U.filter(t=>vtot(t.rows,v,100000)>0);const pick=U.find(t=>t.u===st.usel[id+"|"+v]&&has.includes(t));if(pick)return pick; // 사용자가 고른 단위는 그대로 (거래가 끊겼으면 카드에 표시)
+ return (has.length?has:U).slice().sort((a,b)=>vtot(b.rows,v)-vtot(a.rows,v)||vtot(b.rows,v,100000)-vtot(a.rows,v,100000))[0]}
+function unitsWith(id,v=""){return unitsOf(id).filter(t=>vtot(t.rows,v,100000)>0)}
+function setUnit(id,v,u){st.usel??={};st.usel[id+"|"+v]=u}
+const unitTxt=(id,v="")=>unitFor(id,v)?.u||"";
+const rowsOf=(id,v="")=>unitFor(id,v)?.rows||store[id]?.rows||[];
+const allRows=id=>unitsOf(id).length?unitsOf(id).flatMap(t=>t.rows):store[id]?.rows||[];
+const boxOf=(id,v="")=>unitFor(id,v)?.kg||store[id]?.box_kg||FRUITS.find(f=>f[0]===id)?.[2];
+/* ── 계산 ── */
+const cache={};
+const MR={};
+function mergedRows(id){if(MR[id]&&MR[id].n===unitsOf(id).length&&MR[id].g===st.gsel)return MR[id].rows;const m={};
+ for(const r of allRows(id)){const t=m[r[0]]??=[r[0],0,0,{}];t[1]+=r[1];t[2]+=r[2];for(const [k,v] of Object.entries(r[3]||{})){const a=t[3][k]??=[0,0];a[0]+=v[0];a[1]+=v[1]}}
+ const rows=Object.values(m).sort((a,b)=>a[0]<b[0]?-1:1);MR[id]={n:unitsOf(id).length,g:st.gsel,rows};return rows}
+function daily(id,variety,all=false){
+ const rows=all?mergedRows(id):rowsOf(id,variety),k=id+"|"+variety+"|"+(all?"*":unitTxt(id,variety))+"|"+(st.gsel||"전체");if(cache[k])return cache[k];if(!rows.length)return cache[k]={n0:0,n1:-1,kg:[],amt:[],cnt:[],last:null,id,vv:variety};
+ const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2;
+ const kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
+ for(const r of rows){const i=dn(r[0])-n0+1;let a=r[1],b=r[2];if(variety){const v=r[3]?.[variety];if(!v)continue;[a,b]=v}kg[i]=a;amt[i]=b;cnt[i]=a>0?1:0}
+ for(let i=1;i<L;i++){kg[i]+=kg[i-1];amt[i]+=amt[i-1];cnt[i]+=cnt[i-1]}
+ let last=null;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!variety||r[3]?.[variety]){last=dn(r[0]);break}}
+ return cache[k]={n0,n1,kg,amt,cnt,last,id,vv:variety};
+}
+// 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
+const VC={};
+function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null;const k=id+"|"+variety;if(VC[k])return VC[k];
+ const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2,kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
+ for(const r of rows){const x=variety?(r[2]?.[variety]||0):r[1];const i=dn(r[0])-n0+1;kg[i]=x;cnt[i]=x>0?1:0}
+ for(let i=1;i<L;i++){kg[i]+=kg[i-1];cnt[i]+=cnt[i-1]}
+ return VC[k]={n0,n1,kg,amt,cnt}}
+function addVol(b,D,u){const V=volD(D.id,D.vv);if(!b||!V)return b;b.vb=b.v;
+ const c=sum(V,b.s,b.e);b.v=c.kg>0?c.kg:null;
+ const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
+ b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
+function sum(D,a,b){ // 날짜번호 a..b 포함
+ a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0};
+ const i=a-D.n0,j=b-D.n0+1;return{kg:D.kg[j]-D.kg[i],amt:D.amt[j]-D.amt[i],n:D.cnt[j]-D.cnt[i]};
+}
+function bucketStart(n,u){
+ if(u==="day")return n;
+ if(u==="week"){const w=(new Date(n*DAY).getUTCDay()+6)%7;return n-w}
+ const d=ds(n);return dn(d.slice(0,8)+"01");
+}
+function bucketEnd(s,u){
+ if(u==="day")return s;if(u==="week")return s+6;
+ const d=new Date(s*DAY);return Math.round(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/DAY)-1;
+}
+function shift(a,b,u,k){ // k년 전 같은 구간
+ if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth();
+  const s=Math.round(Date.UTC(y,m,1)/DAY);return[s,s+(b-a)];}
+ const o=364*k+(u==="day"?0:0);return u==="day"?[a-o-3,b-o+3]:[a-o,b-o];
+}
+function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 평균)
+ if(!S.kg)return{p:null,v:null};
+ return{p:S.amt/S.kg,v:daywin?S.kg/Math.max(S.n,1):S.kg};
+}
+function normal(xs){xs=xs.filter(x=>x!=null&&isFinite(x));if(!xs.length)return null;
+ if(xs.length>=5){xs.sort((a,b)=>a-b);xs=xs.slice(1,-1)}return xs.reduce((a,b)=>a+b,0)/xs.length}
+function buckets(id,variety,u,count,all=false){
+ const D=daily(id,variety,all);if(D.last==null)return[];
+ const out=[];let s=bucketStart(D.last,u);
+ while(out.length<count&&s>=D.n0-31){
+  const e=Math.min(bucketEnd(s,u),D.last),cur=sum(D,s,e);
+  if(cur.kg>0){
+   const c=val(cur,u,false);
+   const prevYears=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,e,u,k);const S=sum(D,a,b);return val(S,u,u==="day")});
+   out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
+    ny:prevYears.filter(x=>x.p!=null).length});
+   const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
+   addVol(B,D,u);
+  }
+  s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
+ }
+ return out.reverse();
+}
+function varsOf(id){const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-400)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];return Object.keys(t).sort((a,b)=>t[b]-t[a])}
+// 반입량은 전년 같은 주와 비교. 전년에 장이 선 날 자료가 이번 주의 60%가 안 되면 아직 채우는 중으로 봄
+function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const c=sum(A,s,e),q=sum(A,s-364,e-364);
+ return c.n&&q.n>=c.n*.6?{o:364,s,e,n:c.n,m:q.n}:null}
+// 장이 선 날 수가 다를 수 있어 하루 평균으로 비교
+const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg,q=sum(V,B.s-B.o,B.e-B.o).kg;return q>0?pct(c/B.n,q/B.m):null};
+// 자료의 마지막 날: 품목을 일부만 받아도 같도록 홈 요약 값을 먼저 씀
+const lastDay=()=>HOME?HOME.last:Math.max(...FRUITS.map(([id])=>daily(id,"").last??-Infinity));
+
+/* ── 홈 카드에 필요한 값 ── */
+// 품종 하나의 이번 주 값과 26주 추이. u를 안 주면 화면에서 볼 단위
+function weekRec(id,v=""){
+ const bs=buckets(id,v,"week",26),b=bs.at(-1);if(!b)return null;
+ return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,w:bs.map(x=>x.p)};
+}
+// 관측 카드의 품종 순서와 반입량 전년 대비(%). 최근 2주 물량이 많은 순, 제철이 아닌 품목은 null
+function briefVol(id){
+ const vols={},rows=store[id]?.vol?.length?store[id].vol.map(r=>[r[0],r[2]]):allRows(id).map(r=>[r[0],Object.fromEntries(Object.entries(r[3]||{}).map(([k,x])=>[k,x[0]]))]);
+ const last=lastDay(),from=ds(last-13);let tot=0;
+ for(const [d,m] of rows)if(d>=from)for(const [k,x] of Object.entries(m||{})){vols[k]=(vols[k]||0)+x;tot+=x}
+ if(tot<5000)return null;
+ const wk=bucketStart(last,"week"),B=volBase(id,wk,last);
+ const ks=Object.entries(vols).filter(([k,x])=>!["기타","수입","청","적"].includes(k)&&x>=tot*.002).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ return{wk,vs:ks.map(([k])=>({k,v:volChg(id,k,B)}))};
+}

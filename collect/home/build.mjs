@@ -1,0 +1,46 @@
+/* 홈 화면이 읽는 작은 요약 data/price/_home-<등급 번호>.json 을 만듭니다. (collect/garak/to_price.py 가 끝에 부름)
+   화면과 똑같은 계산(assets/calc.js)을 그대로 돌려서, 홈은 품목별 큰 파일을 받지 않아도 같은 숫자를 보여 줍니다.
+   형식: {at: meta.json의 fetched_at, g: 등급, last: 마지막 날(날짜 번호), lastd,
+          fruits: {품목: {u0: 기본 단위, vars: [최근 거래 많은 순 품종], vol: 관측 카드 반입량 전년 대비, recs: {품종: {단위: 이번 주 값}}, def: {품종: 기본 단위}}}} */
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const root = new URL("../../", import.meta.url);
+const read = p => readFileSync(new URL(p, root), "utf8");
+const ctx = vm.createContext({});
+vm.runInContext(read("assets/calc.js"), ctx, { filename: "calc.js" });
+ctx.meta0 = JSON.parse(read("data/price/meta.json"));
+ctx.docs = Object.fromEntries(ctx.meta0.fruits.map(f => [f.id, JSON.parse(read(`data/price/${f.id}.json`))]));
+
+const out = vm.runInContext(`{
+  const R = (x, d) => x == null || !isFinite(x) ? null : +x.toFixed(d);
+  for (const id in docs) setFruit(id, docs[id]);
+  meta0.grades.map(g => {
+    st.gsel = g; st.usel = {};
+    const fruits = {};
+    for (const id in docs) {
+      const recs = {}, def = {}, names = new Set([""]);
+      for (const r of allRows(id)) for (const k in r[3] || {}) names.add(k);
+      for (const v of names) {
+        const us = unitsWith(id, v);
+        if (!us.length) continue;
+        def[v] = unitTxt(id, v);
+        recs[v] = {};
+        for (const t of us) {
+          setUnit(id, v, t.u);
+          const r = weekRec(id, v);
+          if (r) recs[v][t.u] = { ...r, p: R(r.p, 3), py: R(r.py, 3), pn: R(r.pn, 3), v: R(r.v, 1), vy: R(r.vy, 1), vb: R(r.vb, 1), w: r.w.map(x => R(x, 0)) };
+        }
+        delete st.usel[id + "|" + v];
+      }
+      const vol = briefVol(id);
+      if (vol) for (const x of vol.vs) x.v = R(x.v, 3);
+      fruits[id] = { u0: unitsOf(id)[0]?.u || "", vars: varsOf(id), vol, def, recs };
+    }
+    return JSON.stringify({ at: meta0.fetched_at, g, last: lastDay(), lastd: LASTD, fruits });
+  });
+}`, ctx, { filename: "build.js" });
+
+out.forEach((t, i) => writeFileSync(new URL(`data/price/_home-${i}.json`, root), t));
+console.log(`홈 요약 ${out.length}개(등급별) → ${fileURLToPath(new URL("data/price/", root))}, 가장 큰 파일 ${Math.max(...out.map(t => Buffer.byteLength(t))) >> 10}KB`);
