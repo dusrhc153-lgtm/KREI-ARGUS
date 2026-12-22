@@ -19,7 +19,7 @@
 .in-body .ag{width:min(760px,112vh);max-width:none}
 .in-name{font-size:clamp(30px,min(6vh,8.6vw),48px);font-weight:800;line-height:1.1;letter-spacing:.18em;padding-left:.18em;white-space:nowrap;margin-top:clamp(14px,4vh,36px)!important}
 .in-name span{color:var(--accent)}
-.in-sys{color:var(--accent);font-size:14px;font-weight:600;letter-spacing:.04em;margin-top:8px!important}
+.in-sys{color:var(--accent);font-size:min(14px,4vw);font-weight:600;letter-spacing:.04em;margin-top:8px!important}
 .in-ko{font-size:18px;font-weight:600;margin-top:6px!important}
 .in-foot{border-top:1px solid var(--line);margin-top:clamp(14px,3vh,28px);padding-top:clamp(12px,2.4vh,22px);width:min(420px,100%)}
 .in-motto{font-size:16px;font-style:italic;color:var(--ink2)}

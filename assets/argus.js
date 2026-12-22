@@ -34,7 +34,7 @@
     const el = document.createElement("div");
     el.id = "intro";
     el.innerHTML = `<div class="in-body">${emblem(true)}
-      <p class="in-name"><span>KREI</span> ARGUS</p><p class="in-sys">FRUIT INTELLIGENCE SYSTEM</p><p class="in-ko">과일산업 통합 관측정보 시스템</p>
+      <p class="in-name"><span>KREI</span> ARGUS</p><p class="in-sys">FRUIT OUTLOOK INTELLIGENCE SYSTEM</p><p class="in-ko">과일관측 통합정보시스템</p>
       <div class="in-foot"><p class="in-motto" lang="en">See Everything. Miss Nothing.</p><p class="in-team" lang="en">AGRICULTURAL OUTLOOK CENTER · FRUIT TEAM</p></div></div>
       <button type="button" class="in-skip">건너뛰기</button>`;
     document.body.prepend(el);
