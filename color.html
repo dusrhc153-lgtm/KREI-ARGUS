@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KREI ARGUS · 사과 착색률 지도</title>
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/nav.css">
+<link rel="stylesheet" href="assets/argus.css">
+<style>
+.cm{display:grid;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "map top" "map list";grid-template-rows:auto auto 1fr;align-items:start}
+#cmHead{grid-area:head;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+#cmHead h1{font-size:24px;margin:0}#cmHead p{margin:4px 0 0}
+.nat b{font-size:40px;line-height:1.1;font-weight:800}.nat span{display:block}
+#cmMapCard{grid-area:map}#cmTop{grid-area:top}#cmList{grid-area:list}
+@media(max-width:899px){.cm{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "top" "list";grid-template-rows:none}}
+.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
+.maphead h2{font-size:18px}.maphead .btn[hidden]{display:none}
+#cmMap{position:relative}#cmMap svg{display:block;width:100%;height:auto;max-height:72vh}
+.land{fill:var(--soft);stroke:var(--norm);stroke-width:1.1;vector-effect:non-scaling-stroke;transition:filter .15s}
+#gRegion .land{cursor:pointer}#cmMapCard{scroll-margin-top:72px}
+.land.on{stroke:var(--card)}
+.land:hover{filter:brightness(1.08)}
+#cmMap text{fill:var(--ink);font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:.24em;stroke-linejoin:round}
+#cmMap text.off{fill:var(--mute);font-weight:500}
+.zoomed #gRegion,.zoomed #gName{display:none}
+#cmTip{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.legend i,.row i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
+button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.row b{min-width:56px;text-align:right}.row .n{font-size:13px;color:var(--mute)}
+.rank{display:inline-block;width:24px;color:var(--mute);font-weight:600}
+#cmTop h2,#cmList h2{font-size:18px;margin-bottom:10px}#cmTop .eyebrow{margin:-6px 0 10px}
+</style>
+</head>
+<body>
+<script src="assets/argus.js"></script>
+<header class="appbar"><div class="in"><a class="brand" href="index.html"><i></i>KREI ARGUS</a><nav id="tabs"></nav></div></header>
+<main class="page">
+ <div class="cm">
+  <section class="card" id="cmHead"><div><h1>사과 착색률 지도</h1><p class="eyebrow" id="cmInfo" role="status">불러오는 중…</p></div>
+   <div class="nat"><span class="eyebrow">전국 평균 착색률</span><b class="num" id="cmNat">–</b></div></section>
+  <section class="card" id="cmMapCard"><div class="maphead"><h2 id="cmWhere">전국</h2><button class="btn" id="cmBack" type="button" hidden>전국 보기</button></div>
+   <div id="cmMap"><svg viewBox="0 0 524 631" role="img" aria-label="전국 착색률 지도. 같은 값이 시·도별 목록에 있습니다"><g id="gRegion"></g><g id="gName"></g><g id="gPlace"></g></svg><div id="cmTip" hidden></div></div>
+   <div class="legend" id="cmLegend"></div></section>
+  <section class="card" id="cmTop"></section>
+  <section class="card" id="cmList"></section>
+ </div>
+ <p class="foot">착색률은 AI-ACES가 사진에서 사과의 붉은 부분 비율을 잰 값입니다. 시·도와 시·군 값은 사진 평균이고, 전국 평균은 시·도 평균의 평균입니다. 서울·인천은 경기도, 대구는 경북, 부산·울산은 경남, 대전·세종은 충남, 광주는 전남에 합쳐 집계합니다. 색 구간은 농촌진흥청 후지 색판지 기준입니다.<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0), 통계청 행정구역 경계(2013)를 바탕으로 색과 이름을 넣어 고침.</p>
+</main>
+<script src="assets/nav.js"></script>
+<script src="assets/colormap.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),{REGIONS,GRADES,TRUST,grade,national,top,norm}=window.FDColor;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=Object.fromEntries(REGIONS.map(r=>[r.id,r])),num=n=>Number(n).toLocaleString("ko-KR"),pct=v=>v.toFixed(1)+"%";
+// 광역시는 합쳐 집계하는 도와 같은 색으로 칠합니다
+const METRO={seoul:"gyeonggi",incheon:"gyeonggi",sejong:"chungnam",daejeon:"chungnam",daegu:"gyeongbuk",busan:"gyeongnam",ulsan:"gyeongnam",gwangju:"jeonnam"},FAR=["울릉군","옹진군"];
+const FULL=[0,0,524,631],small=matchMedia("(max-width:899px)"),svg=$("cmMap").querySelector("svg"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let map=null,data=null,zoom=null,anim=0;
+const paint=d=>d?` on" style="fill:${grade(d.avg).color}`:"";
+const tipText=(name,d)=>`${name} ${d?`${pct(d.avg)} · 사진 ${num(d.n)}장`:"자료 없음"}`;
+const rows=list=>list.map(x=>`<${x.id?`button type="button" data-r="${x.id}"`:"div"} class="row"><span>${x.rank?`<span class="rank num">${x.rank}</span>`:""}<i${x.d?` style="background:${grade(x.d.avg).color}"`:""}></i>${esc(x.name)}</span><span class="n num">${x.d?`사진 ${num(x.d.n)}장`:""}</span><b class="num">${x.d?pct(x.d.avg):"–"}</b></${x.id?"button":"div"}>`).join("");
+
+/* 프로그램은 '수원시'처럼 시까지만 적기도 하고 지도는 구로 나뉘어 있어, 시 값을 그 시의 구 전체에 칠합니다.
+   한 도 안에 이름이 같은 구(부산·울산 중구 등)는 어느 곳인지 알 수 없어 칠하지 않습니다. */
+function placeOf(id,name){
+ const ps=(data?.places||[]).filter(p=>p.region===id&&p.name),same=map.sigungu[id].filter(s=>s.n===name).length>1;
+ return same?null:ps.find(p=>norm(p.name)===name)||ps.find(p=>p.name.endsWith("시")&&name.startsWith(p.name)&&name!==p.name)||(name==="세종시"&&ps.find(p=>p.name==="세종특별자치시"))||null}
+function drawKorea(){
+ const land=(id,d)=>`<path class="land${paint(data?.regions[id])}" data-r="${id}" data-tip="${esc(tipText(R[id].name,data?.regions[id]))}" d="${d}"/>`,fs=small.matches?20:17;
+ $("gRegion").innerHTML=REGIONS.map(r=>land(r.id,map.regions[r.id])).join("")+Object.entries(METRO).map(([c,id])=>land(id,map.cities[c])).join("");
+ $("gName").innerHTML=REGIONS.map(r=>{const d=data?.regions[r.id];return`<text x="${r.x}" y="${r.y}" font-size="${fs}"${d?"":' class="off"'}>${r.name}${d?`<tspan x="${r.x}" dy="1.15em">${pct(d.avg)}</tspan>`:""}</text>`}).join("")}
+function drawPlaces(){
+ const g=$("gPlace");if(!zoom){g.innerHTML="";return FULL}
+ const list=map.sigungu[zoom].map(s=>({...s,d2:placeOf(zoom,s.n)}));
+ g.innerHTML=list.map(s=>`<path class="land${paint(s.d2)}" data-tip="${esc(tipText(s.d2?s.d2.name:s.n,s.d2))}" d="${s.d}"/>`).join("");
+ const items=[...g.children].map((p,i)=>({s:list[i],b:p.getBBox()}));
+ // 멀리 떨어진 섬은 자료가 있을 때만 화면 범위에 넣습니다(넣으면 나머지가 너무 작아짐)
+ const near=items.filter(({s})=>s.d2||!FAR.includes(s.n)).map(x=>x.b),X=Math.min(...near.map(b=>b.x)),Y=Math.min(...near.map(b=>b.y));
+ const b={x:X,y:Y,width:Math.max(...near.map(b=>b.x+b.width))-X,height:Math.max(...near.map(b=>b.y+b.height))-Y};
+ const pad=Math.max(b.width,b.height)*.05,fs=Math.max(b.width,b.height)/(small.matches?28:36),seen=new Set(),used=[];let t="";
+ // 겹치지 않는 이름만 적습니다. 자료가 있는 곳 먼저, 자리가 없으면 이름만. 모든 값은 옆 목록에 있습니다
+ const free=(x,y,w,h)=>!used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2);
+ items.sort((p,q)=>(q.s.d2?q.s.d2.n:0)-(p.s.d2?p.s.d2.n:0)||q.b.width-p.b.width).forEach(({s,b})=>{
+  const name=s.d2?s.d2.name:s.n,w=Math.max(name.length,s.d2?3:0)*fs*.95;
+  if(seen.has(name)&&s.d2||(!s.d2&&b.width<w))return;
+  const x=b.x+b.width/2,y=b.y+b.height/2,two=s.d2&&free(x,y,w,fs*2.2);
+  if(!two&&!free(x,y,w,fs*1.1))return;
+  seen.add(name);used.push([x,y,w,fs*(two?2.2:1.1)]);
+  t+=`<text x="${x.toFixed(1)}" y="${(y+fs*(two?-.2:.35)).toFixed(1)}" font-size="${fs.toFixed(2)}"${s.d2?"":' class="off"'}>${esc(name)}${two?`<tspan x="${x.toFixed(1)}" dy="1.1em">${pct(s.d2.avg)}</tspan>`:""}</text>`});
+ g.insertAdjacentHTML("beforeend",t);
+ return[b.x-pad,b.y-pad,b.width+pad*2,b.height+pad*2]}
+function moveTo(to){
+ cancelAnimationFrame(anim);const from=svg.getAttribute("viewBox").split(" ").map(Number),t0=performance.now();
+ if(still)return svg.setAttribute("viewBox",to.join(" "));
+ (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/450)),e=1-(1-k)**3;svg.setAttribute("viewBox",from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(" "));if(k<1)anim=requestAnimationFrame(step)})(t0)}
+function side(){
+ const t=top(data);
+ $("cmTop").innerHTML=`<h2>시·군 착색률 TOP 10</h2>`+(t.list.length?`<p class="eyebrow">${t.ref?`사진이 ${TRUST}장 이상인 시·군이 아직 없어 참고용으로 보여 줍니다`:`사진 ${TRUST}장 이상인 시·군 ${t.total}곳 중`}</p>`+rows(t.list.map((p,i)=>({id:p.region,rank:i+1,name:`${p.name} (${R[p.region].name})`,d:p}))):`<p class="eyebrow" style="margin:0">아직 측정 자료가 없습니다</p>`);
+ if(!zoom){$("cmList").innerHTML="<h2>시·도별 착색률</h2>"+rows(REGIONS.map(r=>({id:r.id,name:r.name,d:data?.regions[r.id]})));return}
+ const ps=(data?.places||[]).filter(p=>p.region===zoom).sort((a,b)=>b.avg-a.avg);
+ $("cmList").innerHTML=`<h2>${R[zoom].name} 시·군별 착색률</h2>`+(ps.length?rows(ps.map(p=>({name:p.name||"시·군 미상",d:p}))):'<p class="eyebrow" style="margin:0">이 지역에는 아직 자료가 없습니다</p>')}
+function show(id,scroll){
+ zoom=id;$("cmTip").hidden=true;$("cmMap").classList.toggle("zoomed",!!id);$("cmBack").hidden=!id;$("cmWhere").textContent=id?R[id].name:"전국";
+ moveTo(drawPlaces());side();
+ if(scroll&&$("cmMapCard").getBoundingClientRect().top<60)$("cmMapCard").scrollIntoView({behavior:still?"auto":"smooth"})}
+
+document.querySelector(".cm").addEventListener("click",e=>{const p=e.target.closest("[data-r]");if(p&&map)show(p.dataset.r,true)});
+$("cmBack").onclick=()=>show(null);
+small.addEventListener("change",()=>{if(map){drawKorea();show(zoom)}});
+$("cmMap").addEventListener("pointermove",e=>{const p=e.target.closest("[data-tip]"),tip=$("cmTip");tip.hidden=!p;if(!p)return;
+ const b=$("cmMap").getBoundingClientRect();tip.textContent=p.dataset.tip;const half=tip.offsetWidth/2;
+ tip.style.left=Math.min(b.width-half,Math.max(half,e.clientX-b.left))+"px";tip.style.top=e.clientY-b.top+"px"});
+$("cmMap").addEventListener("pointerleave",()=>{$("cmTip").hidden=true});
+$("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}"></i>${g.id} ${g.name} ${i?`${g.min}~${GRADES[i-1].min}%`:`${g.min}% 이상`}</span>`).join("")+"<span><i></i>자료 없음</span>";
+
+(async()=>{
+ try{
+  const [m,d]=await Promise.all([fetch("assets/vendor/korea-map.json"),fetch("data/color/map.json",{cache:"no-cache"})]);
+  if(!m.ok||(!d.ok&&d.status!==404))throw new Error(m.ok?d.status:m.status);
+  map=await m.json();data=d.ok?await d.json():null;
+ }catch(e){$("cmInfo").textContent="지도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요. ("+e.message+")";return}
+ const n=national(data);if(n!=null)$("cmNat").textContent=pct(n);
+ const span=data&&data.from?(data.from===data.to?data.from:`${data.from} ~ ${data.to}`)+" 촬영":"";
+ $("cmInfo").textContent=data?[data.variety,span,`사진 ${num(data.photos)}장`,`사과 ${num(data.apples)}개`,`${data.updated} 올림`].filter(Boolean).join(" · "):"아직 올린 분석 결과가 없습니다";
+ drawKorea();show(null);
+})();
+}
+</script>
+</body>
+</html>

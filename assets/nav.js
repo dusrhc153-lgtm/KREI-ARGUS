@@ -6,6 +6,7 @@
     price: '<path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M7.5 14.5 11 10.5l3 2.5 5-6"/>',
     volume: '<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/><path d="M5 6l4 2 4-3 6 2"/>',
     compare: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    color: '<path d="M9 4.5 3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7z"/><path d="M9 4.5V17M15 7v12.5"/>',
     data: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/>',
     about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
     apps: '<rect x="7" y="3.5" width="10" height="17" rx="2.2"/><path d="M11 17.5h2"/>',
@@ -16,12 +17,13 @@
     { id: "price", href: "index.html#price", label: "시세" },
     { id: "volume", href: "index.html#volume", label: "거래량" },
     { id: "compare", href: "index.html#compare", label: "비교" },
+    { id: "color", href: "color.html", label: "착색" },
     { id: "data", href: "index.html#data", label: "자료" },
     { id: "about", href: "index.html#about", label: "정보" },
     { id: "apps", href: "apps.html", label: "앱" },
     { id: "weather", href: "weather.html", label: "기상" },
   ];
-  const page = /weather\.html$/.test(location.pathname) ? "weather" : /apps\.html$/.test(location.pathname) ? "apps" : "index";
+  const page = /weather\.html$/.test(location.pathname) ? "weather" : /apps\.html$/.test(location.pathname) ? "apps" : /color\.html$/.test(location.pathname) ? "color" : "index";
   const onIndex = page === "index";
   const current = () => {
     if (!onIndex) return page;
@@ -32,7 +34,7 @@
     return TABS.some(t => t.id === h) ? h : "home";
   };
   const link = (t, icon) => {
-    const href = onIndex && t.id !== "weather" && t.id !== "apps" ? "#" + t.id : t.href;
+    const href = onIndex && t.href.startsWith("index.html") ? "#" + t.id : t.href;
     const ic = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[t.id]}</svg>` : "";
     return `<a href="${href}" data-tab="${t.id}">${ic}<span>${t.label}</span></a>`;
   };
