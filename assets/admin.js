@@ -270,6 +270,39 @@
     $("arVer").value = ""; $("arNotes").value = ""; $("arFile").value = "";
     loadApps();
   }
+  /* 착색률 지도: 엑셀은 이 기기에서만 읽고 시·도, 시·군 집계만 data/color/map.json에 커밋합니다 */
+  let colorMap = null;
+  const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요")); document.head.append(s); });
+  async function readColor(file) {
+    if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
+    if (!window.FDColor) await script("assets/colormap.js");
+    let wb;
+    try { wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" }); } catch (e) { throw new Error("엑셀 파일을 읽지 못했습니다. 엑셀에서 열어 둔 파일이면 닫고 다시 골라 주세요"); }
+    return window.FDColor.aggregate(wb.SheetNames.map(n => [n, window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "" })]));
+  }
+  function renderColor() {
+    $("cmGo").disabled = !colorMap || !connected() || !canWrite();
+    if (!colorMap) { $("cmPreview").innerHTML = ""; return; }
+    const m = colorMap, F = window.FDColor, places = m.places.filter(p => p.name);
+    $("cmPreview").innerHTML = `<div class="sec"><div class="h"><span><b>전국 평균 ${F.national(m).toFixed(1)}%</b> <span class="eyebrow">${esc([m.variety, m.from && (m.from === m.to ? m.from : `${m.from} ~ ${m.to}`)].filter(Boolean).join(" · "))}</span></span></div>
+      <div class="eyebrow">사진 ${m.photos}장 · 시·도 ${Object.keys(m.regions).length}곳 · 시·군 ${places.length}곳${m.unknown ? ` · 위치를 몰라 뺀 사진 ${m.unknown}장` : ""}</div>
+      <div class="eyebrow">${esc(places.slice().sort((a, b) => b.n - a.n).slice(0, 5).map(p => `${p.name} ${p.avg.toFixed(1)}% (${p.n}장)`).join(", "))}${places.length > 5 ? " …" : ""}</div></div>`;
+    $("cmMsg").textContent = !connected() ? "올리려면 먼저 위에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다." : "";
+  }
+  async function pickColor() {
+    const file = $("cmFile").files[0]; colorMap = null; renderColor();
+    if (!file) { $("cmMsg").textContent = ""; return; }
+    $("cmMsg").textContent = "읽는 중…";
+    try { const m = await readColor(file); if ($("cmFile").files[0] !== file) return; colorMap = m; renderColor(); }
+    catch (e) { if ($("cmFile").files[0] === file) $("cmMsg").textContent = e.message; }
+  }
+  async function uploadColor() {
+    const m = { ...colorMap, updated: new Date().toLocaleDateString("sv-SE") };
+    $("cmMsg").textContent = "올리는 중…";
+    await commitFiles("착색률 지도 자료 올리기", async () => [{ path: "data/color/map.json", text: json(m) }]);
+    colorMap = null; $("cmFile").value = ""; renderColor();
+    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 착색률 지도에 나옵니다."; toast("착색률 지도를 올렸습니다");
+  }
   function readForm() {
     if (!cfg) return;
     document.querySelectorAll("#adSources input[data-src]").forEach(i => { (cfg[i.dataset.src] ??= {}).enabled = i.checked; });
@@ -310,7 +343,7 @@
     $("adKw").innerHTML = FRUITS.map(([id, name]) => `<label class="kw"><span><img src="${IMG(id)}" alt="" style="width:22px;height:22px;vertical-align:middle;margin-right:4px">${name}</span><input data-f="${id}" value="${esc((kw[id] || []).join(", "))}"${ro ? " disabled" : ""} aria-label="${name} 뉴스 검색어"></label>`).join("");
     $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.price?.recent_days || 14;
     $("adKeep").disabled = $("adRecent").disabled = ro;
-    renderPush(); renderLock();
+    renderPush(); renderLock(); renderColor();
     $("arGo").disabled = ro; loadApps();
   }
 
@@ -376,6 +409,8 @@
     } catch (err) { toast("삭제 실패: " + err.message); }
   };
   $("arGo").onclick = async e => { e.target.disabled = true; try { await release(); } catch (err) { $("arMsg").textContent = ""; toast("올리기 실패: " + err.message); } e.target.disabled = false; };
+  $("cmFile").onchange = pickColor;
+  $("cmGo").onclick = async () => { $("cmGo").disabled = true; try { await uploadColor(); } catch (err) { renderColor(); $("cmMsg").textContent = "올리기 실패: " + err.message; } };
   addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); } });
 
   window.FDAdmin = {

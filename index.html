@@ -417,6 +417,11 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div id="adPush"><p class="eyebrow">연결하면 보입니다</p></div>
   <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:10px"></textarea></label>
   <div class="btns"><button class="btn primary" id="adPushReady" type="button" disabled>알림 준비</button><button class="btn" id="adPushAdd" type="button" disabled>코드로 기기 추가</button><button class="btn" id="adPushTest" type="button" disabled>지금 알림 보내기</button></div></div>
+ <div class="card"><div class="eyebrow">착색률 지도</div><h3 class="h3">분석 결과 올리기</h3>
+  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">착색률 지도</a>가 그 결과로 바뀝니다. 지도는 누구나 볼 수 있습니다. 엑셀은 이 기기에서만 읽고, 시·도와 시·군별 평균과 사진 수만 올립니다. 사진 이름, 주소, 좌표는 올라가지 않습니다.</p>
+  <label class="inp"><span>AI-ACES 엑셀 (xlsx)</span><input type="file" id="cmFile" accept=".xlsx"></label>
+  <div id="cmPreview" role="status"></div>
+  <div class="btns"><button class="btn primary" id="cmGo" type="button" disabled>지도에 올리기</button><span class="eyebrow" id="cmMsg" role="status"></span></div></div>
  <div class="card"><div class="eyebrow">앱 배포</div><h3 class="h3">새 버전 올리기</h3>
   <p class="eyebrow" style="margin:0 0 8px">관리자 비밀번호로 암호화해 올리고, 1~2분 뒤 <a href="apps.html">앱 내려받기</a> 페이지에 최신판으로 나옵니다. 50MB까지. 앱 목록은 config/apps.json에 있습니다.</p>
   <div class="two"><label class="inp"><span>앱</span><select class="sel" id="arApp"></select></label><label class="inp"><span>버전</span><input id="arVer" placeholder="예: 1.0.0" autocomplete="off"></label></div>
