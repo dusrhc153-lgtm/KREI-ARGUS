@@ -1,1 +1,8 @@
-{ "v": 1, "set": false }
+{
+ "v": 1,
+ "set": true,
+ "kid": "58e85366",
+ "iter": 600000,
+ "salt": "jMggnYLEAGGIPz6BEzVX8g==",
+ "check": "Nb90EejDfD8r+KgHBdE1CbOaHVjYysYWDYMEo5cxlSAKt3fTvQKHnLL7bikAnw=="
+}
