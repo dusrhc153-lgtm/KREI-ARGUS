@@ -97,8 +97,15 @@ def main():
                     t[k] = t.get(k, 0.0) + float(r[8] or 0)
         by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]
         novol = set()
+        seen, stale = {}, 0
         for d in sorted(gp):
             for var, u, g, av, mx, mn in gp[d]:
+                # 그날 거래가 없으면 공사 자료에 마지막 거래 값이 그대로 이어져 나옴(평균·최고·최저가 앞 거래일과 똑같음): 빼기
+                key, val = (var, u, g), (av, mx, mn)
+                if seen.get(key) == val:
+                    stale += 1
+                    continue
+                seen[key] = val
                 u = unit_label(u)
                 uk = unit_kg(u) or 1
                 v = canon(var, name)
@@ -151,7 +158,7 @@ def main():
                                "grades": [k for k in GRADE4 if any(k in x["g"] for x in units)],
                                "days": len(alld), "first": alld[0] if alld else None, "last": alld[-1] if alld else None})
         total += len(alld)
-        print(f"{fid}: 가격 {len(alld)}일, 단위 " + ", ".join(f"{x['u']}" for x in units[:6]))
+        print(f"{fid}: 가격 {len(alld)}일, 거래 없는 날 이어진 값 {stale}줄 뺌, 단위 " + ", ".join(f"{x['u']}" for x in units[:6]))
     if total:
         for doc in docs:
             (OUT / f"{doc['id']}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
