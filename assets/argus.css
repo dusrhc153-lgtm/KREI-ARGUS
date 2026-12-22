@@ -67,10 +67,9 @@
 .br-slide.on{visibility:visible;opacity:1}
 .br-slide>span{display:block}
 .br-slide .line1{font-size:20px;margin-top:2px;word-break:keep-all}
-.br-slide .line1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px}
-.br-slide .line1>*{white-space:nowrap}.br-slide small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
-.br-slide em,.br-slide i{font-style:normal}
-@media(max-width:600px){.br-slide .line1{font-size:17px}.br-slide .line1{display:block}.br-slide .line1>*{display:block}.br-slide small{font-size:12px;margin-left:6px}.br-slide small i{display:none}}
+.br-slide .line1>span{white-space:nowrap}
+.br-slide em{font-style:normal}
+@media(max-width:600px){.br-slide .line1{font-size:17px}.br-slide .line1>span{display:block}}
 @media(prefers-reduced-motion:no-preference){.br-slide{transition:opacity .35s,visibility .35s}.br-slide.on .line1{animation:brIn .45s cubic-bezier(.2,.8,.2,1)}}
 @media(max-width:374px){#brief{grid-template-columns:52px minmax(0,1fr);gap:10px}.br-slide .line1{font-size:15px}}
 @keyframes brIn{from{transform:translateY(10px)}}
