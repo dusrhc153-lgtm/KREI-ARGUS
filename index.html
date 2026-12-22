@@ -117,8 +117,10 @@ summary::-webkit-details-marker{display:none}
 .yvug{display:flex;flex-wrap:wrap;gap:8px 24px}.yvug>:has(>[hidden]){display:none}.yvug>*{min-width:0;max-width:100%}
 .yvyr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-start}.yvyr .ypick{min-width:0}
 .cropsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.cropnote{margin-top:6px;word-break:keep-all}.cropnote:empty{display:none}
-#vcVar{flex-wrap:wrap;overflow:visible}#vcVar button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
-#vcSum td:first-child{white-space:nowrap;font-weight:600}#vcSum td i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}@media(max-width:600px){#vcSum th,#vcSum td{padding:10px 3px;font-size:13px}#vcSum td i{width:10px;margin-right:5px}}
+#vcVar,.pickm{flex-wrap:wrap;overflow:visible}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+.fcvars{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.fcvars label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.fcvars i{width:14px;height:3px;border-radius:2px;background:var(--c)}.fcvars select{min-height:40px;max-width:150px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}#fcOne{margin-top:10px}#fcMany{margin-top:14px}#fcMany h2{margin:0}
+.carry{display:block;color:var(--mute);font-size:12px;font-weight:500;white-space:normal;word-break:keep-all;text-align:left}
+.mixsum td:first-child{white-space:nowrap;font-weight:600}.mixsum td i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}@media(max-width:600px){.mixsum th,.mixsum td{padding:10px 3px;font-size:13px}.mixsum td i{width:10px;margin-right:5px}}
 .yvtop{display:flex;align-items:center;gap:10px}.yvtop img{width:36px;height:36px;flex:none}.yvtop h2{margin:0;flex:1;min-width:0;word-break:keep-all}
 .yvtop a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
 #yvCard{scroll-margin-top:76px;transition:opacity .2s}#yvCard.busy{opacity:.45}
@@ -345,9 +347,12 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   </div>
   <div class="eyebrow" id="heatWhen"></div>
   <div class="scroll" id="heatBox"><table class="heat" id="heat"></table></div>
-  <p class="eyebrow" style="margin:10px 0 0">품목을 누르면 아래에 연도별 그래프가 나옵니다.</p>
+  <p class="eyebrow" style="margin:10px 0 0">품목을 누르면 아래에 그 품목의 연도별 그래프가 나옵니다.</p>
  </div>
  <div class="card" id="yvCard">
+  <div class="eyebrow">품목 고르기 · 2개 이상이면 겹쳐 봅니다</div>
+  <div class="chiprow pickm" id="fcFruit" role="group" aria-label="그래프로 볼 품목"></div>
+  <div id="fcOne">
   <div class="yvtop"><img id="yvImg" alt=""><h2 id="yvName"></h2><a id="yvGo">시세 보기</a></div>
   <div class="pick" style="margin:10px 0 14px;padding:0;border:0"><div class="chiprow" id="yvVar" role="group" aria-label="품종"></div><div class="yvug"><div class="chiprow" id="yvUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="yvGrade" role="group" aria-label="등급"></div></div></div>
   <div class="yvyr"><div class="ypick" id="yvYear"></div><label class="cropsw"><span class="sw"><input type="checkbox" id="yvCrop"><span></span></span>년산으로 보기</label></div>
@@ -364,6 +369,22 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="btns"><button class="btn primary" id="yvCsv" type="button">엑셀용 CSV</button></div>
    <p class="foot" style="margin:0">평균은 거래일 평균가의 평균입니다. 그래프의 거래량은 자료를 다 받은 기간만 나옵니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
   </details>
+  </div>
+  <div id="fcMany" hidden>
+   <h2 id="fcName">품목별 가격 흐름</h2>
+   <div class="fcvars" id="fcVars"></div>
+   <div class="chiprow" id="fcGrade" role="group" aria-label="등급"></div>
+   <div class="ctl" style="margin:10px 0 8px"><div class="seg" role="group" aria-label="비교 방법" id="fcM"><button type="button" data-m="kg">1kg 가격</button><button type="button" data-m="pn">평년을 100으로</button></div><label class="cropsw"><span class="sw"><input type="checkbox" id="fcCrop"><span></span></span>년산으로 보기</label></div>
+   <div class="chiprow" id="fcYear" role="group" aria-label="연도"></div>
+   <div class="eyebrow cropnote" id="fcNote"></div>
+   <div class="eyebrow" id="fcWhen" style="margin-top:12px"></div>
+   <div class="chart" style="margin-top:8px"><svg id="chF" role="img" aria-label="품목별 가격을 겹친 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipF"></div></div>
+   <div class="legend" id="lgF"></div>
+   <div class="scroll" style="margin-top:16px"><table class="mixsum" id="fcSum"></table></div>
+   <details style="margin-top:8px"><summary>기간별 표</summary><div class="scroll"><table id="fcTbl"></table></div>
+    <div class="btns"><button class="btn primary" id="fcCsv" type="button">엑셀용 CSV</button></div></details>
+   <p class="foot" id="fcFoot" style="margin:8px 0 0"></p>
+  </div>
  </div>
 </main>
 <main class="page view stackv" id="v-variety" hidden>
@@ -382,7 +403,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="eyebrow" id="vcWhen" style="margin-top:12px"></div>
   <div class="chart" style="margin-top:8px"><svg id="chC" role="img" aria-label="품종별 가격을 겹친 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipC"></div></div>
   <div class="legend" id="lgC"></div>
-  <div class="scroll" style="margin-top:16px"><table id="vcSum"></table></div>
+  <div class="scroll" style="margin-top:16px"><table class="mixsum" id="vcSum"></table></div>
   <details style="margin-top:8px"><summary>기간별 표</summary><div class="scroll"><table id="vcTbl"></table></div>
    <div class="btns"><button class="btn primary" id="vcCsv" type="button">엑셀용 CSV</button></div></details>
   <p class="foot" style="margin:8px 0 0">평균은 거래일 평균가의 평균입니다. 전년비와 평년비는 같은 기간끼리 비교합니다. 무게 단위가 다른 품종이 섞이면 1kg 가격으로 보여 줍니다.</p>
@@ -453,7 +474,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <ol class="steps"><li><b>iPhone</b> 사파리 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬 ⋮ → <b>홈 화면에 추가</b></li></ol></div>
  <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">계산 방법</h3>
-  <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다. '전체'는 그날 품종별 물량으로 가중한 값입니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 1년 전 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>명절</b> 설 5주 전부터 2주 뒤까지의 일별·주별은 지난 설에 날짜를 맞춰 비교합니다. 추석 무렵에는 추석에 맞춘 전년비를 따로 보여 줍니다. <a href="#holiday">명절 비교</a>는 기준 연도의 명절 앞뒤를 전년, 평년과 비교합니다.</li><li><b>기준 연도</b> 화면의 올해입니다. 관리자 메뉴에서 바꾸면 전년과 평년도 그 연도에 맞춰 계산합니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
+  <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다. 공사 값은 빼거나 고치지 않으므로, 거래가 없는 날 공사가 다시 올린 마지막 값도 들어 있습니다. '전체' 품종 가격은 공사 값이 아니라 품종별 물량으로 가중해 계산한 값이며, 물량을 모르는 날은 비워 둡니다.</li><li><b>거래량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 1년 전 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>명절</b> 설 5주 전부터 2주 뒤까지의 일별·주별은 지난 설에 날짜를 맞춰 비교합니다. 추석 무렵에는 추석에 맞춘 전년비를 따로 보여 줍니다. <a href="#holiday">명절 비교</a>는 기준 연도의 명절 앞뒤를 전년, 평년과 비교합니다.</li><li><b>기준 연도</b> 화면의 올해입니다. 관리자 메뉴에서 바꾸면 전년과 평년도 그 연도에 맞춰 계산합니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
  <a class="card adminlink" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">기준 연도, 인증키, 수집, 앱 배포</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">자료 출처</h3>
   <ul class="steps"><li>가격·거래량: 서울시농수산식품공사 오픈데이터 (가락시장 6개 청과법인)</li><li>뉴스: 구글 뉴스, 네이버 뉴스</li><li>과일 아이콘: Microsoft Fluent Emoji(MIT 라이선스). 배·단감은 고쳐 씀</li></ul></div>
@@ -703,13 +724,13 @@ const keyOf=(id,v)=>`${id}|${v||""}`;
 const parseKey=k=>{const [id,v]=k.split("|");return[id,v||""]};
 const fruitOf=(id,v="")=>{const f=FRUITS.find(f=>f[0]===id);return f&&[f[0],f[1],boxOf(id,v)]};
 st.rep??={};
-// 홈 '전체 품목'에 보일 품종: 대표로 정한 품종 → 즐겨찾기한 첫 품종 → 품목 전체
-const repOf=id=>st.rep[id]??(st.fav.map(parseKey).find(([f,v])=>f===id&&v)||[])[1]??"";
+// 홈 '전체 품목'에 보일 품종: 대표로 정한 품종 → 즐겨찾기한 첫 품종 → 최근 물량이 가장 많은 품종
+const repOf=id=>st.rep[id]??(st.fav.map(parseKey).find(([f,v])=>f===id&&v)||[])[1]??mainVar(id);
 function groupItems(g){if(g==="all")return FRUITS.map(f=>keyOf(f[0],repOf(f[0])));if(g==="fav")return st.fav;const x=st.groups[+g.slice(1)];return x?x.items:[]}
 function tile(k,i=0){
  const [id,v]=parseKey(k),f=fruitOf(id,v);if(!f)return"";const [,name,box0]=f;
  const b=homeRec(id,v,st.unit),box=b?.box||box0,ut=b?.u||(HOME?HOME.fruits[id]?.u0:unitTxt(id,v))||box+"kg",py=b&&pct(b.p,b.py),pn=b&&pct(b.p,b.pn);
- return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):" 전체"}</b><small>${b?`${st.unit==="day"?"":`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~`}${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial&&!isPast()?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(ut)} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
+ return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):" 전체"}</b><small>${b?b.nt?"거래 없음 · 마지막 값":`${st.unit==="day"?"":`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~`}${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial&&!isPast()?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(ut)} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
   <span class="p">${b?fmt(b.p*box):"–"}<small>원/${esc(ut)}</small></span>
   <span class="pills">${pill("전년",py)}${pill("평년",pn)}${thinPill(b,box)}</span>
   <span class="tv"><span>거래량 <b>${b&&b.v!=null?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(b?.w||[],(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
@@ -906,7 +927,7 @@ function render(){
  $("gradeBar").hidden=!(GMODE()||ALLG())||GS.length<2;
  $("gradeBar").innerHTML=GS.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${g==="전체"?"전체 등급":GMODE()?esc(g):esc(GL[g]||g)}</button>`).join("");
  const vars=varsOf(id);
- st.vsel??={};st.variety=st.vsel[id]||"";if(st.variety&&!vars.includes(st.variety))st.variety=st.vsel[id]="";
+ st.vsel??={};st.variety=st.vsel[id]??mainVar(id);if(st.variety&&!vars.includes(st.variety))st.variety=st.vsel[id]=mainVar(id);
  $("fruitBar").innerHTML=FRUITS.map(([fid,fn])=>`<button type="button" data-f="${fid}" aria-pressed="${fid===id}"><img src="${IMG(fid)}" alt="">${fn}</button>`).join("");
  const US=unitsWith(id,st.variety),UC=unitTxt(id,st.variety),box=boxOf(id,st.variety);$("unitBar").hidden=!US.length;
  const dcount=t=>st.variety?t.rows.filter(r=>r[3]?.[st.variety]).length:t.rows.length;
@@ -918,10 +939,10 @@ function render(){
  $("heroName").textContent=name+(st.variety?` · ${vn(st.variety)}`:"")+(UC?` ${UC}`:"");
  if(!b){$("bigPrice").textContent="자료 없음";$("boxLine").textContent="";$("pricePills").innerHTML="";$("period").textContent="";$("volNum").textContent="–";$("volPills").innerHTML=""}
  else{
-  $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}`;
+  $("period").textContent=`${longLabel(b,u)}${b.ny<3?` · 평년은 3년 이상 쌓이면 표시`:b.ny<5?` · 평년 ${b.ny}년 평균`:""}${b.nt?` · 이 기간 ${UC} 거래 없음, 공사가 이어 올린 마지막 값`:""}`;
   countTo($("bigPrice"),b.p*box,`원 / ${UC||box+"kg"}`);
-  const nv=new Set(store[id]?.novol||[]);
-  $("boxLine").textContent=`${BASIS_()} · ${nv.has(ds(Math.min(b.e,lastDay())))?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · ${yearOfB(b,u)-1}년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
+  const noV=(store[id]?.novol||[]).some(d=>d>=ds(b.s)&&d<=ds(b.e));
+  $("boxLine").textContent=`${BASIS_()} · ${noV||!(boxes(b,box)>0)?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · ${yearOfB(b,u)-1}년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   // 공사 표준가격: 직전 5개년 같은 달·같은 순의 물량 가중 평균 (자료가 모이면 표시)
   const sd=ds(Math.min(b.e,lastDay())),sk=`${sd.slice(0,7)}-${+sd.slice(8)<=10?1:+sd.slice(8)<=20?2:3}`,stdv=store[id]?.std?.[UC]?.[st.gsel]?.[st.variety||""]?.[sk];
   if(stdv)$("boxLine").textContent+=` · 표준가격 ${fmt(stdv)}원`;
@@ -951,8 +972,8 @@ function csvPeriods(){
  return[head,...cur.map(b=>[name,st.variety||"전체",unitTxt(st.fruit,st.variety),{day:"일",week:"주",month:"월"}[u],ds(b.s),ds(b.e),r1(b.p),r1(b.py),r1(b.pn),r1(pct(b.p,b.py)),r1(pct(b.p,b.pn)),r1(b.v),r1(b.vy),r1(b.vn),r1(pct(b.v,b.vy))])].map((r,i)=>i&&r[1]!=="전체"?(r[1]=vn(r[1]),r):r);
 }
 function csvAll(){
- const out=[["날짜","품목","포장 단위","품종","거래량(kg)","가격(원/kg)"]]; // 거래량을 아직 모르는 날은 한 상자 무게로 가중돼 있으므로 빈칸으로
- for(const [id,name] of FRUITS)for(const t of (unitsOf(id).length?unitsOf(id):[{u:"",rows:store[id]?.rows||[]}]))for(const r of t.rows){const kn=x=>x!==(t.kg||1),vs=Object.entries(r[3]||{}),tk=vs.reduce((a,[,v])=>a+(kn(v[0])?v[0]:0),0);out.push([r[0],name,t.u,"전체",tk?r1(tk):"",r1(r[2]/r[1])]);for(const [k,v] of vs)out.push([r[0],name,t.u,k,kn(v[0])?v[0]:"",r1(v[1]/v[0])])}
+ const out=[["날짜","품목","포장 단위","품종","거래량(kg)","가격(원/kg)"]]; // 거래량이 없거나 아직 모르는 날은 빈칸, 그런 날의 '전체' 가격은 내지 않음
+ for(const [id,name] of FRUITS)for(const t of (unitsOf(id).length?unitsOf(id):[{u:"",rows:store[id]?.rows||[]}]))for(const r of t.rows){const vs=Object.entries(r[3]||{});if(hasAll(r))out.push([r[0],name,t.u,"전체",r1(r[1]),r1(r[2]/r[1])]);for(const [k,v] of vs)out.push([r[0],name,t.u,k,v[2]?"":v[0],r1(v[1]/v[0])])}
  return out;
 }
 const toCsv=rows=>rows.map(r=>r.map(c=>/[",\n]/.test(String(c))?`"${String(c).replace(/"/g,'""')}"`:c).join(",")).join("\r\n");
@@ -982,19 +1003,19 @@ const nextStart=(s,u)=>u==="month"?bucketEnd(s,u)+1:s+(u==="week"?7:1);
 
 /* ── 비교 화면 ── */
 st.cmp??={m:"pn",u:"week"};
-st.yv={f:IDS.includes(st.yv?.f)?st.yv.f:"apple"};
+st.yv={fs:[],v:{},mm:"kg",y:null,...st.yv};if(!IDS.includes(st.yv.f))st.yv.f="apple"; // f: 하나만 볼 때의 품목, fs: 그래프에 고른 품목들
 const MET={pn:["가격 평년비",b=>pct(b.p,b.pn)],py:["가격 전년비",b=>pct(b.p,b.py)],vy:["거래량 전년비",b=>pct(b.v,b.vy)]};
 function heatBg(p){if(p==null)return"";const a=Math.min(Math.abs(p),40)/40*70+8;return`background:color-mix(in srgb,var(--${p>=0?"up":"down"}) ${a.toFixed(0)}%,var(--card))`}
-const cmpVar=id=>{const v=(st.vsel||{})[id]||"";return v&&store[id]&&!varsOf(id).includes(v)?"":v};
+const cmpVar=id=>{const m=st.cmp.m==="vy"?"":store[id]?mainVar(id):SUM?.cmp[id]?.v??mainVar(id),v=st.vsel?.[id]??m;return v&&store[id]&&!varsOf(id).includes(v)?m:v}; // 고르지 않았으면 가격은 대표 품종, 거래량은 전체
 // 표는 요약 파일로 그리고, 자세한 파일은 그래프로 볼 품목과 품종·단위를 고른 품목만 받음
-const cmpNeed=()=>!SUM?IDS:IDS.filter(id=>id===st.yv.f||st.vsel?.[id]||st.usel?.[id+"|"]);
-const cmpMark=()=>document.querySelectorAll("#heat tr[data-f]").forEach(t=>t.querySelector("button").setAttribute("aria-pressed",t.dataset.f===st.yv.f));
+const cmpNeed=()=>!SUM?IDS:IDS.filter(id=>id===st.yv.f||st.yv.fs.includes(id)||st.vsel?.[id]!=null||st.usel?.[id+"|"+cmpVar(id)]);
+const cmpMark=()=>document.querySelectorAll("#heat tr[data-f]").forEach(t=>t.querySelector("button").setAttribute("aria-pressed",fcIds().includes(t.dataset.f)));
 function renderHeat(still){
  const {m,u}=st.cmp,[mName,f]=MET[m],L=lastDay(),H=$("heat"),box=$("heatBox"),keep=still?box.scrollLeft:null;
  document.querySelectorAll("#cmpMetric button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
  document.querySelectorAll("#cmpUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
  if(!isFinite(L)){$("heatWhen").textContent="자료 없음";H.innerHTML="";return}
- const grid=FRUITS.map(([id,name])=>{const v=cmpVar(id);return[id,name,v,store[id]||!SUM?cmpSum(id,v,u):SUM.cmp[id][u]]});
+ const grid=FRUITS.map(([id,name])=>{const v=cmpVar(id);return[id,name,v,store[id]||!SUM?cmpSum(id,v,u,m==="vy"&&!v):(m==="vy"?SUM.cmpv:SUM.cmp)[id][u]]});
  $("heatWhen").textContent=`최근 ${CMPN}${u==="week"?"주":"개월"} ${mName}(%) · ${m==="vy"?"빨강은 많음, 파랑은 적음":"빨강은 높음, 파랑은 낮음"}${grid.some(g=>g[3].at(-1)?.partial)?" · 마지막 칸은 진행 중":""}`;
  H.classList.toggle("still",!!still);
  H.innerHTML=`<thead><tr><th class="nm"></th>${cmpStarts(u).map(s=>{const d=ds(s);return`<th>${u==="week"?`${+d.slice(5,7)}/${+d.slice(8)}`:`${+d.slice(5,7)}월`}</th>`}).join("")}</tr></thead><tbody>`+
@@ -1004,7 +1025,7 @@ function renderHeat(still){
  if(still)H.classList.remove("later");else playInView(H);
  box.scrollLeft=keep??box.scrollWidth; // 휴대폰에서는 최근 주가 먼저 보이게
 }
-function renderCompare(still){renderHeat(still);renderYears()}
+function renderCompare(still){renderHeat(still);renderFruits()}
 // 품목·품종·단위·등급을 바꿨을 때: 보던 자리에서 필요한 자료만 더 받아 다시 그림
 async function cmpLoad(){
  const my=++routeN;save();$("yvCard").classList.add("busy");
@@ -1012,7 +1033,7 @@ async function cmpLoad(){
  if(my===routeN)renderCompare(true)}
 $("cmpMetric").onclick=e=>{const b=e.target.closest("button");if(b){st.cmp.m=b.dataset.m;save();renderCompare()}};
 $("cmpUnit").onclick=e=>{const b=e.target.closest("button");if(b){st.cmp.u=b.dataset.u;save();renderCompare()}};
-$("heat").onclick=async e=>{const t=e.target.closest("tr[data-f]");if(!t)return;st.yv.f=t.dataset.f;cmpMark();await cmpLoad();
+$("heat").onclick=async e=>{const t=e.target.closest("tr[data-f]");if(!t)return;st.yv.f=t.dataset.f;st.yv.fs=[st.yv.f];cmpMark();await cmpLoad();
  const c=$("yvCard");if(st.yv.f===t.dataset.f&&c.getBoundingClientRect().top>innerHeight*.6)c.scrollIntoView({behavior:"smooth",block:"start"})};
 
 /* ── 비교할 연도 고르기 (명절 비교와 품목·연도 비교가 함께 씀) ──
@@ -1080,7 +1101,7 @@ function renderHoliday(){
  const id=H.f,name=FRUITS.find(f=>f[0]===id)[1],wins=HOL[H.n].map(d=>[ds(dn(d)-H.b),ds(dn(d)+H.a)]),inWin=d=>wins.some(w=>d>=w[0]&&d<=w[1]);
  // 이 기간에 거래된 품종·무게 단위만, 거래일이 많은 순
  const near=allRows(id).filter(r=>inWin(r[0])),cnt={};for(const r of near)for(const k in r[3]||{})cnt[k]=(cnt[k]||0)+1;
- const vars=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);let v=H.v[id]||"";if(!vars.includes(v))v="";
+ const vars=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);let v=H.v[id]??mainVar(id);if(!vars.includes(v))v="";
  const cu=unitTxt(id,v),units=unitsWith(id,v).filter(t=>t.u===cu||t.rows.some(r=>inWin(r[0])&&(!v||r[3]?.[v])));
  document.querySelectorAll("#hoName button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===H.n));
  pickChips("ho",id,v,vars,units,cu);
@@ -1092,7 +1113,7 @@ function renderHoliday(){
  $("hoCsv").disabled=!r;hoS=null;
  if(!r){$("hoWhen").textContent=`${H.n} 앞 ${H.b}일 ~ 뒤 ${H.a}일`;$("hoBig").innerHTML=`<small style="margin:0">이 기간에 ${esc(name)}${v?" "+esc(vn(v)):""} ${esc(ut)} 거래 자료가 없습니다</small>`;$("hoPills").innerHTML=$("hoTbl").innerHTML=$("lgH").innerHTML=$("chH").innerHTML="";return}
  const c=holCmp(list,r,H.b),end=r.d+r.cap,rest=sel.ys.slice(1);
- $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""} 평균`;
+ $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""} 평균`;{const t=carryTxt(id,v,r.d-H.b,end);if(t)$("hoWhen").textContent+=` · ${t}`}
  $("hoBig").innerHTML=`${won(c.p)}<small>원/${esc(ut)}</small>`;
  $("hoPills").innerHTML=rest.map(y=>pill(`${y}년 대비`,c.vs(y))).join("")+(sel.norm?pill(`${sel.normL} 대비`,c.pn):"")+rest.map(y=>c.vvs(y)!=null?pill(`거래량 ${y}년 대비`,c.vvs(y)):"").join("");
  const spans=[H.b&&[`앞 ${H.b}일`,-H.b,-1],H.a&&[`뒤 ${H.a}일`,1,H.a],["전체 기간",-H.b,H.a]].filter(Boolean),row=f=>spans.map(([,a,b],i)=>`<td>${i===spans.length-1?`<b>${won(f(a,b))}</b>`:won(f(a,b))}</td>`).join("");
@@ -1157,10 +1178,11 @@ function renderYears(){
  if(st.crop)$("yvNote").textContent=sm===1?`${name}는 한 해 안에 출하가 끝나 년산과 연도가 같습니다.`:`${r}년산: ${cropSpan(r,sm)} 출하분${v?"":" (품종마다 시작 달이 달라, 품종을 고르면 더 정확합니다)"}`;
  $("yvWhen").textContent=`${st.crop?r+"년산 · ":""}${when} ${isP?"평균":"거래량 합계"}`;
  $("yvBig").innerHTML=x0==null?`<small style="margin:0">${isP?"이 기간에 거래가 없습니다":"거래량을 아직 채우는 중입니다"}</small>`:`${show(x0)}<small>${isP?"원/"+esc(ut):"톤"}</small>`;
+ {const t=isP&&x0!=null&&carryTxt(id,v,...rng(r));if(t)$("yvWhen").textContent+=` · ${t}`}
  $("yvPills").innerHTML=sel.ys.slice(1).map(y=>pill(`${y}년${sfx} 대비`,pct(x0,main(y)))).join("")+(sel.norm?pill(`${sel.normL} 대비`,pct(x0,nrm(main))):"");
  $("yvSumT").textContent=`같은 기간 비교 · ${when}`;
  $("yvSum").innerHTML=`<thead><tr><th>${st.crop?"년산":"연도"}</th><th>평균 가격(원/${esc(ut)})</th><th>전년비</th><th>거래량</th></tr></thead><tbody>`+
-  sel.ys.map(y=>`<tr${y===r?' class="on"':""}><td><b>${y}년${sfx}</b></td><td>${pv(y)==null?"–":fmt(pv(y)*box)}</td><td>${pctHtml(pct(pv(y),pv(y-1)))}</td><td>${hoTon(vv(y))}</td></tr>`).join("")+
+  sel.ys.map(y=>`<tr${y===r?' class="on"':""}><td><b>${y}년${sfx}</b>${pv(y)==null?"":carrySub(carryTxt(id,v,...rng(y)))}</td><td>${pv(y)==null?"–":fmt(pv(y)*box)}</td><td>${pctHtml(pct(pv(y),pv(y-1)))}</td><td>${hoTon(vv(y))}</td></tr>`).join("")+
   (sel.norm?`<tr><td><b>${sel.normL}</b></td><td>${nrm(pv)==null?"–":fmt(nrm(pv)*box)}</td><td>–</td><td>${nrm(vf)==null?"자료 없음":fmt(nrm(vf)/1000,0)+"톤"}</td></tr>`:"")+"</tbody>";
  const sc=p=>p.map(([k,x])=>[k,isP?x*box:x/1000]);
  yvS={id,v,name,ut,sel,isP,sm,set:overSet(sel,y=>({y,name:`${y}년${sfx}`,pts:sc(yearLine(id,v,u,y,m,sm)),sub:u==="week"?k=>md(ds(yrStart(y,k,"week",sm)))+"~":null}),sel.norm?sc(normLine(id,v,u,r,m,sm)):[])};
@@ -1185,9 +1207,69 @@ $("yvCrop").onchange=e=>{st.crop=e.target.checked;save();renderYears()};
 
 /* ── 품종별 비교 화면: 한 품목의 품종들을 고른 한 해(또는 년산)에 겹쳐 봄 ──
    년산으로 보면 품종마다 시작 달이 달라, 가장 이른 품종에 맞춰 날짜대로 놓음 */
+/* 여러 품목·품종을 한 해(또는 년산)에 겹친 값. items: [{id,v,name,c,dash,box,sm}], idx: 가격 대신 평년=100 지수
+   시작 달이 다르면 가장 이른 것에 맞춰 날짜대로 놓음 */
+function mixOf(items,r,u,idx=false){
+ const s0=Math.min(...items.map(q=>q.sm)),base=yrStart(r,0,u,s0);
+ const lines=items.map(q=>{const off=u==="month"?q.sm-s0:(yrStart(r,0,u,q.sm)-base)/7,n=idx?new Map(normLine(q.id,q.v,u,r,"p",q.sm)):null;
+  return{...q,w:2.4,pts:yearLine(q.id,q.v,u,r,"p",q.sm).filter(([k])=>!n||n.get(k)).map(([k,x])=>[k+off,n?x/n.get(k)*100:x*q.box])}});
+ const ks=lines.flatMap(q=>q.pts.map(p=>p[0])),lo=ks.length?Math.min(...ks):0,hi=ks.length?Math.max(...ks):0;
+ const at=k=>u==="week"?base+7*k:yrStart(r,k,"month",s0),cell=(q,k)=>q.pts.find(p=>p[0]===k)?.[1],rows=[];
+ for(let k=lo;k<=hi;k++)if(lines.some(q=>cell(q,k)!=null))rows.push([k,lines.map(q=>cell(q,k))]);
+ return{lines,lo,hi,at,rows,r,s0,u,lab:k=>u==="week"?md(ds(at(k)))+"~":`${+ds(at(k)).slice(5,7)}월`};
+}
+// 평균에 거래 없는 날의 마지막 값이 들어 있으면 며칠인지 적음
+const carryTxt=(id,v,a,b)=>{const n=carried(id,v,a,b);return n?`${unitTxt(id,v)} 거래 없는 날의 마지막 값 ${n}일 포함`:""};
+const carrySub=t=>t?`<small class="carry">${t}</small>`:"";
+// 고른 해의 평균과 전년비·평년비, 마지막 값
+const mixSum=(S,head)=>`<thead><tr><th>${head}</th><th>평균</th><th>전년비</th><th>평년비</th><th>마지막 ${S.u==="week"?"주":"달"}</th></tr></thead><tbody>`+
+ S.lines.map(q=>{const rng=yrSpan(S.r,q.sm),pv=y=>cropFull(q.id,y,q.sm)?dayAvg(q.id,q.v,...rng(y)):null,p=pv(S.r),z=yearLine(q.id,q.v,S.u,S.r,"p",q.sm).at(-1),off=S.u==="month"?q.sm-S.s0:(yrStart(S.r,0,S.u,q.sm)-S.at(0))/7;
+  return`<tr><td><i style="background:${q.c}"></i>${esc(q.name)}${p==null?"":carrySub(carryTxt(q.id,q.v,...rng(S.r)))}</td><td>${p==null?"–":fmt(p*q.box)}</td><td>${pctHtml(pct(p,pv(S.r-1)))}</td><td>${pctHtml(pct(p,norm3([1,2,3,4,5].map(k=>pv(S.r-k)))))}</td><td>${z?`${fmt(z[1]*q.box)}<small style="display:block;color:var(--mute);font-size:12px">${S.lab(z[0]+off)}</small>`:"–"}</td></tr>`}).join("")+"</tbody>";
+const mixTbl=(S,head)=>`<thead><tr><th>${esc(head)}</th>${S.lines.map(q=>`<th>${esc(q.name)}</th>`).join("")}</tr></thead><tbody>${S.rows.map(([k,c])=>`<tr><td>${S.lab(k)}</td>${c.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+function drawMix(S,svg,tip,lg,val){const {r,s0,u,lines,lo,hi,at}=S,n=u==="month"?hi+1:Math.ceil((hi+5)/4.3);
+ drawOver({svg,tip,lg,x:[lo,hi],gap:u==="week"?3:1,legend:lines,lines:lines.slice().reverse(),val,
+  title:k=>{const d=ds(at(k));return u==="week"?`${d.slice(0,4)}년 ${md(d)}~`:`${d.slice(0,4)}년 ${+d.slice(5,7)}월`},
+  ticks:pw=>{const t=monTicks(r,s0,u,n,1).filter(([k])=>k>=lo&&k<=hi),e=Math.ceil(t.length/Math.max(2,Math.floor(pw/42)));return t.filter((x,i)=>i%e===0)}})}
+
+/* ── 품목별 비교에서 품목을 2개 이상 고른 때: 품목마다 품종 하나씩, 무게가 달라 1kg 가격이나 평년=100으로 견줌 ── */
+let fcS=null;
+const fcIds=()=>{const a=IDS.filter(id=>st.yv.fs.includes(id));return a.length?a:[st.yv.f]};
+// 품종을 고르지 않았으면 최근 물량이 가장 많은 품종. '전체'는 공사 값이 아니라 쓰지 않음
+const fcVarsOf=id=>varsOf(id).filter(v=>!VCSKIP.includes(v));
+const fcVar=id=>{const vs=fcVarsOf(id);return vs.includes(st.yv.v[id])?st.yv.v[id]:vs[0]||""};
+function renderFruits(){
+ const ids=fcIds(),many=ids.length>1;$("fcOne").hidden=many;$("fcMany").hidden=!many;$("fcFruit").classList.toggle("many",many);
+ $("fcFruit").innerHTML=FRUITS.map(([f,n],i)=>`<button type="button" data-f="${f}" aria-pressed="${ids.includes(f)}" style="--c:${YCOL[i]}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
+ if(!many){fcS=null;return renderYears()}
+ yvS=null;if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
+ const u=st.cmp.u,idx=st.yv.mm==="pn",sfx=sfxOf(),items=ids.map(id=>{const v=fcVar(id);return{id,v,name:`${FRUITS.find(f=>f[0]===id)[1]}${v?` ${vn(v).replace(/\(.*\)/,"")}`:""}`,c:YCOL[IDS.indexOf(id)],dash:"",box:1,sm:cropOf(id,v)}});
+ $("fcVars").innerHTML=items.map(q=>`<label style="--c:${q.c}"><i></i>${FRUITS.find(f=>f[0]===q.id)[1]}<select data-f="${q.id}">${fcVarsOf(q.id).map(v=>`<option value="${esc(v)}"${v===q.v?" selected":""}>${esc(vn(v))}</option>`).join("")}</select></label>`).join("");
+ $("fcGrade").hidden=!GMODE();$("fcGrade").innerHTML=GMODE()?meta.grades.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${esc(g)}</button>`).join(""):"";
+ document.querySelectorAll("#fcM button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.m==="pn")===idx));$("fcCrop").checked=st.crop;
+ const ys=[...new Set(items.flatMap(q=>yearsWith(q.id,q.v,q.sm)))].sort((a,b)=>b-a),r=ys.includes(st.yv.y)?st.yv.y:ys[0];
+ $("fcYear").innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===r}">${y}년${sfx}</button>`).join("");
+ fcS=null;$("fcCsv").disabled=!r;$("fcNote").textContent="";
+ if(!r){$("fcWhen").textContent="거래 자료가 없습니다";for(const i of ["fcSum","fcTbl","lgF","chF"])$(i).innerHTML="";return}
+ if(st.crop)$("fcNote").textContent=`${r}년산: ${items.map(q=>`${q.name} ${q.sm===1?`${r}년`:cropSpan(r,q.sm)}`).join(", ")} 출하분`;
+ $("fcWhen").textContent=`${r}년${sfx} ${u==="week"?"주별":"월별"} 가격 · ${idx?"평년=100":"원/kg"}${GMODE()?" · "+st.gsel:""}`;
+ $("fcFoot").textContent=`품목마다 상자 무게가 달라 1kg 가격으로 맞췄습니다 (${items.map(q=>`${q.name} ${unitTxt(q.id,q.v)||boxOf(q.id,q.v)+"kg"}`).join(", ")} 상자의 평균가를 무게로 나눔). ${idx?"그래프의 100은 그 품목의 평년 같은 기간 가격이고, 평년은 3년 이상 자료가 있을 때만 나옵니다. ":""}표의 평균은 거래일 평균가의 평균입니다.`;
+ fcS={...mixOf(items,r,u,idx),idx};
+ $("fcSum").innerHTML=mixSum(fcS,"품목 (원/kg)");$("fcTbl").innerHTML=mixTbl(fcS,idx?"평년=100":"원/kg");
+ drawFruits();playInView($("chF"));
+}
+function drawFruits(){if(fcS)drawMix(fcS,"chF","tipF","lgF",x=>fcS.idx?fmt(x):fmt(x)+"원")}
+{const on=(i,f)=>{$(i).onclick=e=>{const b=e.target.closest("button");if(b){f(b);save();renderFruits()}}};
+ $("fcFruit").onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=b.dataset.f,c=fcIds();
+  if(c.includes(f)&&c.length<2)return toast("품목을 하나는 남겨 주세요");
+  st.yv.fs=c.includes(f)?c.filter(x=>x!==f):[...c,f];if(!st.yv.fs.includes(st.yv.f)||st.yv.fs.length===1)st.yv.f=st.yv.fs[0];cmpLoad()};
+ $("fcVars").onchange=e=>{const f=e.target.dataset.f;st.yv.v[f]=e.target.value;save();renderFruits();$("fcVars").querySelector(`[data-f="${f}"]`)?.focus()};
+ $("fcGrade").onclick=e=>{const b=e.target.closest("button");if(b){st.gsel=b.dataset.g;cmpLoad()}};
+ on("fcM",b=>{st.yv.mm=b.dataset.m});on("fcYear",b=>{st.yv.y=+b.dataset.y});
+ $("fcCrop").onchange=e=>{st.crop=e.target.checked;save();renderFruits()};
+ $("fcCsv").onclick=()=>{const {r,u,idx,lines,rows,at}=fcS;download(`가락_품목비교_${r}년${sfxOf()}_${u==="week"?"주별":"월별"}_${today()}.csv`,[["등급",u==="week"?"주 시작일":"월",...lines.map(q=>`${q.name}(${idx?"평년=100":"원/kg"})`)],...rows.map(([k,c])=>[GMODE()?st.gsel:"",u==="week"?ds(at(k)):ds(at(k)).slice(0,7),...c.map(x=>x==null?"":idx?r1(x):Math.round(x))])])};
+ new ResizeObserver(()=>{if(!$("v-compare").hidden)drawFruits()}).observe($("chF"));}
 st.vc={f:"apple",v:{},y:null,...st.vc};
 let vcS=null,vcAll=false;
-const VCSKIP=["기타","수입","청","적"];
 function renderVar(){
  const C=st.vc,u=st.cmp.u;if(!IDS.includes(C.f))C.f=IDS[0];
  if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
@@ -1209,22 +1291,12 @@ function renderVar(){
  if(!r){$("vcWhen").textContent="거래 자료가 없습니다";for(const i of ["vcSum","vcTbl","lgC","chC"])$(i).innerHTML="";return}
  if(st.crop){const g={};vs.forEach((v,i)=>(g[sms[i]]??=[]).push(vn(v)));
   $("vcNote").textContent=sms.every(m=>m===1)?`${name}는 한 해 안에 출하가 끝나 년산과 연도가 같습니다.`:`${r}년산: `+Object.entries(g).map(([m,n])=>`${n.join("·")} ${cropSpan(r,+m)}`).join(", ")+" 출하분"}
- const s0=Math.min(...sms),base=yrStart(r,0,u,s0),off=i=>u==="month"?sms[i]-s0:(yrStart(r,0,u,sms[i])-base)/7;
- const lines=vs.map((v,i)=>({v,name:vn(v),...col(v),w:2.4,pts:yearLine(id,v,u,r,"p",sms[i]).map(([k,x])=>[k+off(i),x*box])}));
- const ks=lines.flatMap(q=>q.pts.map(p=>p[0])),lo=Math.min(...ks),hi=Math.max(...ks);
+ vcS={name,ut,...mixOf(vs.map((v,i)=>({id,v,name:vn(v),...col(v),box,sm:sms[i]})),r,u)};
  $("vcWhen").textContent=`${name} ${r}년${sfx} ${u==="week"?"주별":"월별"} 가격 · 원/${ut}${GMODE()?" · "+st.gsel:""}`;
- const at=k=>u==="week"?base+7*k:yrStart(r,k,"month",s0),lab=k=>u==="week"?md(ds(at(k)))+"~":`${+ds(at(k)).slice(5,7)}월`;
- $("vcSum").innerHTML=`<thead><tr><th>품종</th><th>평균</th><th>전년비</th><th>평년비</th><th>마지막 ${u==="week"?"주":"달"}</th></tr></thead><tbody>`+
-  lines.map((q,i)=>{const rng=yrSpan(r,sms[i]),pv=y=>cropFull(id,y,sms[i])?dayAvg(id,q.v,...rng(y)):null,p=pv(r),z=q.pts.at(-1);
-   return`<tr><td><i style="background:${q.c}"></i>${esc(q.name)}</td><td>${p==null?"–":fmt(p*box)}</td><td>${pctHtml(pct(p,pv(r-1)))}</td><td>${pctHtml(pct(p,norm3([1,2,3,4,5].map(k=>pv(r-k)))))}</td><td>${z?`${fmt(z[1])}<small style="display:block;color:var(--mute);font-size:12px">${lab(z[0])}</small>`:"–"}</td></tr>`}).join("")+"</tbody>";
- const cell=(q,k)=>q.pts.find(p=>p[0]===k)?.[1],rows=[];for(let k=lo;k<=hi;k++)if(lines.some(q=>cell(q,k)!=null))rows.push([k,lines.map(q=>cell(q,k))]);
- $("vcTbl").innerHTML=`<thead><tr><th>원/${esc(ut)}</th>${lines.map(q=>`<th>${esc(q.name)}</th>`).join("")}</tr></thead><tbody>${rows.map(([k,c])=>`<tr><td>${lab(k)}</td>${c.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody>`;
- vcS={name,r,s0,u,ut,lines,lo,hi,rows,at};drawVar();playInView($("chC"));
+ $("vcSum").innerHTML=mixSum(vcS,"품종");$("vcTbl").innerHTML=mixTbl(vcS,"원/"+ut);
+ drawVar();playInView($("chC"));
 }
-function drawVar(){if(!vcS)return;const {r,s0,u,lines,lo,hi,at}=vcS,n=u==="month"?hi+1:Math.ceil((hi+5)/4.3);
- drawOver({svg:"chC",tip:"tipC",lg:"lgC",x:[lo,hi],gap:u==="week"?3:1,legend:lines,lines:lines.slice().reverse(),val:x=>fmt(x)+"원",
-  title:k=>{const d=ds(at(k));return u==="week"?`${d.slice(0,4)}년 ${md(d)}~`:`${d.slice(0,4)}년 ${+d.slice(5,7)}월`},
-  ticks:pw=>{const t=monTicks(r,s0,u,n,1).filter(([k])=>k>=lo&&k<=hi),e=Math.ceil(t.length/Math.max(2,Math.floor(pw/42)));return t.filter((x,i)=>i%e===0)}})}
+function drawVar(){if(vcS)drawMix(vcS,"chC","tipC","lgC",x=>fmt(x)+"원")}
 {const on=(i,f)=>{$(i).onclick=e=>{const b=e.target.closest("button");if(b&&f(b)!==false){save();renderVar()}}};
  const cur=()=>[...$("vcVar").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);
  $("vcFruit").onclick=e=>{const b=e.target.closest("button");if(b){st.vc.f=b.dataset.f;save();route()}};
@@ -1245,7 +1317,7 @@ function dRows(limit){
  const {u,fruits}=st.d,[from,to]=dRange(),cmp=st.d.cmp,out=[];
  const head=["품목","품종","등급","포장 단위","기간 단위","시작일","끝일","가격(원/상자)","가격(원/kg)","거래량(상자)","거래량(kg)"].concat(cmp?["전년 가격(원/상자)","평년 가격(원/상자)","가격 전년비(%)","가격 평년비(%)","전년 거래량(kg)","평년 거래량(kg)","거래량 전년비(%)"]:[]);
  for(const [id,name0] of FRUITS){if(!fruits.includes(id))continue;const name=name0;
-  let vars=[""];if(st.d.vm==="sel")vars=[(st.vsel||{})[id]||""];if(st.d.vm==="each"){const t={};for(const r of allRows(id)){const n=dn(r[0]);if(n<from||n>to)continue;for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0]}vars=Object.keys(t).sort((a,b)=>t[b]-t[a])}
+  let vars=[""];if(st.d.vm==="sel")vars=[st.vsel?.[id]??mainVar(id)];if(st.d.vm==="each"){const t={};for(const r of allRows(id)){const n=dn(r[0]);if(n<from||n>to)continue;for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0]}vars=Object.keys(t).sort((a,b)=>t[b]-t[a])}
   for(const v of vars){const D=daily(id,v);if(D.last==null)continue;
    for(let s=bucketStart(from,u);s<=to;s=nextStart(s,u)){
     const b=bucketAt(D,Math.max(s,from),u,Math.min(to,D.last));if(!b||b.empty)continue;
@@ -1270,7 +1342,7 @@ async function renderData(){
  const [from,to]=dRange();$("dFrom").value=to>=from?ds(from):"";$("dTo").value=to>=from?ds(to):"";
  st.vsel??={};
  document.querySelectorAll("#dVarMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.vm));
- $("dVarPick").innerHTML=d.vm!=="sel"?"":FRUITS.filter(f=>d.fruits.includes(f[0])).map(([id,name])=>{const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-320)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];const sel=st.vsel[id]||"";
+ $("dVarPick").innerHTML=d.vm!=="sel"?"":FRUITS.filter(f=>d.fruits.includes(f[0])).map(([id,name])=>{const t={};for(const r of allRows(id).filter(r=>r[0]>=ds(lastDay()-320)))for(const [k,v] of Object.entries(r[3]||{}))t[k]=(t[k]||0)+v[0];const sel=st.vsel[id]??mainVar(id);
   return`<div class="vpick"><b>${name}</b><div class="chiprow" data-f="${id}"><button type="button" data-v="" aria-pressed="${!sel}">전체</button>${Object.keys(t).sort((a,b)=>t[b]-t[a]).map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===sel}">${esc(vn(k))}</button>`).join("")}</div></div>`}).join("");
  $("dCmp").checked=d.cmp;
  const [head,rows]=dRows(20);
@@ -1377,7 +1449,7 @@ function renderNews(){
   $("newsHome").innerHTML=`<div class="eyebrow" style="margin-top:14px">과일 뉴스</div>`+top.map(([n,id])=>item(n,id)).join("")}
  else $("newsHome").innerHTML=`<a class="more" href="${naverUrl("과일 가격 가락시장")}" target="_blank" rel="noopener">네이버에서 과일 시세 뉴스 보기 ›</a>`;
  // 품목 상세
- const [id,name]=FRUITS.find(f=>f[0]===st.fruit)||FRUITS[0],v=(st.vsel||{})[id]||"",vname=v?vn(v).replace(/\(.*\)/,""):"";
+ const [id,name]=FRUITS.find(f=>f[0]===st.fruit)||FRUITS[0],v=st.vsel?.[id]??mainVar(id),vname=v?vn(v).replace(/\(.*\)/,""):"";
  $("newsTitle").textContent=`${name}${v?` · ${vname}`:""} 뉴스`;
  const q=v?`${vname} ${name}`:`${name} 가격`;
  if(has){let list=(NEWS.items[id]||[]).slice();

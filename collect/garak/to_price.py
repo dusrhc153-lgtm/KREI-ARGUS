@@ -112,7 +112,9 @@ def standard_prices(obs, vol, okv, recent):
     for (v, u, g), dd in obs.items():
         for d, p in dd.items():
             ok = d in okv or d >= recent
-            w = vol.get(d, {}).get((v, u)) if ok else None
+            w = vol.get(d, {}).get((v, u), 0) if ok else None  # 0: 거래 없음, None: 모름
+            if w == 0:
+                continue
             for vv in (v, ""):
                 pool.setdefault((u, g, vv), {}).setdefault((d[5:7], sun(d)), {}).setdefault(int(d[:4]), []).append((p, w))
     out = {}
@@ -145,13 +147,19 @@ def collected_at():
 def main():
     """가격: 공사 '품목별등급별가격'(data36) 품종·단위·등급별 평균가 그대로.
     거래량(반입량): 공사 경매 자료(data12) 모든 등급 합 (공사 화면의 반입물량과 같은 값).
-    rows: [날짜, kg, 금액, {품종: [kg, 금액]}] 에서 kg = 그 품종·단위 반입량, 금액 = 평균가 ÷ 단위kg × kg
-    → 품종 하나는 공사 평균가와 똑같고, '전체'는 품종 평균가를 반입량으로 가중한 값."""
+    공사가 준 값은 빼거나 고치지 않습니다 (거래가 없는 날 마지막 값이 이어져 나오는 것도 그대로. 농업관측 월보와 같음).
+    rows: [날짜, kg, 금액, {품종: [kg, 금액, 1?]}, 1?] 에서 kg = 그 품종·단위 반입량, 금액 = 평균가 ÷ 단위kg × kg
+    → 품종 하나는 공사 평균가와 똑같고, '전체'는 품종 평균가를 반입량으로 가중한 값.
+    품종의 셋째 값 1: 그날 반입량이 없거나 몰라 kg가 한 상자 무게로 채운 자리(평균가를 적기 위한 것, 물량이 아님).
+    다섯째 값 1: 반입량을 모르는 품종이 있어 '전체' 가격을 낼 수 없는 날 (화면은 비워 둠)."""
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {"fetched_at": dt.datetime.now(KST).isoformat(timespec="minutes"), "collected_at": collected_at(), "market": "서울 가락시장",
             "source": "서울시농수산식품공사 오픈데이터: 품목별등급별가격(도매시장법인거래) + 경매결과(반입량)",
             "grades": GRADE4, "grade_default": "상", "fruits": []}
     total, docs = 0, []
+    # 최근에 한 품목이라도 경매 자료를 받은 날. 이날 자료가 없는 품목은 거래가 없었던 것 (매일 수집은 모든 품목을 함께 받음)
+    since = (dt.datetime.now(KST).date() - dt.timedelta(days=10)).isoformat()
+    got = {d for fid, *_ in FRUITS for f in sorted((SRC / fid).glob("20*.json"))[-2:] for d, rs in json.loads(f.read_text("utf-8")).items() if rs and d >= since}
     for fid, name, box in FRUITS:
         gp = {}
         for f in sorted((GSRC / fid).glob("20*.json")) if (GSRC / fid).exists() else []:
@@ -168,14 +176,15 @@ def main():
                     t[k] = t.get(k, 0.0) + float(r[8] or 0)
         by = {}  # 단위 -> 등급 -> 날짜 -> [kg, 금액, {품종: [kg, 금액]}]
         novol = set()
-        seen, stale, obs = {}, 0, {}
+        seen, obs = {}, {}
         for d in sorted(gp):
+            known = bool(vol.get(d)) or d in okv or d in got  # 그날 경매 자료를 받았는지
+            if not known:
+                novol.add(d)
             for var, u, g, av, mx, mn in gp[d]:
-                # 그날 거래가 없으면 공사 자료에 마지막 거래 값이 그대로 이어져 나옴(평균·최고·최저가 앞 거래일과 똑같음): 빼기
+                # 앞 거래일과 똑같은 값: 거래가 없어 이어진 것일 수 있음 ('전체' 가격에서 반입량 0으로 볼지 정할 때만 씀)
                 key, val = (var, u, g), (av, mx, mn)
-                if seen.get(key) == val:
-                    stale += 1
-                    continue
+                same = seen.get(key) == val
                 seen[key] = val
                 u = unit_label(u)
                 uk = unit_kg(u) or 1
@@ -184,20 +193,23 @@ def main():
                     continue
                 obs.setdefault((v, u, g), {})[d] = av
                 w = vol.get(d, {}).get((v, u))
-                if not w:
-                    w = uk  # 반입량을 모르면 한 상자 무게로 가중 (가격만 쓰임)
-                    novol.add(d)
-                t = by.setdefault(u, {}).setdefault(g, {}).setdefault(d, [0.0, 0.0, {}])
+                t = by.setdefault(u, {}).setdefault(g, {}).setdefault(d, [0.0, 0.0, {}, False])
+                fill = not known or not w
+                if fill:
+                    w = uk
+                    if not known or not same:  # 거래가 없었던 것이 아니라 반입량을 모름
+                        t[3] = True
                 a = av / uk * w
-                t[0] += w
-                t[1] += a
-                x = t[2].setdefault(v, [0.0, 0.0])
+                if not (fill and known):  # 거래가 없던 품종은 '전체'에 넣지 않음
+                    t[0] += w
+                    t[1] += a
+                x = t[2].setdefault(v, [0.0, 0.0, fill])
                 x[0] += w
                 x[1] += a
         units = []
         lastd = max((d for gg in by.values() for dd in gg.values() for d in dd), default="")
         cut = (dt.date.fromisoformat(lastd) - dt.timedelta(days=120)).isoformat() if lastd else ""
-        pack = lambda dd: [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}]
+        pack = lambda dd: [[d, round(t[0], 1), round(t[1]), {k: [round(v[0], 1), round(v[1])] + [1] * v[2] for k, v in sorted(t[2].items(), key=lambda x: -x[1][0])}] + [1] * t[3]
                            for d, t in sorted(dd.items())]
         for u, gg in by.items():
             g = {k: pack(gg[k]) for k in GRADE4 if k in gg}
@@ -231,7 +243,7 @@ def main():
                                "grades": [k for k in GRADE4 if any(k in x["g"] for x in units)],
                                "days": len(alld), "first": alld[0] if alld else None, "last": alld[-1] if alld else None})
         total += len(alld)
-        print(f"{fid}: 가격 {len(alld)}일, 거래 없는 날 이어진 값 {stale}줄 뺌, 단위 " + ", ".join(f"{x['u']}" for x in units[:6]))
+        print(f"{fid}: 가격 {len(alld)}일, 반입량을 모르는 날 {len(novol)}일, 단위 " + ", ".join(f"{x['u']}" for x in units[:6]))
     if total:
         for doc in docs:
             (OUT / f"{doc['id']}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
