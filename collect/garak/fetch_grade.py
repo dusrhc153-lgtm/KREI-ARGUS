@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "gprice"
 FRUITS = {"apple": "사과", "pear": "배", "grape": "포도", "peach": "복숭아", "mandarin": "감귤", "sweetpers": "단감"}
 DATAID = os.environ.get("GARAK_GRADE_DATAID") or "data36"
+# 감귤로 찾으면 안 나오는 만감류: 공사 가격정보에 '만감 한라봉'처럼 따로 있음 (품목당 하루 1번 더 호출)
+EXTRA = {"mandarin": ["한라봉", "레드향", "천혜향", "황금향"]}
 
 
 def num(x):
@@ -46,7 +48,7 @@ def prev_day(d):
     return p - dt.timedelta(days=1) if p.weekday() == 6 else p  # 일요일 제외
 
 
-def day(gid, gpw, d, name):
+def day(gid, gpw, d, name, extra=False):
     q = {"id": gid, "passwd": gpw, "dataid": DATAID, "pagesize": 500, "pageidx": 1, "portal.templet": "false",
          "s_date": d.strftime("%Y%m%d"), "s_date_p": prev_day(d).strftime("%Y%m%d"), "s_date_p7": (d - dt.timedelta(days=7)).strftime("%Y%m%d"),
          "s_pum_nm": "2", "p_pos_gubun": "1", "s_pummok": name}
@@ -60,12 +62,15 @@ def day(gid, gpw, d, name):
     out = []
     for r in rows:
         pn = str(r.get("PUM_NM") or "").strip()
-        if not (pn == name or pn.startswith(name + " ")):
+        if extra:
+            if name not in pn:
+                continue
+        elif not (pn == name or pn.startswith(name + " ")):
             continue  # '배'로 찾으면 '배추'도 나올 수 있음
         av = num(r.get("AV_P"))
         if not av:
             continue
-        out.append([pn[len(name):].strip() or name, unit(r.get("U_NAME")), str(r.get("G_NAME") or "").strip(), av, num(r.get("MA_P")), num(r.get("MI_P"))])
+        out.append([name if extra else (pn[len(name):].strip() or name), unit(r.get("U_NAME")), str(r.get("G_NAME") or "").strip(), av, num(r.get("MA_P")), num(r.get("MI_P"))])
     return out
 
 
@@ -89,28 +94,32 @@ def main():
             break
         if d.weekday() == 6:
             continue  # 일요일은 경매 없음
-        for fid, name in fruits.items():
+        jobs = [(fid, name, False) for fid, name in fruits.items()] + [(fid, x, True) for fid in fruits for x in EXTRA.get(fid, [])]
+        for fid, name, extra in jobs:
             yp = OUT / fid / f"{d.year}.json"
-            dp = OUT / fid / "_done.json"
+            dp = OUT / fid / (f"_done_{name}.json" if extra else "_done.json")
             done = set(json.loads(dp.read_text("utf-8"))) if dp.exists() else set()
             if backfill and d.isoformat() in done:
                 continue
             try:
-                rows = day(gid, gpw, d, name)
+                rows = day(gid, gpw, d, name, extra)
             except fg.LimitHit as e:
                 stop = str(e)
-                print(f"멈춤 ({d} {fid}): {stop}")
+                print(f"멈춤 ({d} {fid} {name}): {stop}")
                 if fg.LIMIT_FLAG:
                     Path(fg.LIMIT_FLAG).write_text(stop, encoding="utf-8")
                 break
             except RuntimeError as e:
-                fails.append(f"{d} {fid}: {e}")
+                fails.append(f"{d} {fid} {name}: {e}")
                 print(fails[-1])
                 continue
             yp.parent.mkdir(parents=True, exist_ok=True)
             y = json.loads(yp.read_text("utf-8")) if yp.exists() else {}
-            if rows:
-                y[d.isoformat()] = rows
+            xs = set(EXTRA.get(fid, []))
+            # 이번 호출이 맡은 품종 줄만 바꿈 (감귤 기본 호출 ↔ 만감류 호출)
+            keep = [r for r in y.get(d.isoformat(), []) if (r[0] != name if extra else r[0] in xs)]
+            if rows or keep:
+                y[d.isoformat()] = keep + rows
             else:
                 y.pop(d.isoformat(), None)
             yp.write_text(json.dumps(dict(sorted(y.items())), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -118,7 +127,7 @@ def main():
                 done.add(d.isoformat())
                 dp.write_text(json.dumps(sorted(done)), encoding="utf-8")
             n += len(rows)
-            print(f"{d} {fid}: {len(rows)}줄")
+            print(f"{d} {fid} {name}: {len(rows)}줄")
     print(f"이번 실행 호출 {fg.calls}회")
     record("garak_grade", not fails or n > 0, f"등급별 가격 {n}줄, 호출 {fg.calls}회" + (f", 실패 {len(fails)}" if fails else ""), enabled=True, rows=n)
 
