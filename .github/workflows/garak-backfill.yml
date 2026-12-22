@@ -3,17 +3,20 @@ name: 가락시장 거래량(경매 결과) 지난 기간 채우기
 # 법인별 하루치 모든 품목을 한 번에 받음: 하루 자료당 6회 호출로 6개 과일 전부 (10년 ≈ 1만 9천 회)
 # 하루 조회 한도는 시세 갱신·등급별 가격 채우기와 나눠 씀
 #  - 00:30(한국, 한도 새로 시작) : 이번 실행 3,500회까지 (아침·오후 시세 갱신 몫 남김)
+#  - 08:00(한국, 아침 시세 갱신 뒤): 3,000회까지
 #  - 14:30(한국, 오후 시세 갱신 뒤): 한도에 닿을 때까지
+# 공사 경매 결과·등급별 가격은 2021-01-01부터만 있음 (그 전 날짜는 Bad Request)
 on:
   schedule:
     - cron: "30 15 * * *"
+    - cron: "0 23 * * *"
     - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
       from:
         description: "시작일"
         required: true
-        default: "2016-12-01"
+        default: "2021-01-01"
       to:
         description: "끝일 (비우면 오늘)"
         required: false
@@ -43,9 +46,9 @@ jobs:
         env:
           GARAK_ID: ${{ secrets.GARAK_ID }}
           GARAK_PW: ${{ secrets.GARAK_PW }}
-          FROM: ${{ github.event.inputs.from || '2016-12-01' }}
+          FROM: ${{ github.event.inputs.from || '2021-01-01' }}
           TO: ${{ github.event.inputs.to }}
-          CAP: ${{ github.event.inputs.cap || (github.event.schedule == '30 15 * * *' && '3500' || '0') }}
+          CAP: ${{ github.event.inputs.cap || (github.event.schedule == '30 15 * * *' && '3500' || (github.event.schedule == '0 23 * * *' && '3000' || '0')) }}
           GARAK_LIMIT_FLAG: /tmp/garak_limit
         run: |
           START=$(date +%s); USED=0

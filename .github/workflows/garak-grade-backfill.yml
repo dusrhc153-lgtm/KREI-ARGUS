@@ -12,7 +12,7 @@ on:
       from:
         description: "시작일"
         required: true
-        default: "2016-12-01"
+        default: "2021-01-01"
       to:
         description: "끝일 (비우면 오늘)"
         required: false
@@ -42,7 +42,7 @@ jobs:
         env:
           GARAK_ID: ${{ secrets.GARAK_ID }}
           GARAK_PW: ${{ secrets.GARAK_PW }}
-          FROM: ${{ github.event.inputs.from || '2016-12-01' }}
+          FROM: ${{ github.event.inputs.from || '2021-01-01' }}
           TO: ${{ github.event.inputs.to }}
           CAP: ${{ github.event.inputs.cap || (github.event.schedule == '20 15 * * *' && '4000' || '0') }}
           GARAK_LIMIT_FLAG: /tmp/garak_limit
