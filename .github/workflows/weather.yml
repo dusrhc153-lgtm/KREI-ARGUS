@@ -12,7 +12,7 @@ on:
       max_days:
         description: '한 번에 받을 최대 일수 (관측망별)'
         required: false
-        default: '40'
+        default: '400'
       network:
         description: 'asos / aws / all'
         required: false
@@ -42,7 +42,7 @@ jobs:
         env:
           KMA_API_KEY: ${{ secrets.KMA_API_KEY }}
           IN_START: ${{ inputs.start }}
-          IN_MAX: ${{ inputs.max_days || '40' }}
+          IN_MAX: ${{ inputs.max_days || '400' }}
           IN_NET: ${{ inputs.network || 'all' }}
           IN_PROBE: ${{ inputs.probe }}
         run: |

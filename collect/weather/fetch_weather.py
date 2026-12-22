@@ -71,6 +71,14 @@ TIME_BUDGET = float(os.environ.get('TIME_BUDGET_MIN', 100)) * 60   # 워크플�
 
 def out_of_time():
     return time.time() - T0 > TIME_BUDGET
+
+
+DAILY_CAP = int(os.environ.get('KMA_DAILY_CAP', 21000))   # 기관회원 하루 30,000건의 70%
+CAP = {'prior': 0}                                        # 오늘(한국시간) 앞선 실행들이 쓴 호출 수
+
+
+def over_cap():
+    return CAP['prior'] + CALLS['n'] >= DAILY_CAP
 NOTES = []          # 상태에 남길 안내 (예: 활용신청 안 된 API)
 
 
@@ -236,37 +244,73 @@ def fetch_aws_day(day, meta, hourly=True):
     return out
 
 
-def fetch_aws_hourly(day):
-    """AWS 매시자료(awsh) 1~24시 평균 → {stn: {tavg, ws, rh}}. 18시간 미만이면 None.
-    활용신청이 없으면 빈 dict (AWS_NO_HOURLY 켜짐)."""
+HOURLY_MODE = {'range': True}   # awsh tm1~tm2 로 하루치를 한 번에 (안 되면 24번 나눠 부름)
+
+
+def _hourly_mean(texts, day):
+    """awsh 응답들 → {stn: {tavg, ws, rh}}. 그날 01시~다음날 00시 정시만, 18시간 이상일 때 평균."""
+    base = dt.datetime(day.year, day.month, day.day)
+    want = {(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)}
+    seen, acc = set(), {}
+    for tx in texts:
+        for t in rows(tx):
+            if len(t) < 8 or t[0][:12] not in want or (t[0][:12], t[1]) in seen:
+                continue
+            seen.add((t[0][:12], t[1]))
+            a = acc.setdefault(t[1], {k: [] for k, *_ in AWS_HOURLY})
+            for k, i, lo, hi in AWS_HOURLY:
+                v = num(t[i], lo=lo, hi=hi)
+                if v is not None:
+                    a[k].append(v)
     out = {}
+    for stn, a in acc.items():
+        out[stn] = {k: (round(sum(xs) / len(xs), 1) if len(xs) >= MIN_HOURS else None) for k, xs in a.items()}
+    return out, len({tm for tm, _ in seen})
+
+
+def fetch_aws_hourly(day):
+    """AWS 매시자료(awsh) 1~24시 평균 → {stn: {tavg, ws, rh}}.
+    활용신청이 없으면 빈 dict (AWS_NO_HOURLY 켜짐)."""
     if AWS_NO_HOURLY['on']:
-        return out
-    if True:
+        return {}
+    D, N = ymd(day), ymd(day + dt.timedelta(days=1))
+    try:
+        if HOURLY_MODE['range']:
+            out, hours = _hourly_mean([kma('awsh.php', {'tm1': D + '0100', 'tm2': N + '0000', 'stn': 0})], day)
+            if hours >= MIN_HOURS:
+                return out
+            log(f'  awsh 기간조회 결과가 {hours}시간뿐이라 시간별로 나눠 받습니다')
+            HOURLY_MODE['range'] = False
         base = dt.datetime(day.year, day.month, day.day)
         tms = [(base + dt.timedelta(hours=h)).strftime('%Y%m%d%H00') for h in range(1, 25)]
-        try:
-            with ThreadPoolExecutor(max_workers=6) as ex:
-                texts = list(ex.map(lambda tm: kma('awsh.php', {'tm': tm, 'stn': 0}), tms))
-        except KmaDenied as e:   # 매시자료 활용신청이 없으면 평균기온·습도·풍속 없이 진행
-            denied_note('awsh.php(AWS 평균기온·습도·풍속)', e)
-            AWS_NO_HOURLY['on'] = True
-            texts = []
-        acc = {}
-        for tx in texts:
-            for t in rows(tx):
-                if len(t) < 8:
-                    continue
-                a = acc.setdefault(t[1], {k: [] for k, *_ in AWS_HOURLY})
-                for k, i, lo, hi in AWS_HOURLY:
-                    v = num(t[i], lo=lo, hi=hi)
-                    if v is not None:
-                        a[k].append(v)
-        for stn, a in acc.items():
-            for k, xs in a.items():
-                out.setdefault(stn, {})[k] = round(sum(xs) / len(xs), 1) if len(xs) >= MIN_HOURS else None
-        if texts and not out:
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            texts = list(ex.map(lambda tm: kma('awsh.php', {'tm': tm, 'stn': 0}), tms))
+        out, hours = _hourly_mean(texts, day)
+        if not out:
             raise RuntimeError('awsh 응답에 자료가 없음')
+        return out
+    except KmaDenied as e:   # 매시자료 활용신청이 없으면 평균 없이 진행
+        denied_note('awsh.php(AWS 평균기온·습도·풍속)', e)
+        AWS_NO_HOURLY['on'] = True
+        return {}
+
+
+def fetch_aws_range(d1, d2, meta):
+    """AWS 일자료(sfc_aws_day) d1~d2 전 지점, 요소마다 한 번씩 → {date: {stn: {col: val}}}"""
+    out = {}
+    for col, obs in AWS_DAY_OBS:
+        for t in rows(kma('sfc_aws_day.php', {'tm1': ymd(d1), 'tm2': ymd(d2), 'obs': obs, 'stn': 0, 'disp': 0})):
+            if len(t) < 6 or not t[0][:8].isdigit():
+                continue
+            stn = t[1]
+            try:
+                meta.setdefault(stn, {}).update(lon=float(t[2]), lat=float(t[3]), ht=float(t[4]))
+                if len(t) >= 7:
+                    meta[stn]['name'] = ' '.join(t[6:])
+            except ValueError:
+                pass
+            lo = 0 if col in ('rain', 'ws_max', 'ws_ins') else -60
+            out.setdefault(iso(t[0][:8]), {}).setdefault(stn, {})[col] = num(t[5], lo=lo)
     return out
 
 
@@ -315,6 +359,32 @@ def daterange(d1, d2):
         d += dt.timedelta(days=1)
 
 
+def consecutive_chunks(days, size):
+    """정렬된 날짜 목록 → 연속 구간 [(시작, 끝)] (각 size 일 이하)"""
+    out = []
+    if not days:
+        return out
+    s0 = prev = days[0]
+    for d in days[1:] + [None]:
+        if d is None or (d - prev).days != 1 or (d - s0).days >= size:
+            out.append((s0, prev))
+            s0 = d
+        prev = d
+    return out
+
+
+def hourly_many(day_strs):
+    """여러 날의 매시 평균을 병렬로 → [(날짜, {stn: rec})]. 실패한 날은 빠짐."""
+    def one(ds):
+        try:
+            return ds, fetch_aws_hourly(dt.date.fromisoformat(ds))
+        except RuntimeError as e:
+            log(f'  AWS 평균 {ds} 실패: {e}')
+            return ds, None
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        return [(ds, v) for ds, v in ex.map(one, day_strs) if v]
+
+
 # ── 메인 ────────────────────────────────────────────────────────
 def main():
     ap = argparse.ArgumentParser()
@@ -322,6 +392,8 @@ def main():
     ap.add_argument('--end', help='마지막 날 (기본: 어제)')
     ap.add_argument('--max-days', type=int, default=int(os.environ.get('MAX_DAYS', 40)),
                     help='한 번 실행에 받을 최대 일수 (관측망별)')
+    ap.add_argument('--asos-max-days', type=int, default=int(os.environ.get('ASOS_MAX_DAYS', 5000)),
+                    help='종관은 한 달씩 받아 호출이 적어 한 번에 많이 받음')
     ap.add_argument('--refresh', type=int, default=3, help='최근 며칠은 늘 다시 받음 (자료 정정 반영)')
     ap.add_argument('--network', choices=['asos', 'aws', 'all'], default='all')
     ap.add_argument('--no-hourly', action='store_true', help='AWS 일평균(기온·습도·풍속) 계산 생략 → 호출 24회/일 절약')
@@ -372,6 +444,14 @@ def main():
     done_path = os.path.join(DATA, 'done.json')
     st_path = os.path.join(DATA, 'stations.json')
     done = load_json(done_path, {'asos': [], 'aws': []})
+    today = dt.datetime.now(KST).date().isoformat()
+    c = done.get('calls', {})
+    CAP['prior'] = c.get('n', 0) if c.get('date') == today else 0
+    log(f'오늘 앞서 쓴 호출 {CAP["prior"]}회 / 하루 한도 {DAILY_CAP}회')
+
+    def save_done():
+        done['calls'] = {'date': today, 'n': CAP['prior'] + CALLS['n']}
+        save_json(done_path, done, compact=True)
     stations = load_json(st_path, {'asos': {}, 'aws': {}})
     meta = {}
 
@@ -389,7 +469,7 @@ def main():
         recent = {end - dt.timedelta(days=i) for i in range(a.refresh)}
         need = [d for d in daterange(start, end) if d.isoformat() not in have or d in recent]
         # 최근 날짜 먼저, 그다음 과거를 최신→과거 순으로 (끊겨도 최근 자료는 확보)
-        need = sorted(need, reverse=True)[:a.max_days]
+        need = sorted(need, reverse=True)[:(a.asos_max_days if net == 'asos' else a.max_days)]
         if not need:
             log(f'[{net}] 받을 날짜 없음')
             continue
@@ -407,8 +487,8 @@ def main():
                 prev = d
             fetched, fails = set(), 0
             for c1, c2 in chunks:
-                if out_of_time():
-                    log('  시간이 다 돼서 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
+                if out_of_time() or over_cap():
+                    log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
                 try:
                     got = fetch_asos(c1, c2)
@@ -425,7 +505,7 @@ def main():
                     stations['asos'].setdefault(stn, {})
                 fetched |= {d for v in got.values() for d in v}
                 done[net] = sorted(have | fetched)
-                save_json(done_path, done, compact=True)
+                save_done()
                 log(f'  ASOS {c1}~{c2} 저장 (누적 호출 {CALLS["n"]})')
         else:
             got_days, fetched, fails = {}, set(), 0
@@ -444,55 +524,46 @@ def main():
                 got_days.clear()
                 done['aws_hourly'] = sorted(hourly_done)
                 done[net] = sorted(have | fetched)
-                save_json(done_path, done, compact=True)
+                save_done()
 
-            for d in sorted(need):
-                if out_of_time():
-                    log('  시간이 다 돼서 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
+            # 연속 구간을 31일씩 묶어 일자료는 요소별 기간조회(5번), 평균은 하루 1번씩 병렬로
+            chunks = consecutive_chunks(sorted(need), 31)
+            for c1, c2 in chunks:
+                if out_of_time() or over_cap():
+                    log('  시간 또는 하루 호출 한도에 닿아 여기까지 저장하고 멈춥니다 (다음 실행 때 이어서)')
                     break
-                if len(got_days) >= 30:
-                    flush()
                 try:
-                    got_days[d.isoformat()] = fetch_aws_day(d, meta, hourly=not a.no_hourly)
-                    fails = 0
-                    log(f'  AWS {d} {len(got_days[d.isoformat()])}지점 (누적 호출 {CALLS["n"]})')
+                    rng = fetch_aws_range(c1, c2, meta)
                 except KmaDenied as e:
-                    denied_note('AWS(sfc_aws_day/awsh)', e)
+                    denied_note('sfc_aws_day.php', e)
                     break
                 except RuntimeError as e:
                     fails += 1
-                    log(f'  AWS {d} 실패: {e}')
-                    if fails >= 5:
+                    log(f'  AWS {c1}~{c2} 실패: {e}')
+                    if fails >= 3:
                         NOTES.append(f'AWS 연속 실패로 중단: {e}')
                         break
                     continue
                 fails = 0
-            flush()
-            # 이미 받은 날 중 평균기온·습도가 비어 있는 날 채우기 (매시자료, 하루 24회 호출)
+                if not a.no_hourly:
+                    for ds, hv in hourly_many(sorted(rng)):
+                        for stn, rec in hv.items():
+                            rng[ds].setdefault(stn, {}).update(rec)
+                got_days.update(rng)
+                flush()
+                log(f'  AWS {c1}~{c2} {len(rng)}일 저장 (누적 호출 {CALLS["n"]})')
+            # 이미 받은 날 중 평균기온·습도가 비어 있는 날 채우기
             if not a.no_hourly and not AWS_NO_HOURLY['on']:
                 todo = sorted(set(done.get('aws', [])) - hourly_done, reverse=True)[:a.hourly_days]
                 if todo:
                     log(f'[aws 평균] 비어 있는 {len(todo)}일 채우기: {min(todo)} ~ {max(todo)}')
-                fails = 0
-                for i, ds in enumerate(todo, 1):
-                    if out_of_time() or AWS_NO_HOURLY['on']:
+                for k in range(0, len(todo), 30):
+                    if out_of_time() or over_cap() or AWS_NO_HOURLY['on']:
                         break
-                    try:
-                        got_days[ds] = fetch_aws_hourly(dt.date.fromisoformat(ds))
-                        fails = 0
-                    except KmaDenied as e:
-                        denied_note('awsh.php', e)
-                        break
-                    except RuntimeError as e:
-                        fails += 1
-                        log(f'  AWS 평균 {ds} 실패: {e}')
-                        if fails >= 5:
-                            break
-                        continue
-                    if i % 10 == 0:
-                        flush()
-                        log(f'  AWS 평균 {i}/{len(todo)}일 저장 (누적 호출 {CALLS["n"]})')
-                flush()
+                    for ds, hv in hourly_many(todo[k:k + 30]):
+                        got_days[ds] = hv
+                    flush()
+                    log(f'  AWS 평균 {min(k + 30, len(todo))}/{len(todo)}일 저장 (누적 호출 {CALLS["n"]})')
 
     # 지점 정보: AWS 응답의 위경도·이름. ASOS 지점도 같은 번호로 AWS 목록에 있음.
     for stn, m in meta.items():
@@ -511,6 +582,7 @@ def main():
                     ds = [l.split(',', 1)[0] for l in f.read().splitlines()[1:]]
                 if ds:
                     stations[net][stn].update(first=ds[0], last=ds[-1])
+    save_done()
     stations['updated'] = dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')
     save_json(st_path, stations)
     log(f'끝. 총 호출 {CALLS["n"]}회')
