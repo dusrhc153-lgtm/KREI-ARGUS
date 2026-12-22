@@ -27,7 +27,7 @@
 
   const emblem = full => `<svg class="ag" viewBox="${full ? "-335 -132 670 264" : "-132 -132 264 264"}" aria-hidden="true">
     ${full ? lines : ""}<circle class="ag-ring" r="127"/><circle class="ag-orbit" r="104"/><g class="ag-outer">${outer}</g>
-    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-look ag-gaze" data-main><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g></g></svg>`;
+    <g class="ag-lid ag-main"><path class="ag-white" d="${almond(76, 42)}"/><g class="ag-look ag-gaze" data-main><circle class="ag-irisring" r="33"/><circle class="ag-iris" r="18"/><circle class="ag-glint" cx="-7" cy="-7" r="6"/></g><path class="ag-frown" d="M-50 -24Q0 -60 50 -24L0 -6Z"/></g></svg>`;
 
   const play = () => {
     if (document.getElementById("intro")) return;
@@ -64,14 +64,42 @@
   try { seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) {}
   if (!seen) play();
 
-  // 눈동자들이 마우스(휴대폰은 손가락)를 따라갑니다. 누르면 그 자리에서 멈추고, 다시 누르면 따라갑니다.
+  // 아르고스가 화남: 눈이 붉어져 부르르 떨다가 터지면서 메인 색이 눈에서부터 빨강으로 번집니다.
+  // 고른 색은 설정의 화면 색상과 같은 곳에 저장되므로, 되돌릴 때는 설정에서 고르면 됩니다.
+  const TREMBLE = 900, CALM = 1300; // 떠는 시간, 터진 뒤 가라앉는 시간(ms). 떠는 시간은 argus.css의 agTremble과 같게
+  const rage = (btn, done) => {
+    const red = () => Theme.set({ color: "red" });
+    if (still) { red(); done(); return; }
+    btn.classList.add("mad");
+    navigator.vibrate?.([40, 30, 40, 30, 60, 30, 80, 30, 200]);
+    setTimeout(() => {
+      const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const el = document.createElement("div");
+      el.id = "rage";
+      el.style.cssText = `--x:${x}px;--y:${y}px`;
+      const rays = Array.from({ length: 18 }, (_, i) => `<path d="M-2.2 -34L0 ${i % 2 ? -72 : -98}L2.2 -34Z" transform="rotate(${i * 20})"/>`).join("");
+      el.innerHTML = `<b></b><i></i><i></i><i></i><svg viewBox="-100 -100 200 200" aria-hidden="true">${rays}</svg>`;
+      document.body.append(el);
+      document.documentElement.classList.add("jolt");
+      if (document.startViewTransition && Theme.now.color !== "red") {
+        const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const vt = document.startViewTransition(red);
+        vt.ready.then(() => document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: "cubic-bezier(.3,.6,.3,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+      } else red();
+      setTimeout(() => { el.remove(); btn.classList.remove("mad"); document.documentElement.classList.remove("jolt"); done(); }, CALM);
+    }, TREMBLE);
+  };
+
+  // 눈동자들이 마우스(휴대폰은 손가락)를 따라갑니다. 누르면 그 자리에서 멈추고, 다시 누르면 따라갑니다. 빠르게 5번 누르면 화를 냅니다.
   const follow = btn => {
-    let on = true, busy = false, mx = 0, my = 0;
+    let on = true, busy = false, mad = false, mx = 0, my = 0, taps = [];
     const eyes = [...btn.querySelectorAll(".ag-look")];
     const look = () => {
       busy = false;
       const box = btn.getBoundingClientRect();
-      if (!on || !box.width) return;
+      if (!on || mad || !box.width) return;
       const dx = mx - box.left - box.width / 2, dy = my - box.top - box.height / 2;
       const d = Math.hypot(dx, dy), k = Math.min(1, d / 160), t = Math.atan2(dy, dx);
       for (const g of eyes) {
@@ -84,7 +112,17 @@
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerdown", move, { passive: true });
     const label = () => { btn.title = on ? "누르면 눈이 멈춥니다" : "누르면 눈이 다시 따라갑니다"; btn.setAttribute("aria-label", "마우스를 따라가는 눈"); btn.setAttribute("aria-pressed", on); };
-    btn.addEventListener("click", e => { on = !on; label(); if (on && e.detail) move(e); });
+    btn.addEventListener("click", e => {
+      if (mad) return;
+      taps = [...taps.filter(t => e.timeStamp - t < 2500), e.timeStamp];
+      if (taps.length >= 5) {
+        taps = []; mad = on = true; label();
+        for (const g of eyes) g.style.transform = "";
+        rage(btn, () => { mad = false; });
+        return;
+      }
+      on = !on; label(); if (on && e.detail) move(e);
+    });
     label();
   };
 

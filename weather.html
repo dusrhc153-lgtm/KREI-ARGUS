@@ -6,17 +6,15 @@
 <title>KREI ARGUS · 기상 관측자료</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#232428" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
 <script src="assets/vendor/chart.umd.js"></script>
 <script src="assets/vendor/xlsx.full.min.js"></script>
 <style>
-/* 공통 토큰·부품은 assets/nav.css. 여기는 기상 화면 전용. 지점 색(--c1~c8)은 검증된 범주 색 순서 */
-:root{
- --c1:var(--accent);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);
- --c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263)}
+/* 공통 토큰·부품은 assets/nav.css. 여기는 기상 화면 전용. 지점 색은 공통 색 순서(--p1~p8) */
 .page{display:grid;gap:12px;padding-bottom:96px}
 .card h2{font-size:20px;line-height:1.25;margin:2px 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .card h2 small{font-weight:500;color:var(--mute);font-size:13px}
@@ -194,7 +192,7 @@ const ITEMS = {
   frost:{l:'서리 위험일(최저 0℃↓)',u:'일',agg:'sum',der:true}, hot:{l:'폭염일(최고 33℃↑)',u:'일',agg:'sum',der:true},
 };
 const NET_L = {asos:'종관', aws:'방재'};
-const SERIES = ['--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+const SERIES = ['--p1','--p2','--p3','--p4','--p5','--p6','--p7','--p8'];
 const $ = s => document.querySelector(s);
 // 색 토큰은 light-dark() 라 계산된 rgb 로 바꿔서 그래프에 넘김
 const _probe = document.createElement('i'); _probe.style.display='none'; document.documentElement.appendChild(_probe);

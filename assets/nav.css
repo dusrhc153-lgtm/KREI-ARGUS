@@ -1,13 +1,22 @@
 /* 과수 관측 공통 디자인 (가격·기상 두 화면이 함께 씀)
-   글꼴: Pretendard. 색: 연회색 바탕 + 흰 카드 + 파란 강조. 상승 빨강, 하락 파랑(국내 관례). */
+   글꼴: Pretendard. 색: 연회색 바탕 + 흰 카드 + 메인 색(기본 파랑). 어두운 화면은 짙은 회색 + 흰 글씨. 상승 빨강, 하락 파랑(국내 관례). */
 @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 :root{color-scheme:light dark;
- --bg:light-dark(#f2f4f6,#0f0f11);--card:light-dark(#ffffff,#1b1b1f);--ink:light-dark(#191f28,#f1f1f3);
- --ink2:light-dark(#4e5968,#c3c3ca);--mute:light-dark(#8b95a1,#85858f);--line:light-dark(#e5e8eb,#2a2a30);
- --soft:light-dark(#f2f4f6,#26262b);--accent:light-dark(#3182f6,#4c94f8);--accent-soft:light-dark(#e8f3ff,#1a2a42);
- --s1:var(--accent);--s2:light-dark(#f47230,#e76624);--norm:light-dark(#a0a8b2,#6f6f78);
- --up:light-dark(#f04452,#ff6b76);--up-soft:light-dark(#feeced,#3a1d21);--down:light-dark(#3182f6,#5c9cf8);--down-soft:light-dark(#e8f3ff,#18263b);
+ --bg:light-dark(#f2f4f6,#232428);--card:light-dark(#ffffff,#2e3036);--ink:light-dark(#191f28,#ffffff);
+ --ink2:light-dark(#4e5968,#d9dbe0);--mute:light-dark(#8b95a1,#a9adb6);--line:light-dark(#e5e8eb,#43464e);
+ --soft:light-dark(#f2f4f6,#3b3e45);--accent:light-dark(#3182f6,#5b9dfa);--accent-soft:light-dark(#e8f3ff,#2b3f5e);
+ --s1:var(--accent);--s2:light-dark(#f47230,#f07a3c);--norm:light-dark(#a0a8b2,#8e929c);
+ --up:light-dark(#f04452,#ff7f89);--up-soft:light-dark(#feeced,#50303a);--down:light-dark(#3182f6,#74abff);--down-soft:light-dark(#e8f3ff,#2b3f5e);
+ /* 여러 선을 겹칠 때 쓰는 색 순서(연도 비교, 기상 지점) */
+ --p1:var(--s1);--p2:var(--s2);--p3:light-dark(#00b894,#00b89a);--p4:light-dark(#f2a600,#dd9a12);
+ --p5:light-dark(#ee7fac,#ea6a9f);--p6:light-dark(#008a17,#2dbb43);--p7:light-dark(#6a4ce2,#a899f5);--p8:light-dark(#ec4647,#f07475);
  --r:20px;--shadow:light-dark(0 1px 2px rgb(0 0 0/.04),none)}
+/* 설정에서 고르는 색(assets/theme.js). 메인 색만 바꾸고 상승 빨강·하락 파랑은 그대로 둡니다.
+   메인 색과 비슷해 헷갈리는 선 색은 다른 색으로 바꿉니다. */
+:root[data-color=red]{--accent:light-dark(#d92534,#f4606c);--accent-soft:light-dark(#fdebec,#523036);
+ --s2:light-dark(#3d6fd9,#7ba4f7);--p8:light-dark(#8a5a2b,#c99763)}
+:root[data-color=green]{--accent:light-dark(#12924f,#36b877);--accent-soft:light-dark(#e4f5eb,#26473a);
+ --p3:light-dark(#8a5a2b,#c99763);--p6:light-dark(#3182f6,#74abff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -20,8 +29,9 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .appbar .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:var(--ink);text-decoration:none;margin-right:auto}
 .brand i{width:30px;height:30px;background:url("argus-mark.svg") center/contain no-repeat;display:inline-block}
+:root[data-color=red] .brand i{background-image:url("argus-mark-red.svg")}:root[data-color=green] .brand i{background-image:url("argus-mark-green.svg")}
 .upd{font-size:12px;color:var(--mute);white-space:nowrap}
-#tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:light-dark(#e5e8eb,#26262b)}
+#tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:light-dark(#e5e8eb,#3b3e45)}
 #tabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
 #tabs a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
 #tabs a:focus-visible,#bottombar a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

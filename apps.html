@@ -7,41 +7,44 @@
 <meta name="theme-color" content="#040608">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/nav.css">
 <link rel="stylesheet" href="assets/argus.css">
 <style>
-/* AI-ACES 프로그램의 시작 화면(둥근 KREI 인장, 청록 빛, 모눈, 훑는 선)을 따른 화면. 이 화면은 늘 어둡습니다. */
+/* AI-ACES 프로그램의 시작 화면(둥근 KREI 인장, 청록 빛, 모눈, 훑는 선)을 따른 화면. 이 화면은 늘 어둡습니다. 설정에서 빨강을 고르면 청록 대신 붉은 빛이 됩니다. */
+:root{--glow:0 217 184}:root[data-color=red]{--glow:255 96 106}
 body{background:#040608}.appbar{--bg:#040608}
-#aces{--accent:#00d9b8;--card:#081110;--soft:#0c1917;--line:rgb(0 217 184/.2);--ink:#e8f4f0;--ink2:#c3d6d0;--mute:#8aa59e;--hud:rgb(0 217 184/.72);color:var(--ink);overflow-x:clip}
+#aces{--accent:rgb(var(--glow));--card:#081110;--soft:#0c1917;--line:rgb(var(--glow)/.2);--ink:#e8f4f0;--ink2:#c3d6d0;--mute:#8aa59e;--hud:rgb(var(--glow)/.72);color:var(--ink);overflow-x:clip}
+:root[data-color=red] #aces{--card:#140a0b;--soft:#1d0f11;--ink:#f8ecec;--ink2:#dcc8ca;--mute:#b08f93}
 .hero{position:relative;display:grid;place-items:center;align-content:center;overflow:hidden;padding:44px 20px 40px;min-height:calc(100svh - 125px - env(safe-area-inset-top))}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgb(0 217 184/.07) 1px,transparent 1px),linear-gradient(90deg,rgb(0 217 184/.07) 1px,transparent 1px);background-size:40px 40px;background-position:center;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgb(var(--glow)/.07) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--glow)/.07) 1px,transparent 1px);background-size:40px 40px;background-position:center;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
 .corner{position:absolute;width:28px;height:28px;border:1px solid var(--accent);opacity:.8}
 .corner.a{top:14px;left:14px;border-width:1px 0 0 1px}.corner.b{top:14px;right:14px;border-width:1px 1px 0 0}.corner.c{bottom:14px;left:14px;border-width:0 0 1px 1px}.corner.d{bottom:14px;right:14px;border-width:0 1px 1px 0}
-.scan{position:absolute;inset:0;pointer-events:none;opacity:0}.scan::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);box-shadow:0 0 8px rgb(0 217 184/.5)}
+.scan{position:absolute;inset:0;pointer-events:none;opacity:0}.scan::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);box-shadow:0 0 8px rgb(var(--glow)/.5)}
 .seal{position:relative;width:clamp(200px,31vmin,320px);aspect-ratio:1}
 .seal svg{display:block;width:100%;height:100%;overflow:visible}
 .seal text{font-family:"Pretendard Variable",Pretendard,sans-serif}
-.ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:1056;filter:drop-shadow(0 0 6px rgb(0 217 184/.5))}
-.seal .abbr{fill:var(--accent);font-size:84px;font-weight:900;letter-spacing:-3px;filter:drop-shadow(0 0 12px rgb(0 217 184/.45))}
+.ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:1056;filter:drop-shadow(0 0 6px rgb(var(--glow)/.5))}
+.seal .abbr{fill:var(--accent);font-size:84px;font-weight:900;letter-spacing:-3px;filter:drop-shadow(0 0 12px rgb(var(--glow)/.45))}
 .seal .arc{fill:var(--ink);font-weight:700}
-.name{margin:clamp(16px,3vh,32px) 0 0;font-size:clamp(36px,5vw,60px);font-weight:800;line-height:1.1;letter-spacing:.14em;padding-left:.14em;color:var(--accent);text-shadow:0 0 18px rgb(0 217 184/.5)}
+.name{margin:clamp(16px,3vh,32px) 0 0;font-size:clamp(36px,5vw,60px);font-weight:800;line-height:1.1;letter-spacing:.14em;padding-left:.14em;color:var(--accent);text-shadow:0 0 18px rgb(var(--glow)/.5)}
 .tag-en{margin:10px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-align:center}
 .tag-ko{margin:8px 0 0;font-size:clamp(15px,1.3vw,18px);font-weight:600;letter-spacing:.12em;color:var(--hud);text-align:center;word-break:keep-all}
 .hud{position:absolute;top:50%;translate:0 -50%;display:grid;gap:22px;margin:0;font-family:ui-monospace,"JetBrains Mono","Courier New",monospace}
 .hud.l{left:clamp(56px,7.5vw,142px)}.hud.r{right:clamp(56px,7.5vw,142px);text-align:right}
-.hud dt{font-size:12px;letter-spacing:.14em;color:rgb(0 217 184/.6)}.hud dd{margin:3px 0 0;font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.hud dt{font-size:12px;letter-spacing:.14em;color:rgb(var(--glow)/.6)}.hud dd{margin:3px 0 0;font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
 #act{position:relative;width:min(400px,100%);margin-top:clamp(20px,4vh,40px);min-height:176px;text-align:center}
 #act p{margin:0}
 .state{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink2);margin-bottom:14px!important}
 .state b{color:var(--accent);display:inline-flex;align-items:center;gap:8px}.state b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .lockform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.lockform input[type=password]{font-size:16px;min-height:52px;border:1px solid rgb(0 217 184/.45);border-radius:4px;background:rgb(0 217 184/.05);padding:0 14px;color:var(--ink)}
+.lockform input[type=password]{font-size:16px;min-height:52px;border:1px solid rgb(var(--glow)/.45);border-radius:4px;background:rgb(var(--glow)/.05);padding:0 14px;color:var(--ink)}
 .lockform input::placeholder{color:var(--mute)}
 .lockform .err{grid-column:1/-1}
-.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:1px solid var(--accent);border-radius:4px;background:rgb(0 217 184/.12);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:1px solid var(--accent);border-radius:4px;background:rgb(var(--glow)/.12);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;transition:background .2s,box-shadow .2s}
 .go i{font-style:normal;color:var(--accent);transition:transform .2s}
-.go:hover{background:rgb(0 217 184/.22);box-shadow:0 0 20px rgb(0 217 184/.35)}.go:hover i{transform:translateX(4px)}
-.go.dl{width:100%;min-height:58px;background:var(--accent);color:#04110e;font-size:17px;font-weight:800}.go.dl i{color:inherit}.go.dl:hover{background:#2be6c9}.go.dl:hover i{transform:translateY(3px)}
+.go:hover{background:rgb(var(--glow)/.22);box-shadow:0 0 20px rgb(var(--glow)/.35)}.go:hover i{transform:translateX(4px)}
+.go.dl{width:100%;min-height:58px;background:var(--accent);color:#04110e;font-size:17px;font-weight:800}.go.dl i{color:inherit}.go.dl:hover{background:color-mix(in srgb,var(--accent) 85%,#fff)}.go.dl:hover i{transform:translateY(3px)}
 .go[disabled]{opacity:.55;cursor:default;box-shadow:none}
 .sub{font-size:13px;color:var(--mute);margin-top:10px!important;overflow-wrap:anywhere}
 .link{border:0;background:none;color:var(--hud);font-size:14px;font-weight:600;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
@@ -74,11 +77,11 @@ body{background:#040608}.appbar{--bg:#040608}
 }
 @keyframes draw{from{stroke-dashoffset:1056}to{stroke-dashoffset:0}}
 @keyframes stamp{0%{opacity:0;transform:scale(1.25)}60%{opacity:1;transform:scale(.97)}}
-@keyframes glow{50%{filter:drop-shadow(0 0 22px rgb(0 217 184/.4))}}
+@keyframes glow{50%{filter:drop-shadow(0 0 22px rgb(var(--glow)/.4))}}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 @keyframes blink{50%{opacity:.3}}
 @keyframes scan{0%{transform:none;opacity:0}10%,90%{opacity:1}100%{transform:translateY(100%);opacity:0}}
-@keyframes unlock{30%{transform:scale(1.06);filter:drop-shadow(0 0 40px rgb(0 217 184/.9))}}
+@keyframes unlock{30%{transform:scale(1.06);filter:drop-shadow(0 0 40px rgb(var(--glow)/.9))}}
 </style>
 </head>
 <body>
@@ -90,7 +93,7 @@ body{background:#040608}.appbar{--bg:#040608}
   <dl class="hud l" aria-hidden="true"><div style="--i:0"><dt>SENSOR</dt><dd>SAM3</dd></div><div style="--i:1"><dt>COLOR SPACE</dt><dd>L*a*b*</dd></div><div style="--i:2"><dt>STANDARD</dt><dd>NIAS</dd></div><div style="--i:3"><dt>MODE</dt><dd>BATCH</dd></div></dl>
   <dl class="hud r" aria-hidden="true"><div style="--i:0"><dt>PHOTO LIMIT</dt><dd>NONE</dd></div><div style="--i:1"><dt>WHITE BAL.</dt><dd>TRAY REF</dd></div><div style="--i:2"><dt>AUTOSAVE</dt><dd>100 / SET</dd></div><div style="--i:3"><dt>PLATFORM</dt><dd>WINDOWS</dd></div></dl>
   <div class="seal" aria-hidden="true"><svg viewBox="0 0 340 340">
-   <circle class="ring" cx="170" cy="170" r="168"/><circle cx="170" cy="170" r="156" fill="none" stroke="rgb(0 217 184/.35)"/><circle cx="2" cy="170" r="3" fill="#00d9b8"/><circle cx="338" cy="170" r="3" fill="#00d9b8"/>
+   <circle class="ring" cx="170" cy="170" r="168"/><circle cx="170" cy="170" r="156" fill="none" style="stroke:rgb(var(--glow)/.35)"/><circle cx="2" cy="170" r="3" style="fill:var(--accent)"/><circle cx="338" cy="170" r="3" style="fill:var(--accent)"/>
    <defs><path id="arcT" d="M33 170A137 137 0 0 1 307 170"/><path id="arcB" d="M22 170A148 148 0 0 0 318 170"/></defs>
    <text class="arc" font-size="17" letter-spacing="1.6"><textPath href="#arcT" startOffset="50%" text-anchor="middle">KOREA RURAL ECONOMIC INSTITUTE</textPath></text>
    <text class="arc" font-size="19" letter-spacing="4.5"><textPath href="#arcB" startOffset="50%" text-anchor="middle">한국농촌경제연구원</textPath></text>
