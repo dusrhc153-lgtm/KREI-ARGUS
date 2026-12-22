@@ -235,6 +235,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 .ipk{margin:8px 0}.ipk b{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}.ipk b img{width:22px;height:22px}
 .ipk .chiprow{flex-wrap:wrap;overflow:visible}
 .ipk .chiprow button[aria-pressed=true]{background:var(--accent);color:#fff}
+.tile small.stale{display:block;color:var(--up);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -526,7 +527,7 @@ let LASTD="";// 모든 자료 중 가장 늦은 날짜 (단위 고르기 기준)
 const vtot=(rows,v,days=120)=>{const from=LASTD&&days<1e4?new Date(Date.parse(LASTD)-days*864e5).toISOString().slice(0,10):"";let t=0;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(r[0]<from)break;t+=v?(r[3]?.[v]?.[0]||0):r[1]}return t};
 // 품종별로 고른 무게 단위. 고른 적 없거나 그 품종 거래가 없는 단위면 최근 거래가 가장 많은 단위
 function unitFor(id,v=""){const U=unitsOf(id);if(!U.length)return null;st.usel??={};
- const has=U.filter(t=>vtot(t.rows,v,100000)>0);const pick=U.find(t=>t.u===st.usel[id+"|"+v]&&has.includes(t));if(pick)return pick;
+ const has=U.filter(t=>vtot(t.rows,v,100000)>0);const pick=U.find(t=>t.u===st.usel[id+"|"+v]&&has.includes(t));if(pick)return pick; // 사용자가 고른 단위는 그대로 (거래가 끊겼으면 카드에 표시)
  return (has.length?has:U).slice().sort((a,b)=>vtot(b.rows,v)-vtot(a.rows,v)||vtot(b.rows,v,100000)-vtot(a.rows,v,100000))[0]}
 function unitsWith(id,v=""){return unitsOf(id).filter(t=>vtot(t.rows,v,100000)>0)}
 function setUnit(id,v,u){st.usel??={};st.usel[id+"|"+v]=u}
@@ -633,10 +634,10 @@ function groupItems(g){if(g==="all")return FRUITS.map(f=>keyOf(f[0],repOf(f[0]))
 function tile(k,i=0){
  const [id,v]=parseKey(k),f=fruitOf(id,v);if(!f)return"";const [,name0,box]=f,name=name0;
  const bs=buckets(id,v,"week",26),b=bs.at(-1),py=b&&pct(b.p,b.py),pn=b&&pct(b.p,b.pn);
- return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):""}</b><small>${b?`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial?" 진행 중":""}`:"자료 없음"}</small></span></span>
+ return`<button type="button" class="tile" style="--i:${i}" data-k="${esc(k)}"><span class="top"><img src="${VIMG(id,v)}" alt=""><span><b>${name}${v?" "+esc(vn(v)):""}</b><small>${b?`${+ds(b.s).slice(5,7)}.${+ds(b.s).slice(8)}~${+ds(Math.min(b.e,lastDay())).slice(5,7)}.${+ds(Math.min(b.e,lastDay())).slice(8)}${b.partial?" 진행 중":""}`:"자료 없음"}</small>${b&&b.e<lastDay()-14?`<small class="stale">${esc(unitTxt(id,v))} ${ds(b.e).slice(0,4)!==ds(lastDay()).slice(0,4)?ds(b.e).slice(0,4)+"년 ":""}${+ds(b.e).slice(5,7)}월 ${+ds(b.e).slice(8)}일 뒤 거래 없음</small>`:""}</span></span>
   <span class="p">${b?fmt(b.p*box):"–"}<small>원/${esc(unitTxt(id,v)||box+"kg")}</small></span>
   <span class="pills">${pill("전년",py)}${pill("평년",pn)}${thinPill(b,box)}</span>
-  <span class="tv"><span>거래량 <b>${b?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(bs,(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
+  <span class="tv"><span>거래량 <b>${b&&b.v!=null?fmt(b.v/1000,b.v<10000?1:0):"–"}</b>톤</span>${b?pill("전년",pct(b.v,b.vy)):""}</span>${spark(bs,(py??0)>=0).replace('viewBox="0 0 60 28"','viewBox="0 0 60 28" preserveAspectRatio="none"')}</button>`}
 function renderList(){
  if(st.grp!=="all"&&st.grp!=="fav"&&!st.groups[+st.grp.slice(1)])st.grp="all";
  const chips=[["fav","★ 즐겨찾기"],...st.groups.map((g,i)=>["g"+i,g.name]),["all","전체 품목"]];
@@ -655,15 +656,13 @@ function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1
  for(const [t,o] of [["작년",364],["지난주",7]]){const q=sum(A,s-o,e-o);if(q.n>=c.n*.6)return{t,o,s,e,n:c.n,m:q.n}}return null}
 // 장이 선 날 수가 다를 수 있어 하루 평균으로 비교
 const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg,q=sum(V,B.s-B.o,B.e-B.o).kg;return q>0?pct(c/B.n,q/B.m):null};
-// 공사 자료는 새 시세가 없으면 예전 값을 되풀이함. 최근 6번 거래일 값이 모두 같으면 가격으로 쓰지 않음
-const frozen=(id,v)=>{const q=[],R=rowsOf(id,v);for(let i=R.length-1;i>=0&&q.length<6;i--){const x=R[i][3]?.[v];if(x&&x[0])q.push(Math.round(x[1]/x[0]))}return q.length===6&&q.every(p=>p===q[0])};
 function briefOf(id,name){
  const vols={},rows=store[id]?.vol?.length?store[id].vol.map(r=>[r[0],r[2]]):allRows(id).map(r=>[r[0],Object.fromEntries(Object.entries(r[3]||{}).map(([k,x])=>[k,x[0]]))]);
  const last=lastDay(),from=ds(last-13);let tot=0;
  for(const [d,m] of rows)if(d>=from)for(const [k,x] of Object.entries(m||{})){vols[k]=(vols[k]||0)+x;tot+=x}
  const wk=bucketStart(last,"week");
  const vs=Object.entries(vols).filter(([k,x])=>!["기타","수입","청","적"].includes(k)&&x>=tot*.002).sort((a,b)=>b[1]-a[1])
-  .map(([k])=>{const b=buckets(id,k,"week",1).at(-1);return{k,b:b?.s===wk&&!frozen(id,k)?b:null}});
+  .map(([k])=>{const b=buckets(id,k,"week",1).at(-1);return{k,b:b?.s===wk?b:null}});
  if(tot<5000)return null; // 이번 주 거래가 거의 없는(제철이 아닌) 품목은 건너뜀
  const B=volBase(id,wk,last);
  return{id,name,vs:vs.slice(0,8).map(x=>({...x,py:pct(x.b?.p,x.b?.py),v:volChg(id,x.k,B)})).filter(x=>x.py!=null||x.v!=null).slice(0,4),base:B?.t}}
@@ -853,7 +852,7 @@ function render(){
   $("boxLine").textContent=`${BASIS_()} · ${nv.has(ds(Math.min(b.e,lastDay())))?"":fmt(boxes(b,box))+"상자 반입 · "}kg당 ${fmt(b.p)}원 · 전년 ${fmt(b.py!=null?b.py*box:null)}원 · 평년 ${fmt(b.pn!=null?b.pn*box:null)}원`;
   $("pricePills").innerHTML=pill(`전${unitWord}`,prev?pct(b.p,prev.p):null)+pill("전년",pct(b.p,b.py))+pill("평년",pct(b.p,b.pn))+thinPill(b,box);
   $("volTitle").textContent=(u==="day"?`거래량 · ${longLabel(b,u)}`:`거래량 · ${b.partial?"진행 중 ":""}${unitWord} 합계`)+" · 전체 물량";
-  $("volNum").innerHTML=`${fmt(b.v/1000,1)}<small>톤</small>`;
+  $("volNum").innerHTML=b.v!=null?`${fmt(b.v/1000,1)}<small>톤</small>`:"–";
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+pill("전년",pct(b.v,b.vy))+pill("평년",pct(b.v,b.vn));
  }
  curP=toBox(cur,box);drawChart("chP","tipP","lgP",curP,"p");drawChart("chV","tipV","lgV",cur,"v");
