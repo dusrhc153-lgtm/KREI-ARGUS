@@ -8,7 +8,7 @@
     compare: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
     ai: '<path d="M10.5 4.5 12.2 9.3 17 11l-4.8 1.7-1.7 4.8-1.7-4.8L4 11l4.8-1.7z"/><path d="M18 15.5v5M15.5 18h5M18.5 3.5v3M17 5h3"/>',
     data: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/>',
-    about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
+    about: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     weather: '<path d="M7.5 18.5h9.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.9 11 3.8 3.8 0 0 0 7.5 18.5z"/>',
   };
   const TABS = [
@@ -17,7 +17,7 @@
     { id: "volume", href: "index.html#volume", label: "거래량" },
     { id: "compare", href: "index.html#compare", label: "비교" },
     { id: "data", href: "index.html#data", label: "자료" },
-    { id: "about", href: "index.html#about", label: "정보" },
+    { id: "about", href: "index.html#about", label: "설정" },
     { id: "ai", href: "color.html", label: "AI 분석" },
     { id: "weather", href: "weather.html", label: "기상" },
   ];
@@ -35,7 +35,7 @@
     const h = location.hash.slice(1);
     if (h.startsWith("fruit-")) return "price";
     if (h === "auction") return "data";
-    if (h === "holiday") return "compare";
+    if (h === "holiday" || h === "years") return "compare";
     if (h === "admin") return "about";
     return TABS.some(t => t.id === h) ? h : "home";
   };

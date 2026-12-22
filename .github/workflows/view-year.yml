@@ -1,0 +1,27 @@
+name: 기준 연도 바꾸기
+
+# 관리자 메뉴에서 기준 연도(config/view.json)를 바꾸면 홈·거래량·비교 요약을 그 연도로 다시 만듭니다. 자료는 새로 받지 않습니다.
+on:
+  push:
+    branches: [main]
+    paths: ["config/view.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: view-year
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 요약 다시 만들기 (save.sh가 최신 자료를 받아 만들고 올림)
+        run: bash collect/garak/save.sh "기준 연도에 맞춰 요약 다시 만들기" data/price data/widget.json

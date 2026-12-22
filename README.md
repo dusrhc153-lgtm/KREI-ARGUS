@@ -4,11 +4,12 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 홈, `#fruit-apple` 등 품목별 시세, `#compare` 6개 품목 비교, `#holiday` 비교 메뉴 안의 명절 비교: 설·추석 앞뒤 기간을 연도끼리 비교(명절 날짜는 `assets/calc.js`의 `HOL`, 2035년까지), `#data` 자료 내려받기(CSV), `#auction` 경매 결과, `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
+| `index.html` | 시세 앱. 화면은 주소 끝으로 나뉨: `#home` 홈, `#fruit-apple` 등 품목별 시세, `#compare` 6개 품목 비교, `#holiday` 비교 메뉴 안의 명절 비교: 설·추석 앞뒤 기간을 기준 연도·전년·평년으로 비교(명절 날짜는 `assets/calc.js`의 `HOL`, 2035년까지), `#years` 연도 비교: 고른 연도들을 1~12월로 겹쳐 보기(명절 비교에서도 연도를 직접 고를 수 있고 개수 제한 없음), `#data` 자료 내려받기(CSV), `#auction` 경매 결과, `#about` 자료 상태·계산 방법·설치 안내. 자료(`data/price/`)가 없으면 예시 데이터로 보임 |
 | `forecast.html` | 가격 예측 화면 자리 (준비 중) |
 | `weather.html` | 기상 화면 (기상 담당) |
 | `color.html`, `assets/colormap.js` | 사과 착색률 지도(전국 → 시·군)와 시·군 TOP 10. 누구나 볼 수 있음. 자료는 `data/color/map.json` |
 | `assets/calc.js` | 시세 계산(주·월 묶기, 전년·평년, 거래량). 화면과 홈 요약 만들기가 함께 씀 |
+| `config/view.json` | 기준 연도(화면의 올해). `"auto"`는 자료의 가장 최근 연도, `2025`처럼 적으면 그해 12월 31일까지의 자료로 전년·평년·그래프 연도 이름을 계산. 관리자 메뉴에서 바꾸면 `.github/workflows/view-year.yml`이 요약(`_home-*`, `_sum-*`)과 위젯을 다시 만듦 |
 | `assets/nav.js`, `assets/nav.css` | 공통 디자인(색·글꼴·카드)과 이동 메뉴(PC 위쪽 탭, 휴대폰 아래 탭 바) |
 | `assets/fruits/*.jpg` | 품목 사진 (Fruits-360, MIT) |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | 홈 화면 설치·오프라인 |
@@ -71,20 +72,20 @@ python -m http.server 8765
 - AWS 열: date, tavg, tmax, tmin, rain, rh, ws, ws_max, ws_ins (tavg·rh·ws 는 매시 18시간 이상일 때 평균)
 - 최근 3일은 매번 다시 받아 기상청 자료 정정을 반영합니다.
 
-## 관리자 메뉴 (`#admin`, 정보 화면 맨 아래)
+## 관리자 메뉴 (`#admin`, 설정 화면 아래쪽)
 
 - **운영 안내서**: 메뉴 맨 위. 내용은 `assets/admin.js`의 `GUIDE`에서 고칩니다. 저장소가 공개이니 비밀번호·인증키·토큰 값은 적지 않습니다.
 - **관리자 비밀번호**: 메뉴를 열 때 묻습니다(`assets/lock.js`). 비밀번호 설정·변경은 GitHub 토큰으로 연결한 뒤 이 메뉴에서 합니다. 비밀번호는 저장하지 않고 `config/lock.json`에 임의 값과 확인용 암호문만 둡니다. 메뉴 잠금은 화면을 가리는 것이고, 설정을 바꾸는 권한은 GitHub 토큰이 지킵니다.
 - **비밀번호를 잊으면**: 잠금 화면의 "비밀번호를 잊었어요" → GitHub 토큰으로 연결 → 새로 설정. 예전 비밀번호로 잠근 앱 파일은 다시 올려야 합니다.
 - **비밀번호로 열면 볼 수 있는 것**: 자료원별 연결 상태, 마지막 수집 결과(`data/status.json`). 비밀 값은 들어 있지 않습니다.
-- **GitHub 토큰으로 연결하면 할 수 있는 것**: 인증키 저장·교체·삭제, 자료원 켜기·끄기, 뉴스 검색어·보관 일수 바꾸기(`config/sources.json`에 커밋), 지금 수집·지난 자료 채우기 실행, 최근 실행 기록 보기.
+- **GitHub 토큰으로 연결하면 할 수 있는 것**: 기준 연도 바꾸기, 인증키 저장·교체·삭제, 자료원 켜기·끄기, 뉴스 검색어·보관 일수 바꾸기(`config/sources.json`에 커밋), 지금 수집·지난 자료 채우기 실행, 최근 실행 기록 보기.
 - **인증키 보안**: 키는 브라우저에서 저장소 공개키로 암호화(libsodium sealed box 호환, `assets/sealbox.js` + tweetnacl)된 뒤 GitHub Secrets로만 갑니다. 앱 파일·저장소·브라우저에 남지 않고, 저장 후에는 다시 읽을 수 없습니다.
 - **토큰**: Fine-grained 토큰, 이 저장소 하나만, 권한 Actions·Contents·Secrets 읽기·쓰기. 기본은 탭을 닫으면 잊고, "이 기기에서 기억"을 고르면 그 기기에만 남습니다. 공용 PC에서는 기억하지 마세요.
 
 ## iPhone 잠금화면 위젯
 매일 수집이 끝나면 `collect/widget/summary.py`가 `data/widget.json`(품목·품종별 이번 주 가격, 전년·평년 대비)을 만듭니다.
 iPhone에서는 무료 앱 Scriptable에 `widget/krei-widget.js`를 붙여 넣고 잠금화면·홈 화면에 Scriptable 위젯을 추가합니다.
-위젯 Parameter에 `사과, 배 신고, 홍로`처럼 쉼표로 적으면 그 품목만 나옵니다. 앱의 **정보 → 시세 위젯 달기**에서 스크립트와 설정값을 복사할 수 있습니다.
+위젯 Parameter에 `사과, 배 신고, 홍로`처럼 쉼표로 적으면 그 품목만 나옵니다. 앱의 **설정 → 잠금화면 설정**에서 스크립트와 설정값을 복사할 수 있습니다.
 실제 자료가 아직 없으면 위젯은 "예시" 숫자를 보여 줍니다.
 
 ## 갤럭시(안드로이드) 잠금화면: 매일 아침 시세 알림

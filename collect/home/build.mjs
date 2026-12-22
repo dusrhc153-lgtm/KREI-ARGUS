@@ -1,6 +1,6 @@
 /* 홈 화면이 읽는 작은 요약 data/price/_home-<등급 번호>.json 과 거래량·비교 화면이 읽는 _sum-<등급 번호>.json 을 만듭니다. (collect/garak/to_price.py 가 끝에 부름)
    화면과 똑같은 계산(assets/calc.js)을 그대로 돌려서, 홈은 품목별 큰 파일을 받지 않아도 같은 숫자를 보여 줍니다.
-   형식: {at: meta.json의 fetched_at, g: 등급, last: 마지막 날(날짜 번호), lastd,
+   형식: {at: meta.json의 fetched_at, g: 등급, y: 기준 연도, last: 마지막 날(날짜 번호), lastd,
           fruits: {품목: {u0: 기본 단위, vars: [최근 거래 많은 순 품종], vol: 관측 카드 반입량 전년 대비, recs: {품종: {단위: 이번 주 값}}, day·month: recs와 같은 모양의 일별·월별 값, def: {품종: 기본 단위}}}} */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,10 @@ const root = new URL("../../", import.meta.url);
 const read = p => readFileSync(new URL(p, root), "utf8");
 const ctx = vm.createContext({});
 vm.runInContext(read("assets/calc.js"), ctx, { filename: "calc.js" });
+let view = {};
+try { view = JSON.parse(read("config/view.json")); } catch { /* 없으면 자동 */ }
+ctx.baseYear = view.base_year;
+vm.runInContext("setBase(baseYear)", ctx);
 ctx.meta0 = JSON.parse(read("data/price/meta.json"));
 ctx.docs = Object.fromEntries(ctx.meta0.fruits.map(f => [f.id, JSON.parse(read(`data/price/${f.id}.json`))]));
 
@@ -40,7 +44,7 @@ const out = vm.runInContext(`{
       if (vol) for (const x of vol.vs) x.v = R(x.v, 3);
       fruits[id] = { u0: unitsOf(id)[0]?.u || "", vars: varsOf(id), vol, def, recs: per.week, day: per.day, month: per.month };
     }
-    return JSON.stringify({ at: meta0.fetched_at, g, last: lastDay(), lastd: LASTD, fruits });
+    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), last: lastDay(), lastd: LASTD, fruits });
   });
 }`, ctx, { filename: "build.js" });
 
@@ -59,7 +63,7 @@ const sums = vm.runInContext(`{
         vol[id][u] = x && { bs: x.bs.map(b => { const { p, py, pn, ...r } = slim(b); return r; }), byU: top(x.byU), byV: top(x.byV) };
       }
     }
-    return JSON.stringify({ at: meta0.fetched_at, g, cmp, vol });
+    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), cmp, vol });
   });
 }`, ctx, { filename: "build-sum.js" });
 sums.forEach((t, i) => writeFileSync(new URL(`data/price/_sum-${i}.json`, root), t));
