@@ -870,6 +870,7 @@ const SIDO={"경상북도":"경북","경상남도":"경남","전라북도":"전�
 const sangiShort=t=>{const [a,b]=String(t||"").split(/\s+/);if(!a)return"미상";const s=SIDO[a]||a.replace(/(광역시|특별시)$/,"");return b?`${s} ${b}`:s};
 function gvCanon(n,fruit){let x=String(n||"").replace(new RegExp(`\\(?${fruit}\\)?`,"g"),"").replace(/\s+/g,"");
  if(fruit==="감귤"){if(/극조생|유라/.test(x))return"극조생";if(/조생|온주/.test(x))return"온주"}
+ if(fruit==="복숭아"&&x.includes("몽부사"))return"몽부사";
  if(/로[얄열](부사|후지)/.test(x))return"로얄부사";if(/부사|후지/.test(x))return"후지";if(/아오리|쓰가루/.test(x))return"쓰가루";if(/미[안얀]마/.test(x))return"미얀마";for(const [re,nm] of [[/샤인/,"샤인머스캣"],[/[캠켐]벨/,"캠벨얼리"],[/거봉/,"거봉"],[/신고/,"신고"],[/원황/,"원황"],[/조생/,"조생"],[/한라봉/,"한라봉"],[/레드향/,"레드향"],[/천혜향/,"천혜향"],[/황금향/,"황금향"],[/시나노골드/,"시나노골드"],[/홍[로노]/,"홍로"],[/후[브부]락스/,"후브락스"],[/감홍/,"감홍"],[/부유/,"부유"],[/태추/,"태추"]])if(re.test(x))return nm;x=x.replace(/기타$/,"").trim()||"기타";x=x.replace(/\(.*?\)/g,"")||x.replace(/[()]/g,"");return x||"기타"}
 async function gkLoad(id){if(GK[id])return GK[id];const out={};const now=new Date(lastDay()*864e5||Date.now());
  const ms=[0,1].map(k=>{const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-k,1));return d.toISOString().slice(0,7)});

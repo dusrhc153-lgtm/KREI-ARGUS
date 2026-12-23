@@ -36,6 +36,8 @@ def canon(name, fruit):
         for pat, nm in MANDARIN:
             if re.search(pat, x):
                 return nm
+    if fruit == "복숭아" and "몽부사" in x:  # 복숭아 품종. 사과의 '부사' 규칙에 걸려 후지로 적히던 것
+        return "몽부사"
     for pat, nm in RULES:
         if re.search(pat, x):
             return nm

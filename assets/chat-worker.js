@@ -310,7 +310,7 @@ function notesOf(id, v, r) {
   if (r.p == null && !v && !r.volOnly) n.push("'전체' 가격은 거래된 품종의 물량을 모두 알 때만 낼 수 있어 거래량만 찾았습니다. 품종을 말하면 가격을 찾습니다.");
   if (r.p == null && v) n.push(`${eun(vn(v))} 이 기간 공사 가격표에 없어 거래량만 찾았습니다.`);
   if (r.days) n.push(`거래량은 ${r.days}일치만 모여 있어 뺐습니다.`);
-  else if (r.v == null) n.push("이 기간 거래량은 아직 받지 않았습니다.");
+  else if (r.v == null) n.push(novol(id, r.a, r.b) ? "이 기간 거래량은 아직 받지 않았습니다." : "이 기간에는 경매 물량이 없습니다.");
   return n;
 }
 
@@ -320,7 +320,7 @@ function card(id, v, p, o, lead) {
   const word = { day: "거래일", week: "주", month: "달" }[p.u], asked = o.vol && !o.price, volFirst = r.p == null || asked, n = notesOf(id, v, asked ? { ...r, p: v ? r.p : null, nt: 0, carry: 0, volOnly: true } : r);
   const base = { t: itemName(id, v) + (volFirst ? " 거래량" : ` ${r.u}`), s: when(p, r.b) + (p.u === "week" && r.partial ? ` · 진행 중(${md(r.b)}까지)` : ""), n: lead ? [lead, ...n] : n };
   if (volFirst) {
-    if (r.v == null) return { ...base, p: `${when(p, r.b)}의 거래량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.`, n: lead ? [lead] : [] };
+    if (r.v == null) return { ...base, p: r.days || novol(id, r.a, r.b) ? `${when(p, r.b)}의 거래량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.` : `${when(p, r.b)}에는 경매 물량이 없습니다.`, n: lead ? [lead] : [] };
     return { ...base, big: [fmt(r.v / 1000, 1), "톤"], pills: [r.vprev != null && [`앞 ${word}`, pct(r.v, r.vprev)], ["전년", pct(r.v, r.vy)], ["평년", pct(r.v, r.vn)]].filter(Boolean),
       d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량"], go: [v ? goPrice(id, v, p) : { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: p.u || "week" } }] };
   }
