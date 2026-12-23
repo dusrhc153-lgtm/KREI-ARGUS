@@ -55,11 +55,13 @@ const ensure = ids => Promise.all(ids.filter(id => !store[id]).map(id => infligh
 const SAY = {
   "부사": ["apple", "후지"], "아오리": ["apple", "쓰가루"], "스가루": ["apple", "쓰가루"], "시나노 골드": ["apple", "시나노골드"], "시나노 스위트": ["apple", "시나노스위트"], "로얄 부사": ["apple", "로얄부사"],
   "신고배": ["pear", "신고"], "샤인머스켓": ["grape", "샤인머스캣"], "샤인 머스캣": ["grape", "샤인머스캣"], "샤인 머스켓": ["grape", "샤인머스캣"], "샤인": ["grape", "샤인머스캣"], "샤머": ["grape", "샤인머스캣"],
-  "캠벨": ["grape", "캠벨얼리"], "캠밸": ["grape", "캠벨얼리"], "머루포도": ["grape", "MBA"], "엠비에이": ["grape", "MBA"], "천도복숭아": ["peach", "천도"],
+  "캠벨": ["grape", "캠벨얼리"], "캠밸": ["grape", "캠벨얼리"], "머루포도": ["grape", "MBA"], "엠비에이": ["grape", "MBA"], "m b a": ["grape", "MBA"], "데라웨어": ["grape", "델라웨어"], "천도복숭아": ["peach", "천도"],
+  "엘바트": ["peach", "엘버트"], "래드골드": ["peach", "레드골드"], "유명": ["peach", "유명백도"], "엘로드림": ["peach", "옐로드림"], "후레버탑": ["peach", "플레이버탑"], "프레버탑": ["peach", "플레이버탑"],
+  "천중도백도": ["peach", "천중도"], "천일": ["peach", "천일도"], "차돌이": ["peach", "차돌"], "성백": ["peach", "성백도"],
   "노지감귤": ["mandarin", "온주"], "노지 감귤": ["mandarin", "온주"], "노지귤": ["mandarin", "온주"], "노지": ["mandarin", "온주"], "조생": ["mandarin", "온주"], "하우스감귤": ["mandarin", "하우스"], "하우스귤": ["mandarin", "하우스"], "월동온주": ["mandarin", "비가림"], "월동": ["mandarin", "비가림"],
 };
 // 보통 말로도 쓰여 품목을 함께 말했을 때만 품종으로 보는 이름
-const COMMON = ["신선", "올인", "수입", "기타", "조생", "월동", "노지", "하우스"];
+const COMMON = ["유명", "천일", "신선", "올인", "수입", "기타", "조생", "월동", "노지", "하우스"];
 const FRUIT_RE = [["sweetpers", /단감|(?<=\s)감(?=\s|은|이|도|의|값)/], ["mandarin", /감귤|밀감|귤/], ["apple", /사과/], ["peach", /복숭아/], ["grape", /포도/],
   ["pear", /(?<=\s)배(?=\s|는|가|를|의|도|만|랑|와|하고|값|시세|거래|반입|물량|품종)/]];
 const JOSA = "(?:이랑|랑|으로|로|에서|에는|에|까지|부터|보다|하고|처럼|이나|나|은|는|이|가|을|를|의|도|만|과|와|요|야)";
@@ -274,7 +276,7 @@ function look(id, v, p, vol = false) {
   const box = boxOf(id, v), u = unitTxt(id, v) || box + "kg";
   if (p.u) {
     const L = bk(id, v, p.u, vol && !v), i = L.findIndex(b => b.s === p.s), b = L[i];
-    if (b) return { box, u, a: b.s, b: b.e, p: b.p, py: b.py, pn: b.pn, prev: L[i - 1]?.p ?? null, ...vols(id, b, p.u), vprev: b.partial || !L[i - 1] ? null : vols(id, L[i - 1], p.u).v, partial: b.partial, nt: b.nt, hy: b.hy, carry: b.nt ? 0 : carried(id, v, b.s, b.e), w: L.slice(Math.max(0, i - 25), i + 1).map(x => x.p) };
+    if (b) return { box, u, a: b.s, b: b.e, p: b.p, py: b.py, pn: b.pn, prev: L[i - 1]?.p ?? null, ...vols(id, b, p.u), vprev: b.partial || !L[i - 1] ? null : vols(id, L[i - 1], p.u).v, partial: b.partial, nt: b.nt, hy: b.hy, hvy: b.hvy, carry: b.nt ? 0 : carried(id, v, b.s, b.e), w: L.slice(Math.max(0, i - 25), i + 1).map(x => x.p) };
     // 가격표에 없는 품종은 물량만
     const e = Math.min(bucketEnd(p.s, p.u), lastDay()), q = e >= p.s ? volOf(id, v, p.s, e) : null;
     return q?.kg ? { box, u, a: p.s, b: e, p: null, v: q.full ? q.kg : null, days: q.full ? 0 : q.days, partial: e < bucketEnd(p.s, p.u) } : null;
@@ -321,7 +323,7 @@ function card(id, v, p, o, lead) {
   const base = { t: itemName(id, v) + (volFirst ? " 거래량" : ` ${r.u}`), s: when(p, r.b) + (p.u === "week" && r.partial ? ` · 진행 중(${md(r.b)}까지)` : ""), n: lead ? [lead, ...n] : n };
   if (volFirst) {
     if (r.v == null) return { ...base, p: r.days || novol(id, r.a, r.b) ? `${when(p, r.b)}의 거래량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.` : `${when(p, r.b)}에는 경매 물량이 없습니다.`, n: lead ? [lead] : [] };
-    return { ...base, big: [fmt(r.v / 1000, 1), "톤"], pills: [r.vprev != null && [`앞 ${word}`, pct(r.v, r.vprev)], ["전년", pct(r.v, r.vy)], ["평년", pct(r.v, r.vn)]].filter(Boolean),
+    return { ...base, big: [fmt(r.v / 1000, 1), "톤"], pills: [r.vprev != null && [`앞 ${word}`, pct(r.v, r.vprev)], ["전년", pct(r.v, r.vy)], ["평년", pct(r.v, r.vn)], r.v != null && r.hvy != null && ["추석 맞춤 전년", r.hvy]].filter(Boolean),
       d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량"], go: [v ? goPrice(id, v, p) : { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: p.u || "week" } }] };
   }
   const w = x => x == null ? "–" : fmt(o.perkg ? x : x * r.box) + "원";

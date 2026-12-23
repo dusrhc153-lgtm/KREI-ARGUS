@@ -19,31 +19,20 @@ SRC = ROOT / "data" / "garak"
 OUT = ROOT / "data" / "price"
 KST = dt.timezone(dt.timedelta(hours=9))
 FRUITS = [("apple", "사과", 10), ("pear", "배", 15), ("grape", "포도", 2), ("peach", "복숭아", 4.5), ("mandarin", "감귤", 5), ("sweetpers", "단감", 10)]
-RULES = [(r"로[얄열](부사|후지)", "로얄부사"), (r"부사|후지", "후지"), (r"아오리|쓰가루", "쓰가루"), (r"미[안얀]마", "미얀마"), (r"샤인", "샤인머스캣"), (r"[캠켐]벨", "캠벨얼리"), (r"거봉", "거봉"),
-         (r"신고", "신고"), (r"원황", "원황"), (r"조생", "조생"), (r"한라봉", "한라봉"), (r"레드향", "레드향"), (r"천혜향", "천혜향"), (r"황금향", "황금향"),
-         (r"시나노골드", "시나노골드"), (r"홍[로노]", "홍로"), (r"후[브부]락스", "후브락스"), (r"감홍", "감홍"), (r"부유", "부유"), (r"태추", "태추")]
-
-
-# 감귤만: 경매 결과의 '조생귤·조생온주·조생(감귤)'은 공사 가격표의 '온주', '유라조생'은 극조생.
-# 극조생을 조생으로 묶으면 끝물 가격에 조생 물량이 곱해지므로 반드시 먼저 가름
-MANDARIN = [(r"극조생|유라", "극조생"), (r"조생|온주", "온주")]
+# 법인마다 다르게 적는 품종 이름을 묶는 규칙. 화면(index.html의 gvCanon)도 같은 파일을 읽음
+VARIETY = json.loads((ROOT / "config" / "variety.json").read_text(encoding="utf-8"))
+SAME = {f: {old: new for new, olds in r["표기"].items() for old in olds} for f, r in VARIETY.items() if f != "설명"}
 
 
 def canon(name, fruit):
-    """가격표와 경매 결과의 품종 이름을 같은 이름으로. 고치면 index.html의 gvCanon도 같이 고치세요."""
+    """가격표와 경매 결과의 품종 이름을 같은 이름으로. 규칙은 config/variety.json, 계산 순서는 index.html의 gvCanon과 같게 두세요."""
     x = re.sub(rf"\(?{fruit}\)?", "", str(name or "")).replace(" ", "")
-    if fruit == "감귤":
-        for pat, nm in MANDARIN:
-            if re.search(pat, x):
-                return nm
-    if fruit == "복숭아" and "몽부사" in x:  # 복숭아 품종. 사과의 '부사' 규칙에 걸려 후지로 적히던 것
-        return "몽부사"
-    for pat, nm in RULES:
+    for pat, nm in VARIETY[fruit]["포함"]:  # 감귤의 극조생처럼 먼저 갈라야 하는 것은 위에 둠
         if re.search(pat, x):
             return nm
-    x = re.sub(r"\(.*?\)", "", x) or x.replace("(", "").replace(")", "")
-    x = re.sub(r"기타$", "", x).strip()
-    return x or "기타"
+    x = re.sub(r"\(.*?(\)|$)", "", x) or x.replace("(", "").replace(")", "")  # 닫는 괄호가 잘린 이름도 있음
+    x = re.sub(r"기타$", "", x).strip() or "기타"
+    return SAME[fruit].get(x, x)
 
 
 def unit_kg(u):
