@@ -1,8 +1,56 @@
 {
- "fetched_at": "2026-12-23T14:53+09:00",
+ "fetched_at": "2026-12-24T07:36+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "문경사과축제, 감홍사과 196톤 판매…23억6000만원 매출",
+    "d": "",
+    "u": "https://mbiz.heraldcorp.com/article/10979109",
+    "n": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5BNm5aVWdVX2NRVEVXdnJUeVJuMUJJRGp5cEdhRDNvVWlHeEw1WHNoS2xxbU1VLUo5MXBxQm11cktJUWtMdG1renJoWmRRajZqcC1LNkcwSQ?oc=5",
+    "s": "헤럴드경제",
+    "at": "2026-12-24T05:23+09:00"
+   },
+   {
+    "t": "문경사과축제 기간 16일로 확대…판매량 전년보다 39톤 증가",
+    "d": "",
+    "u": "https://www.gukjenews.com/news/articleView.html?idxno=3791626",
+    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE8taUR3djU0SE9WWmd1SEQyZ05FMzJ4WFBTTC1JQTduMnhJUVRTTU5acFY0UXdqZUFnNDlUVGFlTVJQdVMxeDMyYlJySVpVMEJFcUV0eHZiY2YySXhseUVFYklMekZHemJ5aTU1WVp3?oc=5",
+    "s": "국제뉴스",
+    "at": "2026-12-23T22:02+09:00"
+   },
+   {
+    "t": "사과·배 생산량 9.8% 증가",
+    "d": "",
+    "u": "https://www.knongnews.com/news/articleView.html?idxno=25654",
+    "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5CWU9xOWYybTBfSGFNNjNpTWduY2hWZmg5amo5V2UtWG5RYWVfYVFIbFZ0TndBMWpKYkFfbTQ5emM4VG1DRmNNNWNVNGFYTUVYWG9WNUotN2E0TEtNcTFHUVA3bER3Uk1nYW4w?oc=5",
+    "s": "농어업경제귀농신문",
+    "at": "2026-12-23T21:58+09:00"
+   },
+   {
+    "t": "사과·배 생산량 늘고 과일 수급 안정세",
+    "d": "",
+    "u": "https://www.fsnews.co.kr/news/articleView.html?idxno=63023",
+    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1mYXNESDhWRDNMQWRtQV95bGJ0STFSRmwtd0FfTG4wLWIwTDZqYmJTS2hkUGt2aTJYaGJzN0lXUXNjd0Y2djlxV3cwVWwyaEF1Q3dCTFFoQVVrQnFBSHRSUHloSTlFeU9SM2c?oc=5",
+    "s": "대한급식신문",
+    "at": "2026-12-23T18:26+09:00"
+   },
+   {
+    "t": "사과·배 생산량 9.8% 증가… 올해 과일 공급 여건 대체로 양호",
+    "d": "",
+    "u": "https://www.mediapen.com/news/view/1146760",
+    "n": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBlRDVoclZIQnVVVUVFMldRQUo2X1RhQ2lRWDFDU1V1LVhEUm5oekNGM0F6TE5Ub0VEVWNnaXh2bEVhcVhSeDN4S29qNHNVUEtrQ21lQtIBWEFVX3lxTE5od1dGMVBiM3U2R2dRcWlVMGpXZGV6VGZnWk90RVRRN2hoTUNqVWNfYWR2c1A1X1pzY0ZNb0RFd3dqNUtZTEdBZGRaRWlfNTdXVFdqaUNIcnQ?oc=5",
+    "s": "미디어펜",
+    "at": "2026-12-23T15:16+09:00"
+   },
+   {
+    "t": "충북 가을배추 25.4% 증가 전국 2위…사과 수확량은 감소",
+    "d": "",
+    "u": "https://www.dynews.co.kr/news/articleView.html?idxno=879856",
+    "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmYzdhLTFwLUVXVWgzNXU1ay1TaHVlTkdDMzQxNmRRbkJ3UDZmcUhkTDBQUTdPTFBOb0JtaDdhc0otb2QwTWVHZUtHMVBoWFhpVVNNcGFVVHdEVHdOVjNHWmFYbmF0QU9yd2lN?oc=5",
+    "s": "동양일보",
+    "at": "2026-12-23T14:28+09:00"
+   },
    {
     "t": "문경사과축제, 판매가격 적정성 확보·주차·교통 편의 개선 과제",
     "d": "",
@@ -28,14 +76,6 @@
     "at": "2026-12-23T13:40+09:00"
    },
    {
-    "t": "문경사과축제, 감홍사과 23억6000만원 판매 ‘성과’",
-    "d": "",
-    "u": "https://www.hidomin.com/news/articleView.html?idxno=735099",
-    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5qWUZMMFFZTWotSHozSkdpSnk4QjRTdkIyVGV4VVR0Tk16SFFQbVJrQXQ5Z0R6SGJJckNMRHl4ME5heXB2aWxKWWIwc0tVbVRidWVfNkF6MmpFNUcwb1RMVm80Q0M5Vmo1VXc?oc=5",
-    "s": "www.hidomin.com",
-    "at": "2026-12-23T12:56+09:00"
-   },
-   {
     "t": "사과‧배 '대풍' 공급량 넉넉...출하조절 중요",
     "d": "",
     "u": "https://www.kenews.co.kr/mobile/article.html?no=90376",
@@ -58,56 +98,56 @@
     "n": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9XanVvVU5LaTV5SlJuN0VDVEk2bmw1LTNyRGRzcDRFYTczbkMwS0hfcnpVT2ZIVjk1WEltMTdHX3VfaUNUcmI2aXpVMVl1M3NBd1lIVw?oc=5",
     "s": "이투데이",
     "at": "2026-12-23T12:00+09:00"
-   },
-   {
-    "t": "폭염·가을비 덮친 2만3천여 벼·콩·사과 피해농가 190억 복구비 연내 지급",
-    "d": "",
-    "u": "http://www.palnews.co.kr/news/articleView.html?idxno=238380",
-    "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBkOFo0TkJ0dWVGdXRTUElzS3pfWFBibDg1WjhKSHZQNTczOHNsd3pnT3lmRHpWS19IYTNDelhfdFJybXZUb2VFeXducm1sdV9EQ2pQMFZZRWJQdHRwdEphSVdTN3NCX3I0VnY4?oc=5",
-    "s": "전업농신문",
-    "at": "2026-12-23T11:57+09:00"
-   },
-   {
-    "t": "강원 사과는 수도권으로, 못난이 농산물은 가공용으로…온라인도매시장 새 판로",
-    "d": "",
-    "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=73014",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4zLVpLVG1JQjdWM3M4cldHcUN2czFMWDV1Z2ZQaEloY2VKaml5eDJmdHhmSnJsSElYa1M0eXpnR1BrTXA2OWtSVFgwak5QLWc4Ql9vdTNnWW1DYUFoR29iVnVETkhsQ0VRZGd5aEZn?oc=5",
-    "s": "한국영농신문",
-    "at": "2026-12-22T22:53+09:00"
-   },
-   {
-    "t": "청송군, 서울 온기마켓서 청송사과 홍보·직거래 판매",
-    "d": "",
-    "u": "https://www.gukjenews.com/news/articleView.html?idxno=3789832",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE8xeGNBeHByZmtxX1hubl85Umd3VEN4YURNb0tZbG9sR09tSVdXV0t3MGFhdmNvS252cGR3cFlKSDM2RWhvOEVTOWpFYTFIU2MwVDlhektycWVpWnFJYXRGZDg2eDMtbXh4MnIzNXlB?oc=5",
-    "s": "국제뉴스",
-    "at": "2026-12-22T15:45+09:00"
-   },
-   {
-    "t": "독일 2026년 사과 수확량 평균 밑돌아…자두는 평균 웃돌아 - 뉴스 및 통계",
-    "d": "",
-    "u": "https://www.indexbox.io/ko/blog/germanys-2026-apple-harvest-falls-below-average-as-plum-crop-rises/",
-    "n": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOenFmcFNRWnJmN2pELW13T2RDNjhET1ROTHJfRVI4XzVmMXBpMXgyQl94cGVJeWE5eldRbnh2NzVFajhCbXZjN1FxdlN3djlhZFJ4N19jSUJZUk4ycVhnT3hBUXZVc2RaX1VIX3poZjF5d19MVEo1SzJEa0tBT2E4a2dYR0RhMGg0VUFUaWZGbnJlaDN1SFA0cDdNZWVtaC1X?oc=5",
-    "s": "IndexBox",
-    "at": "2026-12-21T17:10+09:00"
-   },
-   {
-    "t": "경북 청송군, 사과 생산·유통 혁신 빛났다…경북 농업평가 ‘최우수상 2관왕’",
-    "d": "",
-    "u": "https://m.news2day.co.kr/article/20261221500210",
-    "n": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBNWWR0clZJa1NsVnVDWlZ6WmxoQjA5TkZvQTdfTi1XNlZhVGQ3cVlXY1BPN0VlYzJkaGdhUzRNdkxMdU84NFJpZ2RTdGN3TF9zTFl2Q1JFZHlyMDg?oc=5",
-    "s": "뉴스투데이",
-    "at": "2026-12-21T15:33+09:00"
    }
   ],
   "pear": [
    {
-    "t": "2026년 사과·배 생산량 9.8% 증가...감귤 저품위품 시장격리 추진",
+    "t": "배추·무·사과·배 모두 생산 증가…4년 만의 풍년",
     "d": "",
-    "u": "https://www.foodtoday.or.kr/news/article.html?no=210902",
-    "n": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB5WTh0b3c4ak14SEhTc1lqNUhhaDFCZTNfUVEyWGV4TWpGMXhvNlpMS0hKWjk3dWlRSjBYUmFDeDhJRGtJMnpqVWRKVmVnZkRaMFdsYTBxTFRCeE1QeDA4a05XUTlqdw?oc=5",
-    "s": "푸드투데이",
-    "at": "2026-12-23T14:02+09:00"
+    "u": "https://news.jkn.co.kr/post/1191420",
+    "n": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE80b1lxNUxocG5XckRrcUdLRVRjTktDZEdIOENzUm1TU1FBelR1NTdvWEstS2k0d1RNM0dHNV9hU0FRQmE0MHFZOEx3dw?oc=5",
+    "s": "재경일보",
+    "at": "2026-12-24T01:21+09:00"
+   },
+   {
+    "t": "강원지역 가을배추, 무 생산 늘고, 사과·배 생산 줄었다",
+    "d": "",
+    "u": "https://www.kwnews.co.kr/article/20261223501725",
+    "n": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9TdFZmV0ctb3A0bXBoZDFkZDVxUHJJcTB3Z2RibGY0MW9RU1ExbFR4RmRaRG1xZkVpUndyVkZpYnk5QVl2MFlWTlliUHFBWW94a3lyd3lGMERhQVk?oc=5",
+    "s": "강원일보",
+    "at": "2026-12-24T00:00+09:00"
+   },
+   {
+    "t": "사과·배 생산량 9.8% 증가",
+    "d": "",
+    "u": "https://www.knongnews.com/news/articleView.html?idxno=25654",
+    "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5CWU9xOWYybTBfSGFNNjNpTWduY2hWZmg5amo5V2UtWG5RYWVfYVFIbFZ0TndBMWpKYkFfbTQ5emM4VG1DRmNNNWNVNGFYTUVYWG9WNUotN2E0TEtNcTFHUVA3bER3Uk1nYW4w?oc=5",
+    "s": "농어업경제귀농신문",
+    "at": "2026-12-23T21:58+09:00"
+   },
+   {
+    "t": "사과·배 생산량 늘고 과일 수급 안정세",
+    "d": "",
+    "u": "https://www.fsnews.co.kr/news/articleView.html?idxno=63023",
+    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1mYXNESDhWRDNMQWRtQV95bGJ0STFSRmwtd0FfTG4wLWIwTDZqYmJTS2hkUGt2aTJYaGJzN0lXUXNjd0Y2djlxV3cwVWwyaEF1Q3dCTFFoQVVrQnFBSHRSUHloSTlFeU9SM2c?oc=5",
+    "s": "대한급식신문",
+    "at": "2026-12-23T18:26+09:00"
+   },
+   {
+    "t": "2026년산 사과·배 총 생산량 전년 대비 9.8% 증가",
+    "d": "",
+    "u": "https://dynews1.com/news/articleView.html?idxno=630098",
+    "n": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5XSnctNjVpR0hHUGVoSHMtRWRfVlgyeGw5ZTRBY0VzVXdCZVcwMlZIY2RhLTZtNV9PZVdYQ2xoSmF5NzRGVXZSWWg5ZzR0ejFDM0dFTE9LWUZ2ZllaRnpWY2ZQdEw?oc=5",
+    "s": "동양뉴스",
+    "at": "2026-12-23T18:15+09:00"
+   },
+   {
+    "t": "사과·배 생산량 9.8% 증가… 올해 과일 공급 여건 대체로 양호",
+    "d": "",
+    "u": "https://www.mediapen.com/news/view/1146760",
+    "n": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBlRDVoclZIQnVVVUVFMldRQUo2X1RhQ2lRWDFDU1V1LVhEUm5oekNGM0F6TE5Ub0VEVWNnaXh2bEVhcVhSeDN4S29qNHNVUEtrQ21lQtIBWEFVX3lxTE5od1dGMVBiM3U2R2dRcWlVMGpXZGV6VGZnWk90RVRRN2hoTUNqVWNfYWR2c1A1X1pzY0ZNb0RFd3dqNUtZTEdBZGRaRWlfNTdXVFdqaUNIcnQ?oc=5",
+    "s": "미디어펜",
+    "at": "2026-12-23T15:16+09:00"
    },
    {
     "t": "사과·배 설 과일 수급 '청신호'…수급 대응체계 '강화'",
@@ -134,19 +174,19 @@
     "at": "2026-12-23T12:00+09:00"
    },
    {
-    "t": "사과·배 생산량 4년 만에 70만톤 회복...가을배추·무 두 자릿수 증가",
-    "d": "",
-    "u": "https://www.newspim.com/news/view/20261223000360",
-    "n": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE8wQ2RueWFIX2FIRHpsdFZ4UUpVU281Qm8waEI2N0Z1TWRUbkItbGNLUjY1d004eEZJbWUxVkZfOHNMREZyMm50dEpZbWJNS0ZRUTF2dFhCVDBwOTll?oc=5",
-    "s": "뉴스핌",
-    "at": "2026-12-23T12:00+09:00"
-   },
-   {
     "t": "올 사과·배 생산량 9.8% 늘어난 70만8000톤…감귤은 평년 수준 전망",
     "d": "",
     "u": "http://www.foodnews.co.kr/news/articleView.html?idxno=121559",
     "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9nZjRkV2xXU0lQOHp3WUtuVWVpYmZDbVV2ZXRvclFpc1dfdlV6STFybnF5Z2ZvV2dTNnhCQmhDQ1k1emg1SFdRMWNydXotcGFabm5EeVp4am5xY3BMa2V3SlJNR1hHOFY1cWxOag?oc=5",
     "s": "식품저널 foodnews",
+    "at": "2026-12-23T12:00+09:00"
+   },
+   {
+    "t": "올해 가을배추 26%·무 16% 증가…사과·배·콩도 늘어",
+    "d": "",
+    "u": "https://stock.mk.co.kr/news/view/1222668",
+    "n": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QVlMySGp1S3F3eDI0WWYxbFlXNHpXTHpxb1N5QU1BZzM1WUxyd3A3UXlaWDZUWmhFVl9POFpnYlRRWGtSMVBKVXdHRUNOWmNwU0E?oc=5",
+    "s": "매일경제 마켓",
     "at": "2026-12-23T12:00+09:00"
    },
    {
@@ -156,49 +196,17 @@
     "n": "https://news.google.com/rss/articles/CBMi8gRBVV95cUxQM0tWV2hpeEc5TjBLa2xqcnBSZjZ2Q0FfOERGbmM0VzhCdGtsT3UteVlOWUhGbXFKa3djVVk4QVI0NUZvYzd5dVhObV90YVMwWWQ5RWtDd0g1NlZoSHVPb2VRMU52M3hwMUtOaUI4RVp0THN0RlprcEpIcGwxeUZyaWJva0c0VXFhNTJuRzJwNjBrMGdCWDBnbGlhal9jU0JxMklhQV9kX0dvb19VaS1Jbnh3MFpYbGk3dlAzaDFBMGc1MkRzU20xWVl1YllLUUlWT1FFZVdlQ0JBVEE0bTRIWC1LLTR0b0VhT0g0OXFDZkdyS1FFRXl5cjJVWC1NRHE2Rms1LUdYeDRsai1DVEE4Q2F6Sk1WckJKa3FvZjhHSnRjMDNoaG9ta3E2ZTJiV2xPV1BnRHFHYUVSdGV0X3pqYnI3Tmo2VFQ1S3VxTHBMYVBZT3lRRjJoMzU4NDZlZ1JYSDZrLVBlVlBiTHNObldyWGdTeFJGZnFrTGd1c3o1QnFMeGtCb1hzclZ4T2hrNkE5RVktRFhWNllYSHFFODhWeGxPMzcyeFJFVlc5VXEwVjNSZ1hqNkFqTWNMR2U5ZjltVm40emtjX0xobXp0QjVNYkdVRExIcmxsQnJHcHhWWm5fZkFXV2JmODVhejRNSHZNV0I2ODdpQWVWbHBDZHBxaHFvTTNUSHpWX3lQM1N3YnBxVEhxUUV5YU9kbnlNTWpkQ2tUVGxYRHpRZG53MXg2YVE4SVJySHQ2TDlZd3NNaTBMakFiX3dXR3hjVzkwZ29KQ3RiRENTT3MtWm5wUWJiR1VCY084QUJvQ0ZqMzNFeS1Zdw?oc=5",
     "s": "전자신문",
     "at": "2026-12-21T11:32+09:00"
-   },
-   {
-    "t": "보은군, 사과·배 농가 420명 대상 과수화상병 예방교육",
-    "d": "",
-    "u": "https://www.ccdailynews.com/news/articleView.html?idxno=2457150",
-    "n": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBQSlZjYXNuUlotbGl1VTV3ak9MUkp3cUF1dkFKUDhnWG5tcHZYcUNQbmRsN2VTYkZWRGpQRzlDb0M2TnliZHdDLXl6bTRyYnZEelNSUDNNTDdLdGhFTU02U0wwMzJyaGRITVRERVhrUl8?oc=5",
-    "s": "충청일보",
-    "at": "2026-12-17T15:07+09:00"
-   },
-   {
-    "t": "올해 과일 풍년 예고…사과·배 생산 늘고 생육도 ‘양호’",
-    "d": "",
-    "u": "https://www.namdonews.com/news/articleView.html?idxno=921443",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE12S0FjNTc3NkY1a3RpV2NkZDBLbFpZUWkteTc5eTYwcFBhRUthcTgxd1JYSWVuRHdNVy1ha1JiTXktQVNER3ZYMGdSZlo5Wlc1a0ptLU9jN3VyLURzWkViYy1KNmZKLURHQW9xSdIBcEFVX3lxTFBVWGJOVWJlVGVjTUc1RUIwTHdiSUZHSDdwNEJCdzFMLUEzX1Y0dDh4d01HVGZpcWFPWmY1cFlOeW5Gc1g1cVdoaHF5QThnOXdrTTl0V3BmVWd2TUlMQjk2eUhabFlHTlBFQnhuMTY0RkQ?oc=5",
-    "s": "남도일보",
-    "at": "2026-12-13T17:00+09:00"
-   },
-   {
-    "t": "김천시, 과수화상병 방제약제 5종 선정…내년 2월 사과·배 농가에 공급",
-    "d": "",
-    "u": "https://www.kyongbuk.co.kr/news/articleView.html?idxno=4094044",
-    "n": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1QdmJmVldRVnpjTG5DXzRnemF4aEMwM19CTW5fQXAtY2xrLUpzMHR4ZkVGN1J5QlRPQnFITUxDOUlnbm5PSW5xQzM1eUdhMGdDZWh2RGRSdEFPcURNYWNRelE2OGRRUjRKLXNxVU9Zdw?oc=5",
-    "s": "경북일보",
-    "at": "2026-12-13T16:25+09:00"
-   },
-   {
-    "t": "안성시, 배 농가 피해 복구에 ‘10억여 원 긴급’ 투입",
-    "d": "",
-    "u": "https://sports.donga.com/region/article/all/20261208/135164318/1",
-    "n": "https://news.google.com/rss/articles/CBMickFVX3lxTE9JNHJVV05QaXJnX0gxUVBIRUhjQ0lwdTdtVWlvSEluTkRRVF9kN1dKOWdydVRaOVlOb2pZRUU4d2hqWWFra0VvTW1tSEhnX0lEdWNudWo4NGVJc0VtTFNCbWFaQUx1TW92aEkzWDBPM1QyUQ?oc=5",
-    "s": "스포츠동아",
-    "at": "2026-12-08T19:49+09:00"
-   },
-   {
-    "t": "고령화로 폐원 잇따라…배·감귤·포도·단감 재배면적 준다",
-    "d": "",
-    "u": "https://www.agrinet.co.kr/news/curationView.html?idxno=409542",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5MVmR3M1lWQ1RDeWhNOTFiUlZySFFzZWV6YjV4OGxwZ1ozeDBDYzRsRmhyTGszLXhPUVhxc1A2YlpuWHQ2ckR5NTQ4VEhCaTJuRUtuaXh6dlNFS2F6dHo1TE1udXpwNUFiS0FpdldB?oc=5",
-    "s": "한국농어민신문",
-    "at": "2026-12-08T18:03+09:00"
    }
   ],
   "grape": [
+   {
+    "t": "경산 용성농협, 복숭아·포도 온라인 판매 온힘…가축분뇨 자원화 힘써",
+    "d": "",
+    "u": "https://www.nongmin.com/article/20261222500052",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mc24zX1hpdWxiVGVDbUNfNk1wbGF3MDByaW5JOU54dVJsR3BmSGZRcVF4SHpQdlR1RV9sUDl4VVFmWTN5djU4RnBNcjM3eXBINTNFQXF4YlFFZw?oc=5",
+    "s": "농민신문",
+    "at": "2026-12-23T17:01+09:00"
+   },
    {
     "t": "2026년산 사과·배 생산량 전년比 9.8% 늘어…포도는 감소세 전망",
     "d": "",
@@ -286,17 +294,17 @@
     "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFByOW1TS21XNXpxanBMZXhCNTI4c25fOEtLd3BuRDdFS19PRHpKc2JGX0pUalgxazRrcG5HdzdRazFSeEFucDBXdm5QWngtTng3eEM4VlVVMmFzZlB5bkZWZHhvU1VZdDjSAWpBVV95cUxQZGQyb0NET21CX2s3YXZocTBNMDYwM1BSSEZTWV9PNEd0dWVZS09YZEZUVEI4UUc4cWh2Q2VwN1I0V2lSbzlDQmJSS1hTakYtQmhPci1DZjJjUVZmVHBsRWkycHJKamV6dWFB?oc=5",
     "s": "센트럴경제",
     "at": "2026-12-18T10:33+09:00"
-   },
-   {
-    "t": "국민권익위, 김천 농업인 간담회 개최… 샤인머스캣 가격 하락 등 고충 청취",
-    "d": "",
-    "u": "https://www.ccnewsq.com/html/view.html?idx=745397",
-    "n": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE84OHV4RzhEc21DQ3pCX29TT0FkZVRuSTlFWm9OUmRqR3NleFdFNEZVWDJQb2dqVWVWaUkzZDh0SlVWbGpnbExVZTBMRTZIUjJGR1NjV2F3RWlfVDBldFE?oc=5",
-    "s": "충청뉴스큐",
-    "at": "2026-12-17T16:04+09:00"
    }
   ],
   "peach": [
+   {
+    "t": "경산 용성농협, 복숭아·포도 온라인 판매 온힘…가축분뇨 자원화 힘써",
+    "d": "",
+    "u": "https://www.nongmin.com/article/20261222500052",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mc24zX1hpdWxiVGVDbUNfNk1wbGF3MDByaW5JOU54dVJsR3BmSGZRcVF4SHpQdlR1RV9sUDl4VVFmWTN5djU4RnBNcjM3eXBINTNFQXF4YlFFZw?oc=5",
+    "s": "농민신문",
+    "at": "2026-12-23T17:01+09:00"
+   },
    {
     "t": "옥천 청산농협 복숭아 농가들, 농가 소득 지지 방안 모색",
     "d": "",
@@ -452,12 +460,12 @@
     "at": "2026-12-19T23:03+09:00"
    },
    {
-    "t": "이상기상 대응 농축산물 안정생산 TF 가동…피해 감귤 시장격리",
+    "t": "우박 이어 비까지...감귤 껍질 들뜨는 '부피과' 비상",
     "d": "",
-    "u": "https://www.newsis.com/view/NISX20261218_0003914894",
-    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA0T1RpNU4xUjh3aUIxTkYtMXR1WkVkQXY0aEFRVWhjWjBIQTNyY1h0N3h1eUZ6VTk4QWF3LUs3b1JlUjM0NGFqYlhyVFpnc0pBNFREMWVycnpGOElTc3JSetIBeEFVX3lxTE5tMDRMVnZxOTlVelREdnZCM1VFQzRXLXdrb052T2Vrd3ZaRTFFdEVJaTR1cWNTUzVxd1BXZmtDbDB0SWRuZDRINE0yVG9TamJTWEZ5RG5fa1lWZ05KUS1peVBZNFlfTnNyc09NbHJvUnlvRHFqRHRRNg?oc=5",
-    "s": "뉴시스",
-    "at": "2026-12-18T12:21+09:00"
+    "u": "https://www.ytn.co.kr/_ln/0115_202612190225167003",
+    "n": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBCbGpfcXItXzZVR08zOHRYSXhMN2s2c04yMzdmcnc3WTRxS0dLSnBPWXZHX25sWDZ0WkNweXVPM0ZWYWUwUGxCQUgwRlU3ejczMldmSjlYTTgwNDE1S2c?oc=5",
+    "s": "YTN",
+    "at": "2026-12-19T02:25+09:00"
    }
   ],
   "sweetpers": [
