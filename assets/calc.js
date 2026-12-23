@@ -77,6 +77,8 @@ function addVol(b,D,u){const V=volD(D.id,D.vv);if(b&&D.ph&&b.v!=null)b.v-=sum(D,
  const c=volOf(D.id,D.vv,b.s,b.e);b.v=c.full&&c.kg>0?c.kg:null;if(!c.full&&c.kg>0){b.vd=c.days;b.vk=c.kg}
  const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);if(!volOf(D.id,D.vv,a,e).full)return null;const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
  b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;b.hvy=holVol(D,b,u);return b}
+// 바로 앞 주·달인지(거래가 없어 건너뛴 기간과는 '전주·전달'로 견주지 않음). 일별은 앞 거래일과 견줌
+const nextTo=(q,b,u)=>q&&b&&(u==="day"||bucketStart(b.s-1,u)===q.s)?q:undefined;
 // 날짜번호 a..b(포함)의 합계. p: 농업관측 월보처럼 거래일 평균가를 단순 평균한 가격(원/kg)
 function sum(D,a,b){
  a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0,p:null};
@@ -106,6 +108,8 @@ function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;
 // 거래량의 추석 맞춤 전년비(%). 이번 기간이나 52주 전 기간이 추석 무렵이면 둘의 간격이 어긋나므로, 지난해 추석에 맞춘 기간과도 견줌
 function holVol(D,b,u){if(u==="month"||b.v==null)return null;const h=holOf(b.s,u),g=h?.n==="추석"?h:holOf(b.s-364,u);if(g?.n!=="추석")return null;
  const o=holBack(g===h?h:{n:g.n,i:g.i+1},1),w=u==="day"?3:0;if(!o||!volOf(D.id,D.vv,b.s-o-w,b.e-o+w).full)return null;
+ // 추석 휴장이 한쪽 주에만 몰려 장이 선 날 수가 이틀 이상 다르면 합계끼리 견줄 수 없어 비움
+ const A=volD(D.id,"");if(u==="week"&&Math.abs(sum(A,b.s,b.e).n-sum(A,b.s-o,b.e-o).n)>1)return null;
  const q=sum(volD(D.id,D.vv),b.s-o-w,b.e-o+w);return q.kg>0?pct(b.v,u==="day"?q.kg/Math.max(q.n,1):q.kg):null}
 // 가격이 있는 날 가운데 경매 자료를 아직 받지 못한 날(volgap)만 센 누적 합
 function gapD(id){const G=store[id]?.volgap;if(!G?.length)return null;const k=id+"|*gap|"+(st.gsel||"");if(VC[k])return VC[k];
