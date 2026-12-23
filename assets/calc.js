@@ -76,7 +76,7 @@ function addVol(b,D,u){const V=volD(D.id,D.vv);if(b&&D.ph&&b.v!=null)b.v-=sum(D,
  // 일부 날만 받은 기간은 합계로 보이지 않게 v를 비우고, 받은 날 수(vd)와 그 합(vk)만 따로 둠. 비교하는 해도 다 받은 기간만
  const c=volOf(D.id,D.vv,b.s,b.e);b.v=c.full&&c.kg>0?c.kg:null;if(!c.full&&c.kg>0){b.vd=c.days;b.vk=c.kg}
  const pv=[1,2,3,4,5].map(k=>{const [a,e]=shift(b.s,b.e,u,k);if(!volOf(D.id,D.vv,a,e).full)return null;const S=sum(V,a,e);return S.kg>0?(u==="day"?S.kg/Math.max(S.n,1):S.kg):null});
- b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;return b}
+ b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;b.hvy=holVol(D,b,u);return b}
 // 날짜번호 a..b(포함)의 합계. p: 농업관측 월보처럼 거래일 평균가를 단순 평균한 가격(원/kg)
 function sum(D,a,b){
  a=Math.max(a,D.n0);b=Math.min(b,D.n1);if(b<a)return{kg:0,amt:0,n:0,p:null};
@@ -103,6 +103,10 @@ function back(a,u,k){const h=holOf(a,u);return(h?.n==="설"?holBack(h,k):null)??
 // 추석 앞뒤에만: 지난해 추석에 맞춘 가격 전년비(%)
 function holYoY(D,b,u){const h=holOf(b.s,u),o=h?.n==="추석"?holBack(h,1):null;if(!o)return null;
  const w=u==="day"?3:0,q=sum(D,b.s-o-w,b.e-o+w);return q.kg?pct(b.p,q.p):null}
+// 거래량의 추석 맞춤 전년비(%). 이번 기간이나 52주 전 기간이 추석 무렵이면 둘의 간격이 어긋나므로, 지난해 추석에 맞춘 기간과도 견줌
+function holVol(D,b,u){if(u==="month"||b.v==null)return null;const h=holOf(b.s,u),g=h?.n==="추석"?h:holOf(b.s-364,u);if(g?.n!=="추석")return null;
+ const o=holBack(g===h?h:{n:g.n,i:g.i+1},1),w=u==="day"?3:0;if(!o||!volOf(D.id,D.vv,b.s-o-w,b.e-o+w).full)return null;
+ const q=sum(volD(D.id,D.vv),b.s-o-w,b.e-o+w);return q.kg>0?pct(b.v,u==="day"?q.kg/Math.max(q.n,1):q.kg):null}
 // 가격이 있는 날 가운데 경매 자료를 아직 받지 못한 날(volgap)만 센 누적 합
 function gapD(id){const G=store[id]?.volgap;if(!G?.length)return null;const k=id+"|*gap|"+(st.gsel||"");if(VC[k])return VC[k];
  const M=daily(id,"",true),L=M.cnt.length,cnt=new Float64Array(L),gs=G.map(([a,b])=>[dn(a),dn(b)]);
@@ -146,10 +150,12 @@ function normal(xs){xs=xs.filter(x=>x!=null&&isFinite(x));if(!xs.length)return n
  if(xs.length>=5){xs.sort((a,b)=>a-b);xs=xs.slice(1,-1)}return xs.reduce((a,b)=>a+b,0)/xs.length}
 function buckets(id,variety,u,count,all=false){
  const D=daily(id,variety,all);if(D.last==null)return[];
- const out=[];let s=bucketStart(D.last,u);
+ // 거래량 화면(all)은 공사 가격표에 없는 품종만 거래된 끝물 기간도 보여 줌(가격은 비움)
+ const V=all?volD(id,variety):null,last=V?Math.max(D.last,V.n1):D.last;
+ const out=[];let s=bucketStart(last,u);
  while(out.length<count&&s>=D.n0-31){
-  const e=Math.min(bucketEnd(s,u),D.last),cur=sum(D,s,e);
-  if(cur.kg>0){
+  const e=Math.min(bucketEnd(s,u),last),cur=sum(D,s,e);
+  if(cur.kg>0||V&&sum(V,s,e).kg>0){
    const c=val(cur,u,false);
    const prevYears=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,e,u,k);const S=sum(D,a,b);return val(S,u,u==="day")});
    out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
@@ -222,9 +228,9 @@ const cropFull=(id,y,sm)=>sm===1||dn(`${y}-${p2(sm)}-01`)>=daily(id,"",true).n0-
 const yearsWith=(id,v,sm=1)=>{const D=daily(id,v),out=[];if(D.last!=null)for(let y=cropY(D.n0,sm);y<=cropY(D.last,sm);y++)if(cropFull(id,y,sm)&&sum(D,dn(`${y}-${p2(sm)}-01`),dn(`${y+1}-${p2(sm)}-01`)-1).kg)out.push(y);return out};
 
 /* ── 여러 화면 공통: 기간 하나 계산 ── */
-function bucketAt(D,s,u,cap){
+function bucketAt(D,s,u,cap,all=false){
  const end=Math.min(bucketEnd(s,u),cap);if(end<s)return null;
- const c=sum(D,s,end);if(!c.kg)return{s,e:end,empty:true};
+ const c=sum(D,s,end),V=all?volD(D.id,D.vv):null;if(!c.kg&&!(V&&sum(V,s,end).kg>0))return{s,e:end,empty:true};
  const v=val(c,u,false),pv=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,end,u,k);return val(sum(D,a,b),u,u==="day")});
  return addVol({s,e:end,partial:bucketEnd(s,u)>cap&&cap>=lastDay(),p:v.p,v:v.v,py:pv[0].p,vy:pv[0].v,pn:normal(pv.map(x=>x.p)),vn:normal(pv.map(x=>x.v)),ny:pv.filter(x=>x.p!=null).length},D,u);
 }
@@ -233,7 +239,7 @@ function bucketAt(D,s,u,cap){
 const CMPN=12,VOLN={day:30,week:26,month:24};
 function cmpStarts(u){const a=[];let s=bucketStart(lastDay(),u);for(let i=0;i<CMPN;i++){a.unshift(s);s=u==="month"?bucketStart(s-1,u):s-7}return a}
 // all: 거래량 비교용 (가격을 모르는 날도 물량은 보여 줌)
-const cmpSum=(id,v,u,all=false)=>cmpStarts(u).map(s=>{const b=bucketAt(daily(id,v,all),s,u,lastDay());return b&&!b.empty?b:null});
+const cmpSum=(id,v,u,all=false)=>cmpStarts(u).map(s=>{const b=bucketAt(daily(id,v,all),s,u,lastDay(),all);return b&&!b.empty?b:null});
 function volSum(id,u){
  const bs=buckets(id,"",u,VOLN[u],true),b=bs.at(-1);if(!b)return null;const bu={},byV={};
  if(store[id]?.vol?.length){for(const r of store[id].vol){const n=dn(r[0]);if(n>=b.s&&n<=b.e){for(const [k,x] of Object.entries(r[2]||{}))byV[k]=(byV[k]||0)+x;for(const [k,x] of Object.entries(r[3]||{}))bu[k]=(bu[k]||0)+x}}}
