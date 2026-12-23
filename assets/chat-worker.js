@@ -55,8 +55,8 @@ const ensure = ids => Promise.all(ids.filter(id => !store[id]).map(id => infligh
 const SAY = {
   "부사": ["apple", "후지"], "아오리": ["apple", "쓰가루"], "스가루": ["apple", "쓰가루"], "시나노 골드": ["apple", "시나노골드"], "시나노 스위트": ["apple", "시나노스위트"], "로얄 부사": ["apple", "로얄부사"],
   "신고배": ["pear", "신고"], "샤인머스켓": ["grape", "샤인머스캣"], "샤인 머스캣": ["grape", "샤인머스캣"], "샤인 머스켓": ["grape", "샤인머스캣"], "샤인": ["grape", "샤인머스캣"], "샤머": ["grape", "샤인머스캣"],
-  "캠벨": ["grape", "캠벨얼리"], "캠밸": ["grape", "캠벨얼리"], "머루포도": ["grape", "MBA"], "엠비에이": ["grape", "MBA"], "m b a": ["grape", "MBA"], "데라웨어": ["grape", "델라웨어"], "천도복숭아": ["peach", "천도"],
-  "엘바트": ["peach", "엘버트"], "래드골드": ["peach", "레드골드"], "유명": ["peach", "유명백도"], "엘로드림": ["peach", "옐로드림"], "후레버탑": ["peach", "플레이버탑"], "프레버탑": ["peach", "플레이버탑"],
+  "캠벨": ["grape", "캠벨얼리"], "캠밸": ["grape", "캠벨얼리"], "머루포도": ["grape", "MBA"], "머루": ["grape", "MBA"], "엠비에이": ["grape", "MBA"], "m b a": ["grape", "MBA"], "데라웨어": ["grape", "델라웨어"], "천도복숭아": ["peach", "천도"],
+  "엘바트": ["peach", "엘버트"], "래드골드": ["peach", "레드골드"], "유명": ["peach", "유명백도"], "엘로드림": ["peach", "옐로드림"], "후레버탑": ["peach", "플레이버탑"], "프레버탑": ["peach", "천도"],
   "천중도백도": ["peach", "천중도"], "천일": ["peach", "천일도"], "차돌이": ["peach", "차돌"], "성백": ["peach", "성백도"],
   "노지감귤": ["mandarin", "온주"], "노지 감귤": ["mandarin", "온주"], "노지귤": ["mandarin", "온주"], "노지": ["mandarin", "온주"], "조생": ["mandarin", "온주"], "하우스감귤": ["mandarin", "하우스"], "하우스귤": ["mandarin", "하우스"], "월동온주": ["mandarin", "비가림"], "월동": ["mandarin", "비가림"],
 };
@@ -275,8 +275,8 @@ function vols(id, b, u) { const f = k => volOk(id, ...shift(b.s, b.e, u, k)), ok
 function look(id, v, p, vol = false) {
   const box = boxOf(id, v), u = unitTxt(id, v) || box + "kg";
   if (p.u) {
-    const L = bk(id, v, p.u, vol && !v), i = L.findIndex(b => b.s === p.s), b = L[i];
-    if (b) return { box, u, a: b.s, b: b.e, p: b.p, py: b.py, pn: b.pn, prev: L[i - 1]?.p ?? null, ...vols(id, b, p.u), vprev: b.partial || !L[i - 1] ? null : vols(id, L[i - 1], p.u).v, partial: b.partial, nt: b.nt, hy: b.hy, hvy: b.hvy, carry: b.nt ? 0 : carried(id, v, b.s, b.e), w: L.slice(Math.max(0, i - 25), i + 1).map(x => x.p) };
+    const L = bk(id, v, p.u, vol && !v), i = L.findIndex(b => b.s === p.s), b = L[i], bf = nextTo(L[i - 1], b, p.u);
+    if (b) return { box, u, a: b.s, b: b.e, p: b.p, py: b.py, pn: b.pn, prev: bf?.p ?? null, ...vols(id, b, p.u), vprev: b.partial || !bf ? null : vols(id, bf, p.u).v, partial: b.partial, nt: b.nt, hy: b.hy, hvy: b.hvy, carry: b.nt ? 0 : carried(id, v, b.s, b.e), w: L.slice(Math.max(0, i - 25), i + 1).map(x => x.p) };
     // 가격표에 없는 품종은 물량만
     const e = Math.min(bucketEnd(p.s, p.u), lastDay()), q = e >= p.s ? volOf(id, v, p.s, e) : null;
     return q?.kg ? { box, u, a: p.s, b: e, p: null, v: q.full ? q.kg : null, days: q.full ? 0 : q.days, partial: e < bucketEnd(p.s, p.u) } : null;

@@ -949,7 +949,7 @@ function render(){
  $("varBar").innerHTML=`<button type="button" data-v="" aria-pressed="${!st.variety}">전체</button>`+vars.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===st.variety}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("");
  $("heroImg").src=VIMG(id,st.variety);renderGarak();syncFav();
  cur=buckets(id,st.variety,u,+st.span);
- const b=cur.at(-1),prev=cur.at(-2);
+ const b=cur.at(-1),prev=nextTo(cur.at(-2),b,u);
  $("heroName").textContent=name+(st.variety?` · ${vn(st.variety)}`:"")+(UC?` ${UC}`:"");
  if(!b){$("bigPrice").textContent="자료 없음";$("boxLine").textContent="";$("pricePills").innerHTML="";$("period").textContent="";$("volNum").textContent="–";$("volPills").innerHTML=""}
  else{
@@ -1492,11 +1492,11 @@ function renderVolume(){
  const u=st.vu,word={day:"일",week:"주",month:"달"}[u];volBs={};
  document.querySelectorAll("#vUnit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
  const ld=lastDay();$("volDate").textContent=isFinite(ld)?`${ds(ld)}까지 · 모든 등급과 무게 단위 합계`:"거래량";
- $("volList").innerHTML=FRUITS.map(([id,name])=>{const S=store[id]||!SUM?volSum(id,u):SUM.vol[id]?.[u],bs=S?.bs||[],b=bs.at(-1),prev=bs.at(-2);
+ $("volList").innerHTML=FRUITS.map(([id,name])=>{const S=store[id]||!SUM?volSum(id,u):SUM.vol[id]?.[u],bs=S?.bs||[],b=bs.at(-1),prev=nextTo(bs.at(-2),b,u);
   if(!b)return`<div class="card vcard"><div class="vtop"><img src="${IMG(id)}" alt=""><div class="t"><b>${name}</b><div class="eyebrow">거래 자료 없음</div></div></div></div>`;
   volBs[id]=bs;const byU=S.byU,lv=S.byV.map(([k,x])=>[vn(k),x,VIMG(id,k)]);
   return`<div class="card vcard"><a class="vtop" href="#fruit-${id}" style="color:inherit;text-decoration:none"><img src="${IMG(id)}" alt=""><span class="t"><b>${name}</b><span class="eyebrow" style="display:block">${esc(longLabel(b,u))}</span></span><span class="n"><b>${b.v==null?"–":fmt(b.v/1000,b.v<10000?1:0)}</b><small>${b.v!=null?"톤":b.vd?`${b.vd}일치만`:""}</small></span></a>
-   <div class="pills">${prev&&!b.partial&&(u==="day"||bucketStart(b.s-1,u)===prev.s)?pill(`전${word}`,pct(b.v,prev.v)):""}${pill("전년",pct(b.v,b.vy))}${pill("평년",pct(b.v,b.vn))}${b.hvy!=null?pill("추석 맞춤 전년",b.hvy):""}</div>
+   <div class="pills">${prev&&!b.partial?pill(`전${word}`,pct(b.v,prev.v)):""}${pill("전년",pct(b.v,b.vy))}${pill("평년",pct(b.v,b.vn))}${b.hvy!=null?pill("추석 맞춤 전년",b.hvy):""}</div>
    <div class="chart"><svg id="chV-${id}" role="img" aria-label="${name} 거래량 추이" style="height:150px"></svg><div class="tip" id="tipV-${id}"></div></div>
    <div class="legend" id="lgV-${id}" style="margin-top:0"></div>
    <div class="vsplit"><div><h4>무게 단위별</h4>${shareRows(byU,b.v??b.vk)}</div><div><h4>품종별</h4>${shareRows(lv,b.v??b.vk)}</div></div></div>`}).join("");
