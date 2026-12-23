@@ -139,10 +139,10 @@ def rows(text):
     return [l.split() for l in text.splitlines() if l.strip() and not l.lstrip().startswith('#')]
 
 
-# 결측 표시. 방재(AWS)는 -99.0 을 쓰고 -9.0 은 실제 기온으로 나옴 (2023-01-25 한파일 확인).
-# 종관(ASOS) 일자료는 -9.0 이 결측인지 아직 확인 전이라 우선 결측으로 둠 (다시 받기 쉬움: 한 달 1회 호출)
+# 결측 표시. 기온 항목은 종관·방재 모두 -99.0 이 결측이고 -9.0 은 실제 기온 (2023-01 한 달치로 확인:
+# 종관 최저기온 -9.0 18번, -8.9 14번, -9.1 13번). 강수·일조·습도의 -9.0 은 결측이지만 lo=0 으로 걸러짐.
 MISSING = {-99.0, -99.9, -999.0, -9999.0}
-MISSING_ASOS = MISSING | {-9.0}
+MISSING_ASOS = MISSING
 
 
 def num(s, lo=-80.0, hi=None, miss=MISSING):
@@ -516,6 +516,10 @@ def main():
         done['fix_neg9'] = {'stage': 'daily', 'asos': done.get('asos', []), 'aws': done.get('aws', [])}
         done['asos'], done['aws'] = [], []
         log('[보정] 영하 9도 아래 값이 빠졌던 문제: 받은 날을 모두 다시 받습니다')
+    if not a.probe and not done.get('fix_asos_m9'):
+        done['fix_asos_m9'] = True              # 종관 -9.0 도 실제 값으로 받기 위해 한 번 더 (약 150건)
+        done['asos'] = []
+        log('[보정] 종관 기온 -9.0 을 실제 값으로 저장하도록 종관 자료를 다시 받습니다')
 
     nets = ['asos', 'aws'] if a.network == 'all' else [a.network]
     for net in nets:
