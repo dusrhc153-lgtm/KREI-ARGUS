@@ -19,6 +19,7 @@ ctx.docs = Object.fromEntries(ctx.meta0.fruits.map(f => [f.id, JSON.parse(read(`
 
 const out = vm.runInContext(`{
   const R = (x, d) => x == null || !isFinite(x) ? null : +x.toFixed(d);
+  meta = meta0; // 덜 모인 날의 거래량을 빼는 기준(collected_at)
   for (const id in docs) setFruit(id, docs[id]);
   meta0.grades.map(g => {
     st.gsel = g; st.usel = {};
@@ -57,13 +58,13 @@ const sums = vm.runInContext(`{
     const cmp = {}, cmpv = {}, vol = {};
     for (const id in docs) {
       const mv = mainVar(id); cmp[id] = { v: mv }; cmpv[id] = {}; vol[id] = {};
-      for (const u of ["week", "month"]) { cmp[id][u] = cmpSum(id, mv, u).map(slim); cmpv[id][u] = cmpSum(id, "", u, true).map(slim); }
+      for (const u of ["day", "week", "month"]) { cmp[id][u] = cmpSum(id, mv, u).map(slim); cmpv[id][u] = cmpSum(id, "", u, true).map(slim); }
       for (const u of ["day", "week", "month"]) {
         const x = volSum(id, u), top = l => l.slice(0, 6).map(([k, v]) => [k, R(v, 1)]);
         vol[id][u] = x && { bs: x.bs.map(b => { const { p, py, pn, ...r } = slim(b); return r; }), byU: top(x.byU), byV: top(x.byV) };
       }
     }
-    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), cmp, cmpv, vol });
+    return JSON.stringify({ at: meta0.fetched_at, g, y: baseY(), days: cmpDays(), cmp, cmpv, vol });
   });
 }`, ctx, { filename: "build-sum.js" });
 sums.forEach((t, i) => writeFileSync(new URL(`data/price/_sum-${i}.json`, root), t));

@@ -281,7 +281,7 @@ function look(id, v, p, vol = false) {
     const e = Math.min(bucketEnd(p.s, p.u), lastDay()), q = e >= p.s ? volOf(id, v, p.s, e) : null;
     return q?.kg ? { box, u, a: p.s, b: e, p: null, v: q.full ? q.kg : null, days: q.full ? 0 : q.days, partial: e < bucketEnd(p.s, p.u) } : null;
   }
-  const f = k => { const [a, b] = p.back(k); return p.ok && !p.ok(k) ? null : dayAvg(id, v, a, b); }, g = k => { if (p.ok && !p.ok(k)) return null; const q = volOf(id, v, ...p.back(k)); return q.full ? q.kg : null; };
+  const f = k => { const [a, b] = p.back(k); return p.ok && !p.ok(k) ? null : dayAvg(id, v, a, b); }, g = k => { if (p.ok && !p.ok(k)) return null; const [a, e] = p.back(k), q = volOf(id, v, a, e - (p.span[1] - volEnd(p.span[1]))); return q.full ? q.kg : null; };
   const [a, b] = p.span, pr = dayAvg(id, v, a, b), q = volOf(id, v, a, b), five = [1, 2, 3, 4, 5];
   if (pr == null && !q.kg) return null;
   return { box, u, a, b, p: pr, py: f(1), pn: norm3(five.map(f)), prev: null, v: q.full ? q.kg : null, vy: g(1), vn: norm3(five.map(g)), partial: p.cut, days: q.kg && !q.full ? q.days : 0, carry: carried(id, v, a, b) };
@@ -301,7 +301,7 @@ const goPrice = (id, v, p) => {
   return { t: "시세 화면에서 보기", h: `index.html#fruit-${id}`, set: setOf(id, v, { unit: u, span: String(N.find(x => x >= n && x >= N[1]) || N[3]) }) };
 };
 // 물은 해를 비교 화면에서도 골라 두어 같은 기간으로 계산되게 함
-const goYears = (id, v, crop, vol, ys) => ({ t: "연도별 그래프로 보기", h: "index.html#compare", set: { ...setOf(id, v), yv: { f: id, fs: [id] }, yr: ys.length === 1 && ys[0] === cropY(lastDay(), crop ? cropM(id, v) : 1) ? { on: false } : { on: true, ys, n: true }, crop: !!crop, cmp: { m: vol ? "vy" : "pn", u: st.cmpU } } });
+const goYears = (id, v, crop, vol, ys) => ({ t: "연도별 그래프로 보기", h: "index.html#compare", set: { ...setOf(id, v), yv: { f: id, fs: [id] }, yr: ys.length === 1 && ys[0] === cropY(lastDay(), crop ? cropM(id, v) : 1) ? { on: false } : { on: true, ys, n: true }, crop: !!crop, cmp: { p: !vol, v: !!vol, b: vol ? "py" : "pn", u: st.cmpU, r: { k: "all" } } } });
 const P = (a, b) => a == null || b == null || !b ? { x: "–" } : { pct: pct(a, b) };
 
 function notesOf(id, v, r) {
@@ -350,7 +350,7 @@ function helpAnswer(q, o) {
   if (bare && /너는?\s*누구|넌\s*누구|이름이?\s*뭐|정체/.test(q)) return { p: "KREI ARGUS의 자료 찾기 도우미입니다. 이 사이트에 저장된 자료만 찾아 답하고, 외부 AI는 쓰지 않습니다.", ask: EX };
   if (bare && /도움|사용법|뭘\s*할|무엇을\s*할|할\s*수\s*있|뭐\s*물어|질문\s*예|어떤\s*질문/.test(q)) return { p: "품목이나 품종에 기간을 붙여 물어보세요. 일·주·월·순·연도·년산·명절, 등급(특·상·보통·하)과 무게(5kg 등)를 알아듣습니다. 거래량, 전년비·평년비, 최고가·최저가, 지역 기온과 강수량도 찾습니다.", ask: EX };
   if (/평년/.test(q) && ask.test(q) && !o.items.length) return { t: "평년", p: "지난 5년의 같은 기간 값 가운데 가장 높은 해와 가장 낮은 해를 뺀 평균입니다. 5년이 안 되면 있는 해의 평균이고, 3년이 안 되면 표시하지 않습니다.", go: [LINKS.about] };
-  if (/전년/.test(q) && ask.test(q) && !o.items.length) return { t: "전년", p: "일별은 1년 전 같은 때 앞뒤 3일 평균, 주별은 52주 전 같은 주, 월별은 1년 전 같은 달입니다. 진행 중인 기간은 같은 날 수만큼만 비교합니다. 설 무렵은 지난 설에 날짜를 맞춥니다.", go: [LINKS.about] };
+  if (/전년/.test(q) && ask.test(q) && !o.items.length) return { t: "전년", p: "일별은 1년 전 같은 때 앞뒤 3일 평균(거래량은 같은 요일 3주 평균), 주별은 52주 전 같은 주, 월별은 1년 전 같은 달입니다. 진행 중인 기간은 같은 날 수만큼만 비교합니다. 설 무렵은 지난 설에 날짜를 맞춥니다.", go: [LINKS.about] };
   if (/년산/.test(q) && ask.test(q) && !o.items.length && !o.years.length) return { t: "년산", p: `새로 딴 과일이 나오기 시작하는 달부터 이듬해 그 전달까지를 한 해로 묶은 것입니다. 시작 달은 ${IDS.map(id => `${NAME[id]} ${CROP[id].all}월`).join(", ")}이고, 후지·신고는 9월처럼 품종마다 다르기도 합니다.`, go: [LINKS.about] };
   if (/(자료|데이터|시세|업데이트|갱신|수집).*(언제|몇\s*시|며칠|최신|까지\s*(있|야))|언제.*(갱신|업데이트|수집)/.test(q) && !o.items.length && !o.years.length) return { t: "자료 상태", p: `가격과 거래량은 ${ymd(lastDay())}까지 있습니다. 마지막 수집은 ${(meta.collected_at || meta.fetched_at).replace("T", " ").slice(0, 16)}이고, 자료는 ${meta.fruits.map(f => f.first).sort()[0].slice(0, 4)}년부터입니다.`, go: [LINKS.about] };
   if (bare && (o.price || o.vol) && ask.test(q) && !o.move && !o.ext && !/얼마|어때/.test(q)) return { t: o.vol ? "거래량 기준" : "가격 기준", p: o.vol ? "모든 등급과 무게 단위를 합친 가락시장 경매 물량입니다." : "서울시농수산식품공사가 발표하는 등급별 평균가입니다. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다.", go: [LINKS.about] };
