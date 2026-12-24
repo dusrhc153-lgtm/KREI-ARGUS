@@ -1,8 +1,24 @@
 {
- "fetched_at": "2026-12-24T07:36+09:00",
+ "fetched_at": "2026-12-24T14:54+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "‘폭락 사과값’에 무주·장수 산지 ‘깊은 시름’",
+    "d": "",
+    "u": "http://www.nongupin.co.kr/news/articleView.html?idxno=209307",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5IRm5McnlCWnBpbEFlN3ZRcUx1aFkwY2V2WG81d2RBUnByejRDdzBNOXJBVGhTa0tlcWFSRTQ1R2FLTXBpR2NUVWhoek1RdDgtSU5RbDBqRjJPYW93NVZTRGZqNF9MYkhZNFl2WQ?oc=5",
+    "s": "농업인신문",
+    "at": "2026-12-24T10:51+09:00"
+   },
+   {
+    "t": "문경시, 사과 출하장려금 확대·유통시설 현대화로 3년 연속 수상",
+    "d": "",
+    "u": "https://www.news1.kr/local/daegu-gyeongbuk/6397661",
+    "n": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5oV00xODBPMXU5ZnpNWXJlRVVvbk1DUGN3ZWZlYXhNRG83eUx1NlJyRUtmMThxdGh3RjI0WV9aeDJ3ektNdDRxZkhPaFF0ZVZTdHlJWWxHUWxCdEswSUhr?oc=5",
+    "s": "뉴스1",
+    "at": "2026-12-24T10:32+09:00"
+   },
    {
     "t": "문경사과축제, 감홍사과 196톤 판매…23억6000만원 매출",
     "d": "",
@@ -44,6 +60,14 @@
     "at": "2026-12-23T15:16+09:00"
    },
    {
+    "t": "전풍림 영주시의원 \"사과 주산지 북상…사과연구센터 영주로 옮겨야\"",
+    "d": "",
+    "u": "https://www.agrinet.co.kr/news/articleView.html?idxno=409886",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE01VE1FS1B6bjF4aVNGa1o4ZXhWVFB0cnAtVHN0blk2RnZENWFfdkUySnJLMEpUWHgzckwzZkYxS0NoQXhndUxweXVBbXNlTmxCTjNaTzdWcUNyZEdPUWZwRG9RLWh6Q1RZSFM0Tw?oc=5",
+    "s": "한국농어민신문",
+    "at": "2026-12-23T15:14+09:00"
+   },
+   {
     "t": "충북 가을배추 25.4% 증가 전국 2위…사과 수확량은 감소",
     "d": "",
     "u": "https://www.dynews.co.kr/news/articleView.html?idxno=879856",
@@ -74,30 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE16cEtuMW5hZTgyS0QyRERiaE8xNkx6MjNmb2EtcjJQa3d3SVVnT1F0NnhJWGpNZ3BJYzliMWRhMWxNTnNYNVAzaVVLY1JlMEpwQW01UkRlbnFWOUtDV1Z3YQ?oc=5",
     "s": "뉴스토마토",
     "at": "2026-12-23T13:40+09:00"
-   },
-   {
-    "t": "사과‧배 '대풍' 공급량 넉넉...출하조절 중요",
-    "d": "",
-    "u": "https://www.kenews.co.kr/mobile/article.html?no=90376",
-    "n": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBSRGdoS0hzaWNTZU9NUnJndFpfSG1SVGNha1d3NHlJV2d4T1pOYnktTGJhVzFtN1F0RjdJYnlwTkkwNzFvSnc3MTFMdlRZZy0yZ2xrTTdpWlZqY1VNbVdNVTJ2SQ?oc=5",
-    "s": "한국농촌경제신문",
-    "at": "2026-12-23T12:00+09:00"
-   },
-   {
-    "t": "사과·배 생산량 4년 만에 70만톤 회복...가을배추·무 두 자릿수 증가",
-    "d": "",
-    "u": "https://www.newspim.com/news/view/20261223000360",
-    "n": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE8wQ2RueWFIX2FIRHpsdFZ4UUpVU281Qm8waEI2N0Z1TWRUbkItbGNLUjY1d004eEZJbWUxVkZfOHNMREZyMm50dEpZbWJNS0ZRUTF2dFhCVDBwOTll?oc=5",
-    "s": "뉴스핌",
-    "at": "2026-12-23T12:00+09:00"
-   },
-   {
-    "t": "사과·배 9.8% 더 수확⋯설 과일 공급에 숨통",
-    "d": "",
-    "u": "https://www.etoday.co.kr/news/view/2664368",
-    "n": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9XanVvVU5LaTV5SlJuN0VDVEk2bmw1LTNyRGRzcDRFYTczbkMwS0hfcnpVT2ZIVjk1WEltMTdHX3VfaUNUcmI2aXpVMVl1M3NBd1lIVw?oc=5",
-    "s": "이투데이",
-    "at": "2026-12-23T12:00+09:00"
    }
   ],
   "pear": [
@@ -216,6 +216,14 @@
     "at": "2026-12-23T13:08+09:00"
    },
    {
+    "t": "부여군, 포도(샤인머스켓) 대만 첫 수출",
+    "d": "",
+    "u": "https://www.echeongyang.co.kr/news/view.php?idx=44565",
+    "n": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9QQS0zdmtGZS1LQ0VCZnFaLWhMVWllRkdaQkRiQldRY0dxWVpDRC0zWlptTWZWZUdPZWFjVy1UdHdqcjhZYW1YbVQ0Mk1PaTNmQ2RxX2pmQndQRThrMklEN0lqOA?oc=5",
+    "s": "뉴스청양",
+    "at": "2026-12-22T21:46+09:00"
+   },
+   {
     "t": "배추·샤인머스캣값 떨어지자 운송비·포장비 지원…가락시장 도매법인 20억원 풀었다",
     "d": "",
     "u": "https://biz.heraldcorp.com/article/10977313",
@@ -286,14 +294,6 @@
     "n": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5BZUZVX1FMSGRBYXp6NGl0WVJBTEJYVmM5VE1ETzRzT09KMl9MNTVzSmgtdlR1NTg5VENzdVZ2cUFQREp1MzlCVzFDYXloc0ptTm96R3lhaUg4Q3FrNVpNRmszWVFPZw?oc=5",
     "s": "푸드투데이",
     "at": "2026-12-18T17:08+09:00"
-   },
-   {
-    "t": "K-푸드 수풀 신기록... 라면·포도 수출 급증, 전체 증가율은 6.1%",
-    "d": "",
-    "u": "https://www.newskr.kr/news/articleView.html?idxno=109024",
-    "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFByOW1TS21XNXpxanBMZXhCNTI4c25fOEtLd3BuRDdFS19PRHpKc2JGX0pUalgxazRrcG5HdzdRazFSeEFucDBXdm5QWngtTng3eEM4VlVVMmFzZlB5bkZWZHhvU1VZdDjSAWpBVV95cUxQZGQyb0NET21CX2s3YXZocTBNMDYwM1BSSEZTWV9PNEd0dWVZS09YZEZUVEI4UUc4cWh2Q2VwN1I0V2lSbzlDQmJSS1hTakYtQmhPci1DZjJjUVZmVHBsRWkycHJKamV6dWFB?oc=5",
-    "s": "센트럴경제",
-    "at": "2026-12-18T10:33+09:00"
    }
   ],
   "peach": [
@@ -371,6 +371,14 @@
    }
   ],
   "mandarin": [
+   {
+    "t": "[12. 24] “마트가면 꼭 담으세요” 딸기 · 감귤 풍년, 가격도 착해졌다",
+    "d": "",
+    "u": "https://www.ledesk.co.kr/view.php?uid=17021",
+    "n": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBKZnJzX2hwcFNpNXRCRUt3clJMam9HRUFodFdOMHkxR240U0xyWFdvTFZsZ2lQWkRab1NQdHEzbVVRMEpEdWVadFNqTC1ObzFmbEtlOHBR?oc=5",
+    "s": "르데스크",
+    "at": "2026-12-24T12:14+09:00"
+   },
    {
     "t": "2026년 사과·배 생산량 9.8% 증가...감귤 저품위품 시장격리 추진",
     "d": "",
@@ -458,14 +466,6 @@
     "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE43SDFPeVNsNUUwLUdmNzJhaDgwNVdhZDliWlJsYy02TGlPRFAzZF83OGZxbHRvYWtsdmxIc2pJVG9qYWkyRTJiMzJhMG11VDQ5Nzk5SFdIaGxzVG5sM0MyVW9lbzZfRV9rMmtUYVFR?oc=5",
     "s": "한국영농신문",
     "at": "2026-12-19T23:03+09:00"
-   },
-   {
-    "t": "우박 이어 비까지...감귤 껍질 들뜨는 '부피과' 비상",
-    "d": "",
-    "u": "https://www.ytn.co.kr/_ln/0115_202612190225167003",
-    "n": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBCbGpfcXItXzZVR08zOHRYSXhMN2s2c04yMzdmcnc3WTRxS0dLSnBPWXZHX25sWDZ0WkNweXVPM0ZWYWUwUGxCQUgwRlU3ejczMldmSjlYTTgwNDE1S2c?oc=5",
-    "s": "YTN",
-    "at": "2026-12-19T02:25+09:00"
    }
   ],
   "sweetpers": [
