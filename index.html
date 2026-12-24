@@ -1312,14 +1312,15 @@ function samePick(el,ys,r,draw){const Y=st.sy,av=ys.filter(y=>y!==r),sfx=sfxOf()
  return on}
 /* 여러 품목·품종을 한 해(또는 년산)에 겹친 값. items: [{id,v,name,c,dash,box,sm}], m: p 가격·v 거래량, idx: 가격 대신 평년=100 지수, w: 고른 기간, sy: 동기 비교할 해들
    시작 달이 다르면 가장 이른 것에 맞춰 날짜대로 놓음 */
-function mixOf(items,r,u,m,w,idx=false,sy=[]){
- const s0=Math.min(...items.map(q=>q.sm)),base=yrStart(r,0,u,s0),step=u==="week"?7:1;
+function mixOf(items,r,u,m,w,idx=false,sy=[],s0=Math.min(...items.map(q=>q.sm))){
+ const base=yrStart(r,0,u,s0),step=u==="week"?7:1;
  const lines=[r,...sy].flatMap((y,j)=>items.map(q=>{const off=u==="month"?q.sm-s0:(yrStart(r,0,u,q.sm)-base)/step,n=idx?new Map(normLine(q.id,q.v,u,r,m,q.sm,w)):null,k0=m==="p"?q.box:1/1000;
-  return{...q,...(sy.length?{name:`${q.name} ${y}년${sfxOf()}`}:{}),...(j?{y,dash:SDASH[(j-1)%SDASH.length]}:{}),nm:q.name,w:j?1.7:2.4,off,pts:yearLine(q.id,q.v,u,y,m,q.sm,r,w).filter(([k])=>!n||n.get(k)).map(([k,x])=>[k+off,n?x/n.get(k)*100:x*k0])}}));
+  return{...q,...(sy.length?{name:`${q.name} ${y}년${sfxOf()}`}:{}),...(j?{y,dash:SDASH[(j-1)%SDASH.length]}:{}),nm:q.name,w:j?1.7:q.vo?3.2:2.4,off,pts:yearLine(q.id,q.v,u,y,m,q.sm,r,w).filter(([k])=>!n||n.get(k)).map(([k,x])=>[k+off,n?x/n.get(k)*100:x*k0])}}));
  const ks=[...new Set(lines.flatMap(q=>q.pts.map(p=>p[0])))].sort((a,b)=>a-b),maps=lines.map(q=>new Map(q.pts));
  return{m,lines,lo:ks[0]??0,hi:ks.at(-1)??0,at:k=>u==="month"?yrStart(r,k,"month",s0):base+step*k,rows:ks.map(k=>[k,maps.map(q=>q.get(k))]),r,s0,u,w,sy}}
 // 켜 둔 것(가격·거래량)마다 하나씩 만들고, 두 그래프의 날짜 축을 맞춤
-function mixAll(items,r,u,w,idx,sy=[]){const M={};for(const m of MS())M[m]=mixOf(items,r,u,m,w,m==="p"&&idx,sy);
+// vo가 있는 것(품종별의 '전체')은 거래량에만 넣음
+function mixAll(items,r,u,w,idx,sy=[]){const M={},s0=Math.min(...items.map(q=>q.sm));for(const m of MS())M[m]=mixOf(m==="p"?items.filter(q=>!q.vo):items,r,u,m,w,m==="p"&&idx,sy,s0);
  const has=Object.values(M).filter(S=>S.rows.length),x=w?yrIdx(r,u,Math.min(...items.map(q=>q.sm)),w):[Math.min(...has.map(S=>S.lo)),Math.max(...has.map(S=>S.hi))];
  for(const S of Object.values(M))[S.lo,S.hi]=isFinite(x[0])?x:[0,1];return M}
 // 평균에 거래 없는 날의 마지막 값이 들어 있으면 며칠인지 적음
@@ -1333,11 +1334,12 @@ const mixSum=(S,head)=>{const isP=S.m==="p";return`<thead><tr><th>${head}</th><t
 const mixTbl=(S,head)=>`<thead><tr><th>${esc(head)}</th>${S.lines.map(q=>`<th>${esc(q.name)}</th>`).join("")}</tr></thead><tbody>${S.rows.map(([k,c])=>`<tr><td>${slotName(S.u,S.at(k))}</td>${c.map(x=>`<td>${fmt(x,S.m==="p"?0:1)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 // 그래프·요약 표·기간별 표를 켜 둔 것마다 그림. K: 그래프 이름(F·C), P: 표 이름(fc·vc)
 function putMix(M,K,P,head,ut,idx){for(const m of Object.keys(M)){const S=M[m];
-  $("cap"+K+m).textContent=m==="p"?`${idx?"평년=100":ut}${GMODE()?" · "+st.gsel:""}`:[`${{day:"하루",week:"한 주",month:"한 달"}[S.u]} 거래량(톤) · 모든 등급과 무게 합계`,missTxt(S.lines.filter(q=>!q.pts.length).map(q=>q.name)),partNote(yrSpan(S.r,S.s0,S.w)(S.r)[1])].filter(Boolean).join(" · ");
-  $(P+"Sum"+m).innerHTML=mixSum(S,head+(m==="p"?` (${ut})`:""));$(P+"Tbl"+m).innerHTML=mixTbl(S,m==="p"?idx?"평년=100":ut:"톤")}
+  $("cap"+K+m).textContent=m==="p"?[S.lines.length?`${idx?"평년=100":ut}${GMODE()?" · "+st.gsel:""}`:"'전체'는 거래량만 나옵니다. 품종을 고르면 가격이 나옵니다",mixLg(M)==="v"?missTxt(S.lines.filter(q=>!q.pts.length).map(q=>q.name)):""].filter(Boolean).join(" · "):[`${{day:"하루",week:"한 주",month:"한 달"}[S.u]} 거래량(톤) · 모든 등급과 무게 합계`,missTxt(S.lines.filter(q=>!q.pts.length).map(q=>q.name)),partNote(yrSpan(S.r,S.s0,S.w)(S.r)[1])].filter(Boolean).join(" · ");
+  $(P+"Sum"+m).innerHTML=S.lines.length?mixSum(S,head+(m==="p"?` (${ut})`:"")):"";$(P+"Tbl"+m).innerHTML=!S.lines.length?"":mixTbl(S,m==="p"?idx?"평년=100":ut:"톤")}
  drawMix(M,K,idx);for(const m of Object.keys(M))playInView($("ch"+K+m))}
-function drawMix(M,K,idx){const ms=Object.keys(M);for(const m of ms){const {u,lines,lo,hi,at,sy}=M[m];
- drawOver({svg:"ch"+K+m,tip:"tip"+K+m,lg:m===ms[0]?"lg"+K:null,x:[lo,hi],gap:{day:10,week:3,month:1}[u],snap:u==="day",zero:m==="v",legend:lines,lines:lines.slice().reverse(),val:x=>m==="v"?fmt(x,1)+"톤":idx?fmt(x):fmt(x)+"원",
+const mixLg=M=>M.v&&(!M.p||M.v.lines.length>M.p.lines.length)?"v":Object.keys(M)[0]; // 범례는 선이 더 많은 쪽 기준
+function drawMix(M,K,idx){const ms=Object.keys(M),lg=mixLg(M);for(const m of ms){const {u,lines,lo,hi,at,sy}=M[m];
+ drawOver({svg:"ch"+K+m,tip:"tip"+K+m,lg:m===lg?"lg"+K:null,x:[lo,hi],gap:{day:10,week:3,month:1}[u],snap:u==="day",zero:m==="v",legend:lines,lines:lines.slice().reverse(),val:x=>m==="v"?fmt(x,1)+"톤":idx?fmt(x):fmt(x)+"원",
   title:k=>sy.length?u==="day"?md(ds(at(k))):slotName(u,at(k)):`${ds(at(k)).slice(0,4)}년 ${slotName(u,at(k))}`,ticks:pw=>axTicks(u,at,lo,hi,pw)})}}
 const mixCsv=(M,ut,idx)=>joinRows(Object.values(M).map(S=>[S.lines.map(q=>`${q.name} ${S.m==="p"?`가격(${idx?"평년=100":ut})`:"거래량(톤)"}`),S.rows,S.m==="p"&&!idx?Math.round:r1]));
 const mixWhen=(M,r)=>{const S=Object.values(M)[0];return(S.w||S.sy.length?spanTxt(yrSpan(r,S.s0,S.w)(r)):`${r}년${sfxOf()}`)+(S.sy.length?` · ${S.sy.map(y=>`${y}년${sfxOf()}`).join("·")}의 같은 월·일과 비교`:"")};
@@ -1388,26 +1390,29 @@ function renderVar(){
  drawCbar();const C=st.vc,u=st.cmp.u;if(!IDS.includes(C.f))C.f=IDS[0];
  if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
  const id=C.f,name=FRUITS.find(f=>f[0]===id)[1],sfx=sfxOf(),vars=varsOf(id).sort((a,b)=>VCSKIP.includes(a)-VCSKIP.includes(b));
- let vs=vars.filter(v=>C.v[id]?.includes(v));if(!vs.length)vs=vars.slice(0,3);
+ // '전체'(all)는 모든 품종을 합친 거래량. 공사 값이 아닌 전체 가격은 그리지 않으므로 가격만 볼 때는 뺌
+ const sv=C.v[id],all=st.cmp.v&&(sv?.length?sv.includes(""):true);
+ let vs=vars.filter(v=>sv?.includes(v));if(!vs.length&&!(all&&sv?.length))vs=vars.slice(0,3);
  const col=v=>{const k=vars.indexOf(v);return{c:YCOL[k%8],dash:k>7?["7 3","2 3","9 3 2 3"][(k>>3)-1]||"4 2":""}};
  $("vcFruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
  const show=vcAll?vars:vars.filter((v,i)=>i<8||vs.includes(v)); // 품종이 많으면 물량이 많은 8개와 고른 것만 먼저
- $("vcVar").innerHTML=show.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("")+(vars.length>8?`<button type="button" data-more aria-expanded="${vcAll}">${vcAll?"접기":`더 보기 ${vars.length-show.length}개`}</button>`:"");
+ $("vcVar").innerHTML=(st.cmp.v?`<button type="button" data-v="" aria-pressed="${all}" style="--c:var(--ink)"><img src="${IMG(id)}" alt="">전체 <small>거래량</small></button>`:"")+show.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("")+(vars.length>8?`<button type="button" data-more aria-expanded="${vcAll}">${vcAll?"접기":`더 보기 ${vars.length-show.length}개`}</button>`:"");
  // 고른 품종이 모두 거래된 무게 단위만. 모두 같은 단위면 상자 가격, 섞이면 1kg 가격
  const us=vs.map(v=>unitTxt(id,v)),same=us.every(x=>x===us[0]),common=unitsOf(id).map(t=>t.u).filter(x=>vs.every(v=>unitsWith(id,v).some(t=>t.u===x)));
- const box=same?boxOf(id,vs[0]):1,ut=same?us[0]||box+"kg":"kg";
- $("vcUnit").hidden=!st.cmp.p||!common.length||same&&common.length<2;$("vcUnit").innerHTML=common.map(x=>`<button type="button" data-u="${esc(x)}" aria-pressed="${same&&x===us[0]}">${esc(x)}</button>`).join("");
+ const box=same&&vs.length?boxOf(id,vs[0]):1,ut=same&&vs.length?us[0]||box+"kg":"kg";
+ $("vcUnit").hidden=!st.cmp.p||!vs.length||!common.length||same&&common.length<2;$("vcUnit").innerHTML=common.map(x=>`<button type="button" data-u="${esc(x)}" aria-pressed="${same&&x===us[0]}">${esc(x)}</button>`).join("");
  $("vcGrade").hidden=!GMODE()||!st.cmp.p;$("vcGrade").innerHTML=GMODE()?meta.grades.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${esc(g)}</button>`).join(""):"";
  $("vcCrop").checked=st.crop;
+ if(all)vs=["",...vs];
  const sms=vs.map(v=>cropOf(id,v)),ys=[...new Set(vs.flatMap((v,i)=>yearsWith(id,v,sms[i])))].sort((a,b)=>b-a),r=ys.includes(C.y)?C.y:ys[0];
  $("vcYear").innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===r}">${y}년${sfx}</button>`).join("");
  vcS=null;$("vcCsv").disabled=!r;$("vcNote").textContent="";
  if(!r){$("vcWhen").textContent="거래 자료가 없습니다";mixClear("C","vc");return}
- if(st.crop){const g={};vs.forEach((v,i)=>(g[sms[i]]??=[]).push(vn(v)));
+ if(st.crop){const g={};vs.forEach((v,i)=>(g[sms[i]]??=[]).push(v?vn(v):"전체"));
   $("vcNote").textContent=sms.every(m=>m===1)?`${name}는 한 해 안에 출하가 끝나 년산과 연도가 같습니다.`:`${r}년산: `+Object.entries(g).map(([m,n])=>`${n.join("·")} ${cropSpan(r,+m)}`).join(", ")+" 출하분"}
  const sy=samePick("vcSame",ys,r,renderVar),w=winSet("vcBar",r,Math.min(...sms));
  if(w&&w.a>lastDay()){$("vcWhen").textContent=`${spanTxt([w.a,w.b])} · 아직 오지 않은 기간입니다`;$("vcCsv").disabled=true;mixClear("C","vc");return}
- vcS={name,ut,r,u,M:mixAll(vs.map((v,i)=>({id,v,name:vn(v),...col(v),box,sm:sms[i]})),r,u,w,false,sy)};
+ vcS={name,ut,r,u,M:mixAll(vs.map((v,i)=>({id,v,name:v?vn(v):"전체",...(v?col(v):{c:"var(--ink)",dash:"",vo:true}),box,sm:sms[i]})),r,u,w,false,sy)};
  $("vcWhen").textContent=`${name} · ${mixWhen(vcS.M,r)} · ${UW[u]}`;
  putMix(vcS.M,"C","vc","품종","원/"+ut,false);
 }
@@ -1415,7 +1420,7 @@ function drawVar(){if(vcS)drawMix(vcS.M,"C",false)}
 {const on=(i,f)=>{$(i).onclick=e=>{const b=e.target.closest("button");if(b&&f(b)!==false){save();renderVar()}}};
  const cur=()=>[...$("vcVar").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);
  $("vcFruit").onclick=e=>{const b=e.target.closest("button");if(b){st.vc.f=b.dataset.f;save();route()}};
- on("vcVar",b=>{if("more" in b.dataset){vcAll=!vcAll;return}const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}st.vc.v[st.vc.f]=c.includes(v)?c.filter(x=>x!==v):[...c,v]});
+ on("vcVar",b=>{if("more" in b.dataset){vcAll=!vcAll;return}const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}const n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(!st.cmp.v&&(st.vc.v[st.vc.f]??[""]).includes(""))n.unshift("");st.vc.v[st.vc.f]=n});
  on("vcUnit",b=>{for(const v of cur())setUnit(st.vc.f,v,b.dataset.u)});
  on("vcGrade",b=>{st.gsel=b.dataset.g});on("vcYear",b=>{st.vc.y=+b.dataset.y});
  $("vcCrop").onchange=e=>{st.crop=e.target.checked;save();renderVar()};
