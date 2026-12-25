@@ -1,8 +1,16 @@
 {
- "fetched_at": "2026-12-25T14:57+09:00",
+ "fetched_at": "2026-12-26T07:35+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "\"구제역은 공공기관서, 피해는 농가 몫\" 사과·보상 촉구",
+    "d": "",
+    "u": "https://www.newsis.com/view/NISX20261225_0003924102",
+    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1IVXhvTVhSWm0xalduclM5ellCMTNKZzRJSVRUcWxsTE9zS1ZlU3gxeTMzWEpCemFMRU5CbmdMeVBXTVNQaElvTHFSZHRpblJhQ1RSbXFvNjczSkN5VVlyONIBeEFVX3lxTE1oMlVkT0Y0d2QyYjNxNmFFam5OODBGQTNNam1GTHVyX2VJY3JBMW9mNjJUb3F6MDVhc0Vfd09vVHF2X0dCRjR6bVRIS0Z0TTEyb0FQUTJORGVXaWJPUDhJWlptSzB5ZlRoMHFrdDRFVkhGTVRrWm1JRg?oc=5",
+    "s": "뉴시스",
+    "at": "2026-12-25T18:44+09:00"
+   },
    {
     "t": "사과·배 생산량 전년比 9.8% 증가…과일 수급 여건 양호",
     "d": "",
@@ -10,6 +18,14 @@
     "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9HQ3BiY0dUV0tIcko5Ym9CajBLeEVUNk90aVVYNmFhS0xuWk4xMmRFWl9nb056VmM4aUlpUTY0a2tycUtQUENxMkd5TTdTNjRyMThQVFV0TmdOOWhCbnI0SWRFbGZ6QzQ?oc=5",
     "s": "한국식품의약신문",
     "at": "2026-12-24T15:13+09:00"
+   },
+   {
+    "t": "문경사과축제, 감홍사과 196.7톤 판매…23억 6000만원 실적",
+    "d": "",
+    "u": "https://www.nspna.com/news/?mode=view&newsid=842276",
+    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE12NXpEOENKbXhubVNUVFVuNGJRTFIzVGdJQTJhcDh4YmlEVmpXMDdvVW1uXzdwR256Y0dadTlRem5UZE55d0pULTU5cERWWkN0c2thbDdseS1MRTJOSTdQRg?oc=5",
+    "s": "NSP통신",
+    "at": "2026-12-24T14:17+09:00"
    },
    {
     "t": "‘폭락 사과값’에 무주·장수 산지 ‘깊은 시름’",
@@ -26,14 +42,6 @@
     "n": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5oV00xODBPMXU5ZnpNWXJlRVVvbk1DUGN3ZWZlYXhNRG83eUx1NlJyRUtmMThxdGh3RjI0WV9aeDJ3ektNdDRxZkhPaFF0ZVZTdHlJWWxHUWxCdEswSUhr?oc=5",
     "s": "뉴스1",
     "at": "2026-12-24T10:32+09:00"
-   },
-   {
-    "t": "문경사과축제, 감홍사과 196톤 판매…23억6000만원 매출",
-    "d": "",
-    "u": "https://mbiz.heraldcorp.com/article/10979109",
-    "n": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5BNm5aVWdVX2NRVEVXdnJUeVJuMUJJRGp5cEdhRDNvVWlHeEw1WHNoS2xxbU1VLUo5MXBxQm11cktJUWtMdG1renJoWmRRajZqcC1LNkcwSQ?oc=5",
-    "s": "헤럴드경제",
-    "at": "2026-12-24T05:23+09:00"
    },
    {
     "t": "문경사과축제 기간 16일로 확대…판매량 전년보다 39톤 증가",
@@ -90,14 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE16cEtuMW5hZTgyS0QyRERiaE8xNkx6MjNmb2EtcjJQa3d3SVVnT1F0NnhJWGpNZ3BJYzliMWRhMWxNTnNYNVAzaVVLY1JlMEpwQW01UkRlbnFWOUtDV1Z3YQ?oc=5",
     "s": "뉴스토마토",
     "at": "2026-12-23T13:40+09:00"
-   },
-   {
-    "t": "사과‧배 '대풍' 공급량 넉넉...출하조절 중요",
-    "d": "",
-    "u": "https://www.kenews.co.kr/news/article.html?no=90376",
-    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1jSWJtUGk5dVRXbGRGemV0Ti1zSXZVdDdON19DWFhpZ3Iza2V3ZWIzZm5GaGlsVjhLTExnUWRBc2lsc2hOOEJydEo5WUdyanI3YlJTdHRHSzI0MmpYSllzcg?oc=5",
-    "s": "한국농촌경제신문",
-    "at": "2026-12-23T12:00+09:00"
    }
   ],
   "pear": [
@@ -372,6 +372,14 @@
   ],
   "mandarin": [
    {
+    "t": "맥류 파종 지연·일조 부족·감귤 피해…농식품부, 품목별 긴급 지원",
+    "d": "",
+    "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=73179",
+    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1KekllRVVUN0lsYkRqY2JmSUFjNDVfZTlqT2xqZF9DajBpS1Z2c2RiamJnMmUyeUcwMm5JYTdVd0UzNHdHWEt2SmZLTnpxZG53b01IY1c5c25Ub3p5LUtiQ1BNX0tUa3NuY3d3dWd3?oc=5",
+    "s": "한국영농신문",
+    "at": "2026-12-25T21:06+09:00"
+   },
+   {
     "t": "[12. 24] “마트가면 꼭 담으세요” 딸기 · 감귤 풍년, 가격도 착해졌다",
     "d": "",
     "u": "https://www.ledesk.co.kr/view.php?uid=17021",
@@ -412,14 +420,6 @@
     "at": "2026-12-23T06:42+09:00"
    },
    {
-    "t": "글로벌 미끄럼 방지 감귤 착즙기 시장 전망: 인체공학적 효용과 전자상거래가 수요 뒷받침 - 뉴스 및 통계",
-    "d": "",
-    "u": "https://www.indexbox.io/ko/blog/non-slip-citrus-juicer-market-demand-advances-toward-2035-as-online-demonstration-supports-feature-led-buying/",
-    "n": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPNDVlYXRSQzNqdDhFcUY5bTAwcC1YZVBZU0xuOGtINTJuNXlqdTFSb1kyNXlGYjJ2QWJuVDNXeUc5Qlk3X3VYTDlRX3Q1N2t6OGROUmVSMzhkMnFJMkdWc21jcWRULW5Ucm9DTnlZYTQ2R0dfQlVLTTVKcVkxVEpza1E0MG1VaWJ4Y25Jc255SE1FRS1Pc0VjSUMyclVFR0s1amxNVDd0d2haSXJ0d1RqTGhpb0dlc09oZ3VOZ2dyMzNFWEVjcXI2bXFUNkh3bUxnUEc5Z3Nzd3JRUQ?oc=5",
-    "s": "IndexBox",
-    "at": "2026-12-23T02:56+09:00"
-   },
-   {
     "t": "우박 맞은 서귀포 감귤 시장격리…피해 농가에 생육 회복 약제 지원",
     "d": "",
     "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=73010",
@@ -452,20 +452,20 @@
     "at": "2026-12-22T14:26+09:00"
    },
    {
+    "t": "장수군농민회, 제주감귤 직거래 판매행사 '성료'",
+    "d": "",
+    "u": "http://www.jeollailbo.com/news/articleViewAmp.html?idxno=820513",
+    "n": "https://news.google.com/rss/articles/CBMicEFVX3lxTE41N2d3OWM4OW0xRWc5TlZablN3dHJQYXZMdkF3b19OVkNEdXNiS0dYVnc0YW9DNTd6NkI2cGhnTlJORy1VOUlFT2NjMkF1NXdtSld4LVVPb1dCdVByYjJuendWTmhPTTU5SDdtVndvd07SAXBBVV95cUxONTdndzljODltMUVnOU5WWm5Td3RyUGF2THZBd29fTlZDRHVzYktHWFZ3NGFvQzU3ejZCNnBoZ05STkctVTlJRU9jYzJBdTV3bUpXeC1VT29XQnVQcmIybnp3Vk5oT001OUg3bVZ3b3dO?oc=5",
+    "s": "전라일보",
+    "at": "2026-12-22T09:43+09:00"
+   },
+   {
     "t": "'우박 피해' 여파 노지감귤 출하량·가격 동반 하락 이중고",
     "d": "",
     "u": "http://www.ihalla.com/article.php?aid=1797843596794228010",
     "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5PRGR4LVhVZ0FGWUV4amkyV1JldGJsNFZTSERnRGRhMTNhaDY5Yl9IZzNCdGpGZTQ1a2ZDTGFYdms5ZFpfV3I5SFhQdGZxYXVBM29qRGlPVXkyTC01VzVUUDRFY3h3Qkxo?oc=5",
     "s": "한라일보",
     "at": "2026-12-21T17:59+09:00"
-   },
-   {
-    "t": "2년 만에 물량 3배 ‘이유 있네’…제주남원농협 감귤수출 ’쑥쑥'",
-    "d": "",
-    "u": "https://www.nongmin.com/article/20261221500249",
-    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9icVA1REZ6SFJsQW5SZWZTcVdZUlViZXlKcm5sRVQwd1pyUW5oY05udXI3Y2Y3eG5qdEUyNmRKYTktRmVXamtFRV90bGdHc3hmYXlIcDZmYjdGQQ?oc=5",
-    "s": "농민신문",
-    "at": "2026-12-21T14:37+09:00"
    }
   ],
   "sweetpers": [
