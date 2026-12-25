@@ -91,7 +91,7 @@ def sun(d):
 
 def standard_prices(obs, vol, okv, recent):
     """공사 표준가격: 해당 품목의 직전 5개년 같은 달·같은 순의 물량 가중 평균가격.
-    품종·포장 단위·등급마다 (품종 ''는 모든 품종). 가중치는 그날 그 품종·단위의 전체 반입량(모든 등급).
+    품종·포장 단위·등급마다 (품종 ''는 모든 품종). 가중치는 그날 그 품목의 전체 반입량(그 품종·단위 거래가 있는 날만).
     5개년 모두 값이 있고, 반입량을 아는 날이 80% 이상일 때만 냅니다.
     돌려주는 모양: {단위: {등급: {품종: {"YYYY-MM-순": 원/상자}}}}"""
     today = dt.datetime.now(KST).date()
@@ -107,6 +107,8 @@ def standard_prices(obs, vol, okv, recent):
             w = vol.get(d, {}).get((v, u), 0) if ok else None  # 0: 거래 없음, None: 모름
             if w == 0:
                 continue
+            if w:  # 가중치는 그날 그 품목 전체 반입량: 품종·단위 반입량보다 공사 값에 더 가깝게 맞음 (포도 샤인 2kg 12월 하순 ±0.6%)
+                w = sum(vol.get(d, {}).values())
             for vv in (v, ""):
                 pool.setdefault((u, g, vv), {}).setdefault((d[5:7], sun(d)), {}).setdefault(int(d[:4]), []).append((p, w))
     out = {}
