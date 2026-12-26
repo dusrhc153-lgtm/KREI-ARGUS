@@ -83,6 +83,10 @@ def over_cap():
 NOTES = []          # 상태에 남길 안내 (예: 활용신청 안 된 API)
 
 
+class LimitReached(Exception):
+    """기상청 '일일 최대 호출 건수 제한'. 잘못이 아니라 한도이므로 멈추고 다음 실행에서 이어 받음."""
+
+
 class KmaDenied(Exception):
     """API허브가 거부 (인증키 오류·활용신청 안 됨). 메시지에 이유가 들어 있음."""
 
@@ -117,6 +121,8 @@ def kma(endpoint, params, tries=4):
                     msg = json.loads(text).get('result', {}).get('message', text[:100])
                 except ValueError:
                     msg = '인증키가 틀렸거나 이 API 활용신청이 아직 승인되지 않았습니다'
+                if '최대 호출' in str(msg):
+                    raise LimitReached(str(msg))
                 raise SystemExit(f'{endpoint}: 기상청 API허브 오류 - {msg}')
             return text
         except urllib.error.HTTPError as e:  # 오류 본문에 이유가 옴 (키 오류, 미신청 API, 호출 한도)
@@ -128,6 +134,8 @@ def kma(endpoint, params, tries=4):
                 pass
             body = ' '.join(str(body).split())[:160].replace(key, '***')
             last = f'HTTP {e.code} {body}'
+            if e.code in (401, 403) and '최대 호출' in body:
+                raise LimitReached(body)
             if e.code in (401, 403):
                 raise KmaDenied(f'HTTP {e.code} - {body or "인증키가 틀렸거나 이 API 활용신청이 안 되어 있습니다"}')
         except Exception as e:  # 오류 메시지에 키가 든 URL 이 섞일 수 있어 이유만 남김
@@ -708,6 +716,9 @@ if __name__ == '__main__':
         sys.exit(0)
     try:
         main()
+    except LimitReached as e:
+        log(f'기상청 하루 호출 한도에 닿아 멈춥니다 (받은 만큼은 저장됨, 다음 실행에서 이어 받음): {e}')
+        record(True, '기상청 하루 호출 한도에 닿아 멈춤 · 다음 실행에서 이어 받음', enabled=True)
     except SystemExit as e:
         if e.code not in (None, 0):
             log(str(e.code))
