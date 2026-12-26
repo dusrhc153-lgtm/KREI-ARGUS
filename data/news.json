@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-26T07:35+09:00",
+ "fetched_at": "2026-12-26T14:46+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
@@ -102,6 +102,14 @@
   ],
   "pear": [
    {
+    "t": "올해 경남 사과·배 생산↑…배추·무·콩↓",
+    "d": "",
+    "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE45ZXB4TkZVV0dpa0IyUVZKY2JRMk1BLUd4ZUJGX1Uxc1VlT3lIU21aSTdRWlRIeEV6aEVaeVFtcUtMb2FOcndFdEdZUThXYm95SGwtLVFaNlQzY0U?oc=5",
+    "n": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE45ZXB4TkZVV0dpa0IyUVZKY2JRMk1BLUd4ZUJGX1Uxc1VlT3lIU21aSTdRWlRIeEV6aEVaeVFtcUtMb2FOcndFdEdZUThXYm95SGwtLVFaNlQzY0U?oc=5",
+    "s": "KBS 뉴스",
+    "at": "2026-12-25T10:39+09:00"
+   },
+   {
     "t": "사과·배 생산량 전년比 9.8% 증가…과일 수급 여건 양호",
     "d": "",
     "u": "https://www.kfmn.co.kr/news/articleView.html?idxno=45685",
@@ -188,14 +196,6 @@
     "n": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QVlMySGp1S3F3eDI0WWYxbFlXNHpXTHpxb1N5QU1BZzM1WUxyd3A3UXlaWDZUWmhFVl9POFpnYlRRWGtSMVBKVXdHRUNOWmNwU0E?oc=5",
     "s": "매일경제 마켓",
     "at": "2026-12-23T12:00+09:00"
-   },
-   {
-    "t": "신고배 과당 농도 예측 참고자료.",
-    "d": "",
-    "u": "https://www.etnews.com/tools/image_popup.html?v=bjQ5VkNYY2dLZTZMZFBUbmNzandvWmpGcjBTK1pHYm1CUVRXR0pTMldlYVZkdE5JeGJVUFVVNURJN04rbmhKTXR3bThUNHFiVkdUUTR0WjBHSmFBamNWdEJzTC9wSnNoZk9HS3RCdzFjZ01idWZCN29aeGxzZlBhNUNUWC9UWE45NEdDb0xvcThWKzUva0kxNUNJTkRRYm44QktsRXVqNTV2b3RoNFcwNDRaUW9jREd0V2x4a0tHR2VXcEpwMDlpaEtjRXYvb1VZTjlMQWpTVnRPbXIxN0tzV1BncUI5WFRUa3RhWnlJcTNCNTFvbnJ6Q3ZNSHl1MktPajFJSGhNUk5vaS80QlhpSXdrOWttWnkyOUFTSkQzL0lETmozU0R1cjhtNFlidkxhZjA9",
-    "n": "https://news.google.com/rss/articles/CBMi8gRBVV95cUxQM0tWV2hpeEc5TjBLa2xqcnBSZjZ2Q0FfOERGbmM0VzhCdGtsT3UteVlOWUhGbXFKa3djVVk4QVI0NUZvYzd5dVhObV90YVMwWWQ5RWtDd0g1NlZoSHVPb2VRMU52M3hwMUtOaUI4RVp0THN0RlprcEpIcGwxeUZyaWJva0c0VXFhNTJuRzJwNjBrMGdCWDBnbGlhal9jU0JxMklhQV9kX0dvb19VaS1Jbnh3MFpYbGk3dlAzaDFBMGc1MkRzU20xWVl1YllLUUlWT1FFZVdlQ0JBVEE0bTRIWC1LLTR0b0VhT0g0OXFDZkdyS1FFRXl5cjJVWC1NRHE2Rms1LUdYeDRsai1DVEE4Q2F6Sk1WckJKa3FvZjhHSnRjMDNoaG9ta3E2ZTJiV2xPV1BnRHFHYUVSdGV0X3pqYnI3Tmo2VFQ1S3VxTHBMYVBZT3lRRjJoMzU4NDZlZ1JYSDZrLVBlVlBiTHNObldyWGdTeFJGZnFrTGd1c3o1QnFMeGtCb1hzclZ4T2hrNkE5RVktRFhWNllYSHFFODhWeGxPMzcyeFJFVlc5VXEwVjNSZ1hqNkFqTWNMR2U5ZjltVm40emtjX0xobXp0QjVNYkdVRExIcmxsQnJHcHhWWm5fZkFXV2JmODVhejRNSHZNV0I2ODdpQWVWbHBDZHBxaHFvTTNUSHpWX3lQM1N3YnBxVEhxUUV5YU9kbnlNTWpkQ2tUVGxYRHpRZG53MXg2YVE4SVJySHQ2TDlZd3NNaTBMakFiX3dXR3hjVzkwZ29KQ3RiRENTT3MtWm5wUWJiR1VCY084QUJvQ0ZqMzNFeS1Zdw?oc=5",
-    "s": "전자신문",
-    "at": "2026-12-21T11:32+09:00"
    }
   ],
   "grape": [
@@ -298,6 +298,14 @@
   ],
   "peach": [
    {
+    "t": "떤 복숭아 재배 농가, 설날 농사철 집중 관리에 돌입",
+    "d": "",
+    "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPME5hb3BxTi1LWDViT1RrVTNRdnBkWG1sQXU1TFg2bTBpU1E2V3U2YkRLSWsycXg3VDZVcUw3b3BEN0JCOGVKRXJ6NEJjcE1BRXd5RG9WdHZRYUFVR2t4Nm9PTVo2RkhVNE5KeWVVSmxUZl9ob2dDRFphZTBDYWgyRjlCZFZwMWw4aGhna0JvOVpEa1RhQU9WUXFpUDJpWlNXdlVuaTVZUmo?oc=5",
+    "n": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPME5hb3BxTi1LWDViT1RrVTNRdnBkWG1sQXU1TFg2bTBpU1E2V3U2YkRLSWsycXg3VDZVcUw3b3BEN0JCOGVKRXJ6NEJjcE1BRXd5RG9WdHZRYUFVR2t4Nm9PTVo2RkhVNE5KeWVVSmxUZl9ob2dDRFphZTBDYWgyRjlCZFZwMWw4aGhna0JvOVpEa1RhQU9WUXFpUDJpWlNXdlVuaTVZUmo?oc=5",
+    "s": "Laodong.vn",
+    "at": "2026-12-26T09:00+09:00"
+   },
+   {
     "t": "경산 용성농협, 복숭아·포도 온라인 판매 온힘…가축분뇨 자원화 힘써",
     "d": "",
     "u": "https://www.nongmin.com/article/20261222500052",
@@ -314,12 +322,12 @@
     "at": "2026-12-23T13:46+09:00"
    },
    {
-    "t": "경북 육성 복숭아 신품종 3종, 내년 농가 보급",
+    "t": "경북 육성 복숭아 신품종 3종 내년부터 7만 2,600주 농가 보급",
     "d": "",
-    "u": "http://www.chdnews.com/default/index_view_page.php?idx=31464",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5LUnR4SVlfb01xT2l1aDlIOWx2M3ZrdElFbEdUN0RmYVpxSEZFVzVRM1RrUFdKd3ZnVmc3bXFpR1E2R2VsVWVqdWtzUGpTNkdyRHdsbGw2SnVzbzVRdFFGdy16Vy0xTGplSm9VSw?oc=5",
-    "s": "산청인터넷신문",
-    "at": "2026-12-22T21:56+09:00"
+    "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9Ya1g3YXk4aFVpR3JUdmw2SGJUZFR6N2dzRGtNTUU1SmI5Y3Y2LU44R1dIX180eGNnSzI2T2VyZ3ZPcUs2Ti1kTlMzc2lEU3VLNzhqeldRaG56Q0xtR2tWejZEUlVZQQ?oc=5",
+    "n": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9Ya1g3YXk4aFVpR3JUdmw2SGJUZFR6N2dzRGtNTUU1SmI5Y3Y2LU44R1dIX180eGNnSzI2T2VyZ3ZPcUs2Ti1kTlMzc2lEU3VLNzhqeldRaG56Q0xtR2tWejZEUlVZQQ?oc=5",
+    "s": "데일리대구경북뉴스",
+    "at": "2026-12-23T09:46+09:00"
    },
    {
     "t": "복숭아나무 80주 중 78주서 잠복 감염 병원체 검출…과수 병해 조기 진단 주목",
