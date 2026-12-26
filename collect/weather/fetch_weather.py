@@ -500,12 +500,21 @@ def main():
     st_path = os.path.join(DATA, 'stations.json')
     done = load_json(done_path, {'asos': [], 'aws': []})
     today = dt.datetime.now(KST).date().isoformat()
+    # 기상청 한도는 날짜가 아니라 최근 24시간 기준으로 셈 (2026-12-26 확인: 전날 낮 26,659건 + 다음 날 낮 약 3,000건에서 막힘)
+    # → 실행마다 [시작 시각, 호출 수] 를 남기고 최근 24시간 합으로 한도를 봄
+    now = dt.datetime.now(dt.timezone.utc)
+    log24 = [x for x in done.get('calls_log', [])
+             if now - dt.datetime.fromisoformat(x[0]) < dt.timedelta(hours=25)]
     c = done.get('calls', {})
-    CAP['prior'] = c.get('n', 0) if c.get('date') == today else 0
-    log(f'오늘 앞서 쓴 호출 {CAP["prior"]}회 / 하루 한도 {DAILY_CAP}회')
+    if not log24 and c.get('date') == today:      # 예전 형식에서 넘어올 때
+        log24 = [[now.isoformat(timespec='seconds'), c.get('n', 0)]]
+    CAP['prior'] = sum(x[1] for x in log24)
+    run_stamp = now.isoformat(timespec='seconds')
+    log(f'최근 24시간 앞서 쓴 호출 {CAP["prior"]}회 / 한도 {DAILY_CAP}회')
 
     def save_done():
-        done['calls'] = {'date': today, 'n': CAP['prior'] + CALLS['n']}
+        done['calls'] = {'date': today, 'n': CAP['prior'] + CALLS['n'], 'window': '최근 24시간'}
+        done['calls_log'] = log24 + [[run_stamp, CALLS['n']]]   # log24 는 이번 실행 전 기록
         save_json(done_path, done, compact=True)
     stations = load_json(st_path, {'asos': {}, 'aws': {}})
     meta = {}
