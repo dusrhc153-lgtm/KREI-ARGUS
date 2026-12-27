@@ -1,15 +1,15 @@
 {
- "fetched_at": "2026-12-27T10:15+09:00",
+ "fetched_at": "2026-12-27T20:47+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
    {
-    "t": "안동 사과, AI로 선별하고 출하 시기 조절…첫 거점유통센터 들어선다",
+    "t": "안동 사과 유통 판 바뀐다…150억 들여 AI 기반 거점센터 건립",
     "d": "",
-    "u": "https://www.hidomin.com/news/articleView.html?idxno=735452",
-    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8tV3BaYUpYa291cUF1YlFIcUZiUXFwQU1UQnFGaXRSSW5OVmZVZE1fbmZYN2pKMXhJaEtGSUZQdXpSMWFjNGplb2docmx2ZGtlVi1zaFprdk1Db21zSzdkSzB4ZXo1YzhsX3c?oc=5",
-    "s": "경북도민일보",
-    "at": "2026-12-27T09:28+09:00"
+    "u": "https://www.kyongbuk.co.kr/news/articleView.html?idxno=4095618",
+    "n": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9lcEhfOWptT2k2cXN3TnYxRkVyUWRJNkQ0R2F4NE1qRTFpakpBVGROODRIdy1CdWVsT25XQTNHNG5qQ3hfXzFiUTc5Q1pLR08zcHRDNnN1aE1HYWFFQk9uUzJuYjQ0NEFBeWZHMnh6NA?oc=5",
+    "s": "경북일보",
+    "at": "2026-12-27T15:23+09:00"
    },
    {
     "t": "안동에 첫 과수산지유통센터…사과 유통 규모화 시동",
@@ -18,14 +18,6 @@
     "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBweFdWV3B6TVlOZmJ6akNsOFdDbk41VW05SkpHaUZlNi10Z3Q2aEZ2U0lHSGl0QUVLWXhlSE5MdzRDZWhxQXZLZWs5R0FDeUIxT24ySjhhWGFiYWYycWdhZdIBeEFVX3lxTE1GeGZWdGtqZFpRLWt0dHBMakdxeUhWWk5tY2NudU9tbXkzV2lzN3hpYjNKdXQ3YVpqSFdJeTE1OTNCdm1iZTRKZVB0TU4tWkFTbERDeWdyekZxUmo4RFRYUDVqNjlCc3ZtSFR4cGJ4ZmZvZHhGSVhGTg?oc=5",
     "s": "뉴시스",
     "at": "2026-12-27T09:09+09:00"
-   },
-   {
-    "t": "안동 사과 유통구조 바뀐다…150억 원 투입해 첫 거점APC 건립",
-    "d": "",
-    "u": "https://www.reporternside.com/news/articleView.html?idxno=442595",
-    "n": "https://news.google.com/rss/articles/CBMickFVX3lxTE1fbkx2MThVdlF4WjNNSkF5Sk15LTNXeFdoSFMtbDZKeXRXc0hDQm9XTWNDVkZMSDJjS0s3UFd3b1hPaVJzYmJELXVHRTJ6QUFxelRTSGpjV0tzNXh5SWxNUHBXUGY3TXhFLWI3dzV0OU9UZw?oc=5",
-    "s": "http://www.reporternside.com/",
-    "at": "2026-12-27T07:18+09:00"
    },
    {
     "t": "\"구제역은 공공기관서, 피해는 농가 몫\" 사과·보상 촉구",
@@ -98,6 +90,14 @@
     "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmYzdhLTFwLUVXVWgzNXU1ay1TaHVlTkdDMzQxNmRRbkJ3UDZmcUhkTDBQUTdPTFBOb0JtaDdhc0otb2QwTWVHZUtHMVBoWFhpVVNNcGFVVHdEVHdOVjNHWmFYbmF0QU9yd2lN?oc=5",
     "s": "동양일보",
     "at": "2026-12-23T14:28+09:00"
+   },
+   {
+    "t": "문경사과축제, 판매가격 적정성 확보·주차·교통 편의 개선 과제",
+    "d": "",
+    "u": "https://www.kbmaeil.com/article/20261223500416",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5EWk9TcHNjTHllX0JfeGYzRGFDLUkyaFVpVThsRDhUMkZXa3FTOTVRVS1PXzB5Y1pvX05NZEQ4WG5lU2NUSVpLcUtzUFdsRWRMV1NFbUNLU25tQQ?oc=5",
+    "s": "경북매일",
+    "at": "2026-12-23T14:09+09:00"
    }
   ],
   "pear": [
@@ -346,6 +346,14 @@
     "at": "2026-12-16T17:30+09:00"
    },
    {
+    "t": "포도·복숭아 고장 옥천군서 귤·망고·키위 등 아열대 과일 재배 '눈길'",
+    "d": "",
+    "u": "https://www.inews365.com/news/article.html?no=947860",
+    "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5vSUxmRWlYdFd5Wm5IV1ZQTG93Tmh6WkZ1R3FyV3h2Mnl6TGpLVXR5RTMyT3dvTXJTR0FIaTBpSUMyT1dtcE1OZzBMY3lDU1ZrR2hhM0k0cWYwZHloRm8yU2ln?oc=5",
+    "s": "충북일보",
+    "at": "2026-12-14T10:53+09:00"
+   },
+   {
     "t": "청양 정산농협, '칠갑산 복숭아 공동출하회' 2026년 총회 개최",
     "d": "",
     "u": "https://www.news21tongsin.co.kr/news/312821",
@@ -412,6 +420,14 @@
     "at": "2026-12-24T11:26+09:00"
    },
    {
+    "t": "닌빈에서 설날 귤나무 대여료 최대 8천만 동, 고객 조기 보증금 예치",
+    "d": "",
+    "u": "https://ko.laodong.vn/kinh-doanh/thue-quat-tet-gia-den-80-trieu-dong-o-ninh-binh-khach-dat-coc-tu-som-1820312.ldo",
+    "n": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNdllPcU1ESDdfdHh2SGVqLVk2QWlzLURnNHQ1eF84Nk96RUhlMk9GVmdyYkxISEtHY0YtckVpYURTTDVfTF9YakFjT0JPODJMSFMtUl84MVQteUNLc2hYOXZSRHZDUjFoVGlNS0JvbGNjWXFaMzFCRUt0RDA3VVQxSmVuN3p3RmRDa2VGVVN4RllTcWxuejBnblRlUGxpOXZ1WU1ZNERqTGlxUTVRUUZackJVVQ?oc=5",
+    "s": "Laodong.vn",
+    "at": "2026-12-23T20:11+09:00"
+   },
+   {
     "t": "2026년 사과·배 생산량 9.8% 증가...감귤 저품위품 시장격리 추진",
     "d": "",
     "u": "https://www.foodtoday.or.kr/news/article.html?no=210902",
@@ -466,14 +482,6 @@
     "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE01SU1ETjJGcGRDR0ppR2x1c0ZQajY0N2NYSVNtLTVfRllRRUZzM2VKT004Wnd6SnNNbXB4aHJrMzN0MmgzdnVzV0ROaWNDNzRURjNuUXdTd1dyUQ?oc=5",
     "s": "농민신문",
     "at": "2026-12-22T14:26+09:00"
-   },
-   {
-    "t": "장수군농민회, 제주감귤 직거래 판매행사 '성료'",
-    "d": "",
-    "u": "http://www.jeollailbo.com/news/articleViewAmp.html?idxno=820513",
-    "n": "https://news.google.com/rss/articles/CBMicEFVX3lxTE41N2d3OWM4OW0xRWc5TlZablN3dHJQYXZMdkF3b19OVkNEdXNiS0dYVnc0YW9DNTd6NkI2cGhnTlJORy1VOUlFT2NjMkF1NXdtSld4LVVPb1dCdVByYjJuendWTmhPTTU5SDdtVndvd07SAXBBVV95cUxONTdndzljODltMUVnOU5WWm5Td3RyUGF2THZBd29fTlZDRHVzYktHWFZ3NGFvQzU3ejZCNnBoZ05STkctVTlJRU9jYzJBdTV3bUpXeC1VT29XQnVQcmIybnp3Vk5oT001OUg3bVZ3b3dO?oc=5",
-    "s": "전라일보",
-    "at": "2026-12-22T09:43+09:00"
    }
   ],
   "sweetpers": [
