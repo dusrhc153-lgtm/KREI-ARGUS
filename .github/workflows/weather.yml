@@ -21,6 +21,10 @@ on:
         description: '접속 확인만 (저장 안 함)'
         type: boolean
         default: false
+      verify:
+        description: '저장 자료를 기상청 원자료와 표본 대조 (검수, 약 150건)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -47,7 +51,9 @@ jobs:
           IN_MAX: ${{ inputs.max_days || '6000' }}
           IN_NET: ${{ inputs.network || 'all' }}
           IN_PROBE: ${{ inputs.probe }}
+          IN_VERIFY: ${{ inputs.verify }}
         run: |
+          if [ "$IN_VERIFY" = "true" ]; then python collect/weather/verify_weather.py; exit $?; fi
           if [ "$IN_PROBE" = "true" ]; then python collect/weather/fetch_weather.py --probe; exit $?; fi
           ARGS=(--max-days "$IN_MAX" --network "$IN_NET")
           if [ -n "$IN_START" ]; then ARGS+=(--start "$IN_START"); fi
