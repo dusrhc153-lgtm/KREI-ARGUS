@@ -307,7 +307,7 @@ function normal(rows, it, from, to){
   }
   return vals.length ? [vals.reduce((a,b)=>a+b,0)/vals.length, vals.length] : [null,0];
 }
-const f1 = v => v==null || Number.isNaN(v) ? '–' : (Math.abs(v)>=100 ? v.toFixed(0) : v.toFixed(1));
+const f1 = v => { if (v==null || Number.isNaN(v)) return '–'; const s = Math.abs(v)>=100 ? v.toFixed(0) : v.toFixed(1); return /^-0(\.0)?$/.test(s) ? s.slice(1) : s; };
 const diff = (a,b) => { if (a==null||b==null) return '<span class="muted">–</span>'; let d = a-b; if (Math.abs(d)<0.05) d = 0; const c = d>0?'up':d<0?'down':''; return `<span class="pill ${c}">${d>0?'▲ ':d<0?'▼ ':''}${f1(Math.abs(d))}</span>`; };
 
 /* ── 화면: 선택 ─────────────────────────── */
