@@ -18,6 +18,19 @@ import fetch_weather as F  # noqa: E402
 
 random.seed(int(os.environ.get('VERIFY_SEED', '2026')))
 log = F.log
+_kma = F.kma
+
+
+def kma(ep, params):
+    """검수는 표본이라 한 번 실패하면 건너뜀 (기상청이 느릴 때 오래 붙잡지 않게)"""
+    try:
+        return _kma(ep, params, tries=2)
+    except RuntimeError as e:
+        log(f'  건너뜀: {e}')
+        return ''
+
+
+F.kma = kma
 
 
 def load(net, stn):
@@ -59,7 +72,7 @@ def main():
         m = random.randint(1, 12 if y < end.year else end.month)
         d1 = dt.date(y, m, 1)
         d2 = min(d1 + dt.timedelta(days=27), end)
-        res = F.parse_asos(F.kma('kma_sfcdd3.php', {'tm1': F.ymd(d1), 'tm2': F.ymd(d2), 'stn': 0, 'disp': 0}))
+        res = F.parse_asos(kma('kma_sfcdd3.php', {'tm1': F.ymd(d1), 'tm2': F.ymd(d2), 'stn': 0, 'disp': 0}))
         for stn, days in res.items():
             saved = load('asos', stn)
             for d, rec in days.items():
@@ -77,7 +90,7 @@ def main():
         cache = {}
         for col, obs in (('tmax', 'ta_max'), ('tmin', 'ta_min'), ('rain', 'rn_day')):
             lo = 0 if col == 'rain' else -60
-            for r in F.rows(F.kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})):
+            for r in F.rows(kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': 0, 'disp': 0})):
                 if len(r) < 6:
                     continue
                 stn = r[1]
@@ -90,7 +103,11 @@ def main():
     t = new_tally()
     for _ in range(3):
         day = dt.date(2015, 1, 1) + dt.timedelta(days=random.randint(0, span))
-        out = F.fetch_aws_hourly(day)
+        try:
+            out = F.fetch_aws_hourly(day)
+        except RuntimeError as e:
+            log(f'  건너뜀: {e}')
+            continue
         for stn, rec in out.items():
             saved = load('aws', stn).get(day.isoformat())
             for k in ('tavg', 'rh'):
@@ -106,14 +123,14 @@ def main():
     for net, stn, d in cases:
         D = d.replace('-', '')
         if net == 'asos':
-            for r in F.rows(F.kma('kma_sfcdd3.php', {'tm1': D, 'tm2': D, 'stn': stn, 'disp': 0})):
+            for r in F.rows(kma('kma_sfcdd3.php', {'tm1': D, 'tm2': D, 'stn': stn, 'disp': 0})):
                 line = f'종관 {stn} {d}: 평균 {r[10]} 최고 {r[11]} 최저 {r[13]} 강수 {r[38]}'
                 raw.append(line)
                 log('[원자료]', line)
         else:
             vals = {}
             for col, obs in (('tmax', 'ta_max'), ('tmin', 'ta_min'), ('rain', 'rn_day')):
-                for r in F.rows(F.kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': stn, 'disp': 0})):
+                for r in F.rows(kma('sfc_aws_day.php', {'tm1': D, 'tm2': D, 'obs': obs, 'stn': stn, 'disp': 0})):
                     if len(r) > 5 and r[1] == stn:
                         vals[col] = r[5]
             line = f'방재 {stn} {d}: 최고 {vals.get("tmax")} 최저 {vals.get("tmin")} 강수 {vals.get("rain")}'
