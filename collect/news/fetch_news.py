@@ -183,7 +183,7 @@ def main():
         print("네이버 키가 없어 구글 뉴스 RSS만 씁니다.")
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"items": {}}
     cutoff = dt.datetime.now(KST) - dt.timedelta(days=KEEP_DAYS)
-    out, fails, fixes = {}, [], [0]
+    out, fails, fixes, waits = {}, [], [0], [0]
     for fid, t in TOPICS.items():
         seen, rows = set(), []
         for it in old.get("items", {}).get(fid, []):
@@ -196,9 +196,11 @@ def main():
                 time.sleep(2)  # 잇달아 부르면 구글이 막음(429)
                 try:
                     got = fn(q)
-                except urllib.error.HTTPError as e:
-                    if e.code != 429:
+                except (urllib.error.URLError, TimeoutError) as e:  # 요청 과다(429)·서버 일시 오류(5xx)·끊김은 쉬었다가 다시. 한 번 실행에 최대 10번
+                    code = getattr(e, "code", None)
+                    if (code and code != 429 and code < 500) or waits[0] >= 10:
                         raise
+                    waits[0] += 1
                     time.sleep(30)
                     got = fn(q)
             except Exception as e:  # 한 검색어가 실패해도 나머지는 계속
