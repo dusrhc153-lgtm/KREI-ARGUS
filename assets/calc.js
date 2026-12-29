@@ -72,6 +72,18 @@ function carried(id,v,a,b){if(!v)return 0;const nov=new Set(store[id].novol||[])
  return n}
 // 거래량은 등급·포장 단위와 상관없이 그날 경매된 전체 물량 (공사 경매 결과 합계, data/price의 vol)
 const VC={};
+/* 연초 거래량: 새해 휴장 뒤 첫 장에 물량이 몰리는데(사과는 하루 평균의 4~6배) 그 날짜가 해마다 1월 3~5일로 달라,
+   첫 장이 한쪽에만 들었거나 장이 선 날 수가 이틀 이상(20% 넘게) 다르면 견주지 않음. 가격에는 쓰지 않음 */
+// yr년 첫 장: 1월 1~10일에 앞 12월 하루 평균 이상 들어온 첫날. 없으면 null
+function firstBig(id,yr){const k=id+"|*first|"+yr;if(k in VC)return VC[k];const A=volD(id,""),s=dn(yr+"-01-01"),m=A&&sum(A,s-31,s-1);let r=null;
+ if(m?.n)for(let n=s;n<s+10&&r==null;n++)if(sum(A,n,n).kg>=m.kg/m.n)r=n;return VC[k]=r}
+const nearNY=(a,b)=>[yearOf(a),yearOf(b)].some(y=>{const s=dn(y+"-01-01");return a<=s+9&&b>=s});
+// 두 기간 [s,e]와 [a,c]의 거래량을 견줄 수 있는지 (한 달쯤부터는 영향이 작아 그대로 견줌)
+function evenVol(id,s,e,a,c){if(e-s>=27||!nearNY(s,e)&&!nearNY(a,c))return true;const A=volD(id,"");if(!A)return true;
+ const has=(x,y)=>[...new Set([yearOf(x),yearOf(y)])].some(t=>{const f=firstBig(id,t);return f!=null&&f>=x&&f<=y}),n=sum(A,s,e).n,m=sum(A,a,c).n;
+ return has(s,e)===has(a,c)&&!(Math.abs(n-m)>1&&Math.abs(n-m)>Math.max(n,m)*.2)}
+// 하루: 그날이나 견줄 같은 요일 세 번 가운데 첫 장이 있으면 견주지 않음
+const evenDay=(id,n,m)=>firstBig(id,yearOf(n))!==n&&![m-7,m,m+7].some(x=>firstBig(id,yearOf(x))===x);
 function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null;const k=id+"|"+variety;if(VC[k])return VC[k];
  const n0=dn(rows[0][0]),n1=dn(rows.at(-1)[0]),L=n1-n0+2,kg=new Float64Array(L),amt=new Float64Array(L),cnt=new Float64Array(L);
  for(const r of rows){const x=variety?(r[2]?.[variety]||0):r[1];const i=dn(r[0])-n0+1;kg[i]=x;cnt[i]=x>0?1:0}
@@ -80,7 +92,10 @@ function volD(id,variety){const rows=store[id]?.vol;if(!rows?.length)return null
 function addVol(b,D,u){const V=volD(D.id,D.vv);if(b&&D.ph&&b.v!=null)b.v-=sum(D,b.s,b.e).ph||0;if(!b||!V)return b;b.vb=b.v;
  // 일부 날만 받은 기간은 합계로 보이지 않게 v를 비우고, 받은 날 수(vd)와 그 합(vk)만 따로 둠. 비교하는 해도 다 받은 기간만
  const c=volOf(D.id,D.vv,b.s,b.e);b.v=c.full&&c.kg>0?c.kg:null;if(!c.full&&c.kg>0){b.vd=c.days;b.vk=c.kg}
- const pv=[1,2,3,4,5].map(k=>{if(u==="day")return volNear(D.id,D.vv,b.s-back(b.s,u,k));const [a,e]=shift(b.s,volEnd(b.e),u,k);if(e<a||!volOf(D.id,D.vv,a,e).full)return null;const S=sum(V,a,e);return S.kg>0?S.kg:null});
+ const odd=[],pv=[1,2,3,4,5].map(k=>{let x,ok;if(u==="day"){const m=b.s-back(b.s,u,k);x=volNear(D.id,D.vv,m);ok=evenDay(D.id,b.s,m)}
+  else{const z=volEnd(b.e),[a,e]=shift(b.s,z,u,k);if(e<a||!volOf(D.id,D.vv,a,e).full)return null;const S=sum(V,a,e);x=S.kg>0?S.kg:null;ok=evenVol(D.id,b.s,z,a,e)}
+  if(x!=null&&!ok){odd[k]=1;return null}return x});
+ if(odd[1])b.vx=1; // 연초라 전년과 견주지 않음(화면에 이유를 적음)
  b.vy=pv[0];b.vn=pv.filter(x=>x!=null).length>=3?normal(pv):null;b.hvy=holVol(D,b,u);return b}
 // 하루 거래량을 지난해와 견줄 값(kg): 같은 요일 세 번(그 주와 앞뒤 주)의 평균. 월요일은 많고 토요일은 적어 요일을 맞추지 않으면 전년비가 요일 차이로 나옴
 function volNear(id,v,n){let t=0,c=0;for(const d of [n-7,n,n+7]){const q=volOf(id,v,d,d);if(q.full){t+=q.kg;c++}}return c&&t>0?t/c:null}
@@ -156,7 +171,7 @@ function holVolNorm(id,v,n,y,before,after){const out=[],ds5=[1,2,3,4,5].map(k=>H
  for(let k=-before;k<=after;k++){const x=norm3(ds5.map(d=>{const q=volOf(id,v,d+k-3,d+k+3);return q.full?q.kg/q.days:null}));if(x!=null)out.push([k,x])}return out}
 function shift(a,b,u,k){ // k년 전 같은 구간
  if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth();
-  const s=Math.round(Date.UTC(y,m,1)/DAY);return[s,s+(b-a)];}
+  const s=Math.round(Date.UTC(y,m,1)/DAY),z=bucketEnd(s,u);return[s,b===bucketEnd(a,u)?z:Math.min(s+(b-a),z)];} // 다 찬 달은 그 해 그 달의 끝까지(2월 29일)
  const o=back(a,u,k);return u==="day"?[a-o-3,b-o+3]:[a-o,b-o];
 }
 function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 평균)
@@ -191,7 +206,7 @@ const VCSKIP=["기타","수입","청","적"];
 const mainVar=id=>(store[id]?varsOf(id):HOME?.fruits[id]?.vars||[]).find(v=>!VCSKIP.includes(v))||"";
 // 반입량은 전년 같은 주와 비교. 전년에 장이 선 날 자료가 이번 주의 60%가 안 되면 아직 채우는 중으로 봄
 function volBase(id,s,e){const A=volD(id,"");if(!A)return null;e=Math.min(e,A.n1);const o=back(s,"week",1),c=sum(A,s,e),q=sum(A,s-o,e-o);
- return c.n&&q.n>=c.n*.6?{o,s,e,n:c.n,m:q.n}:null}
+ return c.n&&q.n>=c.n*.6&&evenVol(id,s,e,s-o,e-o)?{o,s,e,n:c.n,m:q.n}:null}
 // 장이 선 날 수가 다를 수 있어 하루 평균으로 비교
 const volChg=(id,v,B)=>{if(!B)return null;const V=volD(id,v),c=sum(V,B.s,B.e).kg,q=sum(V,B.s-B.o,B.e-B.o).kg;return q>0?pct(c/B.n,q/B.m):null};
 // 자료의 마지막 날: 품목을 일부만 받아도 같도록 홈 요약 값을 먼저 씀
@@ -201,7 +216,7 @@ const lastDay=()=>HOME?HOME.last:Math.max(...FRUITS.map(([id])=>daily(id,"").las
 // 품종 하나의 가장 최근 값과 26개 추이. 기간(일·주·월)은 시세 화면과 같은 계산
 function lastRec(id,v="",per="week"){
  const bs=buckets(id,v,per,26),b=bs.at(-1);if(!b)return null;
- return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,vd:b.vd,nt:b.nt,w:bs.map(x=>x.p)};
+ return{u:unitTxt(id,v),box:boxOf(id,v),s:b.s,e:b.e,partial:b.partial,p:b.p,py:b.py,pn:b.pn,v:b.v,vy:b.vy,vb:b.vb,vd:b.vd,vx:b.vx,nt:b.nt,w:bs.map(x=>x.p)};
 }
 // 관측 카드의 품종 순서와 반입량 전년 대비(%). 최근 2주 물량이 많은 순, 제철이 아닌 품목은 null
 function briefVol(id){

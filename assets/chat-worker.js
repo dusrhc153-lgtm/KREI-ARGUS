@@ -268,7 +268,7 @@ const when = (p, e) => p.sub ? `${p.name} (${p.sub})` : p.name ? `${p.name}${p.c
 
 // 물량은 장이 선 날의 80% 이상을 받은 기간만 답함(비교 화면과 같은 기준). 일부만 받은 달의 합계를 그달 물량으로 보이지 않게
 const volOk = (id, a, b) => volOf(id, "", a, b).full;
-function vols(id, b, u) { const f = k => volOk(id, ...shift(b.s, b.e, u, k)), ok = volOk(id, b.s, b.e); return { v: ok ? b.v : null, vy: f(1) ? b.vy : null, vn: [1, 2, 3, 4, 5].filter(f).length >= 3 ? b.vn : null, days: ok ? 0 : volOf(id, "", b.s, b.e).days }; }
+function vols(id, b, u) { const f = k => volOk(id, ...shift(b.s, b.e, u, k)), ok = volOk(id, b.s, b.e); return { v: ok ? b.v : null, vy: f(1) ? b.vy : null, vn: [1, 2, 3, 4, 5].filter(f).length >= 3 ? b.vn : null, vx: ok && b.vx, days: ok ? 0 : volOf(id, "", b.s, b.e).days }; }
 
 /* 품목·품종 하나, 기간 하나의 값. 가격은 원/kg, 거래량은 kg. 없으면 null
    vol: 품목 전체 거래량(가격을 모르는 날도 물량은 셈) */
@@ -281,7 +281,7 @@ function look(id, v, p, vol = false) {
     const e = Math.min(bucketEnd(p.s, p.u), lastDay()), q = e >= p.s ? volOf(id, v, p.s, e) : null;
     return q?.kg ? { box, u, a: p.s, b: e, p: null, v: q.full ? q.kg : null, days: q.full ? 0 : q.days, partial: e < bucketEnd(p.s, p.u) } : null;
   }
-  const f = k => { const [a, b] = p.back(k); return p.ok && !p.ok(k) ? null : dayAvg(id, v, a, b); }, g = k => { if (p.ok && !p.ok(k)) return null; const [a, e] = p.back(k), q = volOf(id, v, a, e - (p.span[1] - volEnd(p.span[1]))); return q.full ? q.kg : null; };
+  const f = k => { const [a, b] = p.back(k); return p.ok && !p.ok(k) ? null : dayAvg(id, v, a, b); }, g = k => { if (p.ok && !p.ok(k)) return null; const [a, e] = p.back(k), cut = p.span[1] - volEnd(p.span[1]), q = volOf(id, v, a, e - cut); return q.full && evenVol(id, p.span[0], p.span[1] - cut, a, e - cut) ? q.kg : null; };
   const [a, b] = p.span, pr = dayAvg(id, v, a, b), q = volOf(id, v, a, b), five = [1, 2, 3, 4, 5];
   if (pr == null && !q.kg) return null;
   return { box, u, a, b, p: pr, py: f(1), pn: norm3(five.map(f)), prev: null, v: q.full ? q.kg : null, vy: g(1), vn: norm3(five.map(g)), partial: p.cut, days: q.kg && !q.full ? q.days : 0, carry: carried(id, v, a, b) };
@@ -324,7 +324,7 @@ function card(id, v, p, o, lead) {
   if (volFirst) {
     if (r.v == null) return { ...base, p: r.days || novol(id, r.a, r.b) ? `${when(p, r.b)}의 거래량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.` : `${when(p, r.b)}에는 경매 물량이 없습니다.`, n: lead ? [lead] : [] };
     return { ...base, big: [fmt(r.v / 1000, 1), "톤"], pills: [r.vprev != null && [`앞 ${word}`, pct(r.v, r.vprev)], ["전년", pct(r.v, r.vy)], ["평년", pct(r.v, r.vn)], r.v != null && r.hvy != null && ["추석 맞춤 전년", r.hvy]].filter(Boolean),
-      d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량"], go: [v ? goPrice(id, v, p) : { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: p.u || "week" } }] };
+      d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량", r.vx && "연초에는 휴장 뒤 첫 장 날짜가 해마다 달라 전년과 비교하지 않았습니다"].filter(Boolean), go: [v ? goPrice(id, v, p) : { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: p.u || "week" } }] };
   }
   const w = x => x == null ? "–" : fmt(o.perkg ? x : x * r.box) + "원";
   return { ...base, big: [o.perkg ? fmt(r.p) : fmt(r.p * r.box), `원/${o.perkg ? "kg" : r.u}`],
