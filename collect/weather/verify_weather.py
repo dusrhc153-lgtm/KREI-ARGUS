@@ -6,7 +6,6 @@ python collect/weather/verify_weather.py
  - 이상해 보인 값은 원자료 줄을 그대로 로그에 남김
 결과 요약은 data/weather/verify.json
 """
-import csv
 import datetime as dt
 import json
 import os
@@ -34,11 +33,7 @@ F.kma = kma
 
 
 def load(net, stn):
-    p = os.path.join(F.DATA, net, f'{stn}.csv')
-    if not os.path.exists(p):
-        return {}
-    with open(p, encoding='utf-8') as f:
-        return {r['date']: r for r in csv.DictReader(f)}
+    return F.read_station(net, stn)
 
 
 def cmp(saved, raw, key, tally, where):

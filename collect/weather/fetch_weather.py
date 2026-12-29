@@ -10,8 +10,8 @@
 표준 라이브러리만 사용 (설치할 패키지 없음).
 
 저장
-  data/weather/asos/<지점번호>.csv   ASOS 일자료 (date 오름차순)
-  data/weather/aws/<지점번호>.csv    AWS 일자료
+  data/weather/{asos,aws}/<지점번호>.csv          2025년까지 일자료 (date 오름차순, 다시 쓰지 않음)
+  data/weather/{asos,aws}/<연도>/<지점번호>.csv   2026년부터 해마다 한 파일. 매일 올해 파일만 바뀌어 저장소가 덜 커짐
   data/weather/stations.json         지점 목록 (번호·이름·위경도·고도·관측망)
   data/weather/done.json             이미 받은 날짜 (관측망별)
 
@@ -335,13 +335,46 @@ def fetch_aws_range(d1, d2, meta):
 
 
 # ── 저장 ────────────────────────────────────────────────────────
-def merge_station(path, fields, new):
-    """new: {date: {col: val}} 를 기존 CSV 에 덮어써 병합"""
-    old = {}
-    if os.path.exists(path):
-        with open(path, encoding='utf-8') as f:
-            for r in csv.DictReader(f):
-                old[r['date']] = r
+YEAR_FILES_FROM = 2026     # 이 해부터 연도별 파일. 화면은 stations.json 의 year_files_from 을 보고 읽음
+
+
+def station_path(net, stn, date):
+    """그 날짜가 들어가는 파일"""
+    y = date[:4]
+    return os.path.join(DATA, net, y, f'{stn}.csv') if int(y) >= YEAR_FILES_FROM else os.path.join(DATA, net, f'{stn}.csv')
+
+
+def year_dirs(net):
+    d = os.path.join(DATA, net)
+    return sorted(y for y in os.listdir(d) if y.isdigit() and os.path.isdir(os.path.join(d, y))) if os.path.isdir(d) else []
+
+
+def read_station(net, stn):
+    """한 지점의 모든 날짜 → {date: row} (날짜 오름차순)"""
+    out = {}
+    for p in [os.path.join(DATA, net, f'{stn}.csv')] + [os.path.join(DATA, net, y, f'{stn}.csv') for y in year_dirs(net)]:
+        out.update(read_csv(p))
+    return out
+
+
+def read_csv(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        return {r['date']: r for r in csv.DictReader(f)}
+
+
+def merge_station(net, stn, fields, new):
+    """new: {date: {col: val}} 를 그 날짜가 들어가는 파일에만 덮어써 병합"""
+    parts = {}
+    for d, rec in new.items():
+        parts.setdefault(station_path(net, stn, d), {})[d] = rec
+    for path, recs in parts.items():
+        merge_file(path, fields, recs)
+
+
+def merge_file(path, fields, new):
+    old = read_csv(path)
     for d, rec in new.items():
         row = dict(old.get(d, {}), date=d)      # 새 값이 없는 칸은 기존 값을 그대로 둠
         for k in fields[1:]:
@@ -353,6 +386,9 @@ def merge_station(path, fields, new):
         if all(row.get(k, '') == '' for k in fields[1:]):
             continue
         old[d] = row
+    if not old:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
         w.writeheader()
@@ -360,18 +396,18 @@ def merge_station(path, fields, new):
             w.writerow({k: old[d].get(k, '') for k in fields})
 
 
-def cold_days(folder, days):
-    """AWS 지점 CSV 들에서 최저기온이 영하 9도 아래인 날(days 중) → set"""
+def cold_days(net, days):
+    """지점 자료에서 최저기온이 영하 9도 아래인 날(days 중) → set"""
     out = set()
-    for fn in os.listdir(folder):
-        if not fn.endswith('.csv'):
-            continue
-        with open(os.path.join(folder, fn), encoding='utf-8') as f:
-            for r in csv.DictReader(f):
-                if r['date'] in days and r['date'] not in out and r.get('tmin') not in (None, ''):
+    for folder in [os.path.join(DATA, net)] + [os.path.join(DATA, net, y) for y in year_dirs(net)]:
+        for fn in os.listdir(folder):
+            if not fn.endswith('.csv'):
+                continue
+            for d, r in read_csv(os.path.join(folder, fn)).items():
+                if d in days and d not in out and r.get('tmin') not in (None, ''):
                     try:
                         if float(r['tmin']) < -9:
-                            out.add(r['date'])
+                            out.add(d)
                     except ValueError:
                         pass
     return out
@@ -584,7 +620,7 @@ def main():
                     continue
                 fails = 0
                 for stn, v in got.items():       # 구간마다 바로 저장 (중간에 끊겨도 받은 만큼 남음)
-                    merge_station(os.path.join(DATA, 'asos', f'{stn}.csv'), ASOS_FIELDS, v)
+                    merge_station('asos', stn, ASOS_FIELDS, v)
                     stations['asos'].setdefault(stn, {})
                 fetched |= {d for v in got.values() for d in v}
                 done[net] = sorted(have | fetched)
@@ -600,7 +636,7 @@ def main():
                     for stn, rec in v.items():
                         per_stn.setdefault(stn, {})[dd] = rec
                 for stn, v in per_stn.items():
-                    merge_station(os.path.join(DATA, 'aws', f'{stn}.csv'), AWS_FIELDS, v)
+                    merge_station('aws', stn, AWS_FIELDS, v)
                 fetched.update(dd for dd, v in got_days.items() if len(v) > 50)
                 if not AWS_NO_HOURLY['on']:
                     hourly_done.update(dd for dd, v in got_days.items() if sum(1 for r in v.values() if r.get('tavg') is not None) > 50)
@@ -639,7 +675,7 @@ def main():
                 log(f'  AWS {c1}~{c2} {len(rng)}일 저장 (누적 호출 {CALLS["n"]})')
             fx = done.get('fix_neg9')
             if fx and fx.get('stage') == 'daily' and set(fx.get('aws', [])) <= set(done.get('aws', [])):
-                cold = cold_days(os.path.join(DATA, 'aws'), set(fx['aws']))
+                cold = cold_days('aws', set(fx['aws']))
                 hourly_done -= cold
                 done['aws_hourly'] = sorted(hourly_done)
                 fx.update(stage='done', cold=len(cold))
@@ -670,12 +706,10 @@ def main():
     # 각 지점 자료 기간
     for net in ('asos', 'aws'):
         for stn in stations[net]:
-            p = os.path.join(DATA, net, f'{stn}.csv')
-            if os.path.exists(p):
-                with open(p, encoding='utf-8') as f:
-                    ds = [l.split(',', 1)[0] for l in f.read().splitlines()[1:]]
-                if ds:
-                    stations[net][stn].update(first=ds[0], last=ds[-1])
+            ds = list(read_station(net, stn))
+            if ds:
+                stations[net][stn].update(first=ds[0], last=ds[-1])
+    stations['year_files_from'] = YEAR_FILES_FROM
     save_done()
     stations['updated'] = dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')
     save_json(st_path, stations)

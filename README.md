@@ -23,7 +23,7 @@
 | `collect/news/fetch_news.py` | 과일 뉴스 수집 (구글 뉴스 RSS, 키 불필요. 네이버 키가 있으면 함께 사용) → `data/news.json` |
 | `.github/workflows/price.yml` | 매일 07:00·14:00(KST) 수집 후 커밋 |
 | `collect/weather/fetch_weather.py` | 기상청 ASOS·AWS 일자료 전 지점 수집 (표준 라이브러리만) |
-| `data/weather/{asos,aws}/<지점번호>.csv`, `stations.json` | 지점별 일자료, 지점 목록 |
+| `data/weather/{asos,aws}/<지점번호>.csv`, `{asos,aws}/<연도>/<지점번호>.csv`, `stations.json` | 지점별 일자료(2025년까지 한 파일, 2026년부터 해마다 한 파일. 매일 올해 파일만 바뀜), 지점 목록 |
 | `.github/workflows/weather.yml` | 매일 10:30·16:30(KST) 기상 수집 후 커밋 |
 | `assets/vendor/` | 그래프(Chart.js)·엑셀(SheetJS) 라이브러리 |
 
