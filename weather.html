@@ -251,15 +251,16 @@ async function loadStations(){
   stations = {asos:j.asos||{}, aws:j.aws||{}};
   $('#updated').textContent = j.updated ? `자료 갱신 ${j.updated}` : '';
 }
-// 방재(AWS) 원자료는 기상청 품질검사 전 자료라 센서 오류로 보이는 값이 섞여 있음 (2026-12 검수, 약 0.01%).
-// 화면·엑셀에서만 빈칸으로 처리하고 저장소의 CSV 원자료는 그대로 둠. 되돌리려면 AWS_QC 를 false 로.
+// 방재(AWS) 원자료는 기상청 품질검사 전 자료라 센서 오류로 보이는 값이 섞여 있음 (2026-12 검수).
+// 수집 때 collect/weather/qc_aws.py 가 주변 지점과 비교해 data/weather/aws_qc.json 에 표시하고,
+// 화면·엑셀에서만 그 값을 빈칸으로 보여 줌. 저장소의 CSV 원자료는 그대로. 되돌리려면 AWS_QC 를 false 로.
 const AWS_QC = true;
-let qcDropped = 0;
-function qcAws(o){
-  const drop = k => { if (o[k]!=null){ o[k] = null; qcDropped++; } };
-  if (o.tmin!=null && (o.tmin < -35 || o.tmin > 33)) drop('tmin');
-  if (o.tmax!=null && o.tmax > 42) drop('tmax');
-  if (o.tavg!=null && o.tmin!=null && o.tmax!=null && (o.tavg < o.tmin-1 || o.tavg > o.tmax+1)) drop('tavg');
+let qcDropped = 0, awsQc = null;
+async function loadQc(){
+  if (awsQc) return awsQc;
+  try { const r = await fetch(DATA+'aws_qc.json', {cache:'no-cache'}); awsQc = r.ok ? await r.json() : {flags:{}}; }
+  catch(e){ awsQc = {flags:{}}; }
+  return awsQc;
 }
 async function loadSeries(key){
   if (cache[key]) return cache[key];
@@ -269,7 +270,10 @@ async function loadSeries(key){
   const lines = (await r.text()).trim().split(/\r?\n/);
   const head = lines.shift().split(',');
   const rows = lines.map(l => { const c = l.split(','), o = {date:c[0]}; head.forEach((h,i)=>{ if(i) o[h] = c[i]===''||c[i]===undefined ? null : +c[i]; }); return o; });
-  if (net==='aws' && AWS_QC) for (const o of rows) qcAws(o);
+  if (net==='aws' && AWS_QC){
+    const f = (await loadQc()).flags?.[stn] || {};
+    for (const o of rows){ const ks = f[o.date]; if (ks) for (const k of ks.split(',')) if (o[k]!=null){ o[k] = null; qcDropped++; } }
+  }
   for (const o of rows){             // 파생 항목
     o.gdd5 = o.tavg==null ? null : Math.max(0, o.tavg-5);
     o.gdd10 = o.tavg==null ? null : Math.max(0, o.tavg-10);
@@ -522,7 +526,7 @@ function toExcel(){
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(r2), '기간 요약');
   const r3 = [['조회 기간', `${from} ~ ${to}`], ['묶음 단위', {day:'일',week:'주',dekad:'순',month:'월',year:'연'}[state.agg]],
     ['지점', keys.map(stName).join(', ')], ['출처','기상청 API허브 종관기상관측(ASOS)·방재기상관측(AWS) 일자료'],
-    ['방재 이상값', AWS_QC ? '센서 오류로 보이는 방재 기온(평균이 그날 최저-1℃~최고+1℃ 밖, 최저 -35℃ 미만·33℃ 초과, 최고 42℃ 초과)은 빈칸 처리. 원자료는 그대로 보관' : '기상청 원자료 그대로'], ['내려받은 시각', new Date().toLocaleString('ko-KR')]];
+    ['방재 이상값', AWS_QC ? ('센서 오류로 보이는 방재 기온은 빈칸 처리: ' + (awsQc?.rules || '주변 지점 비교')) : '기상청 원자료 그대로'], ['내려받은 시각', new Date().toLocaleString('ko-KR')]];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(r3), '조회 조건');
   XLSX.writeFile(wb, `기상자료_${from}_${to}.xlsx`);
 }

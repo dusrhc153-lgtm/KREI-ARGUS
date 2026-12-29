@@ -679,6 +679,11 @@ def main():
     save_done()
     stations['updated'] = dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M')
     save_json(st_path, stations)
+    try:                                   # 방재 기온 센서 오류 표시 (화면·엑셀에서 빈칸으로)
+        import qc_aws
+        qc_aws.run()
+    except Exception as e:                  # 표시가 실패해도 수집은 성공으로
+        log(f'방재 품질 표시 실패: {e}')
     log(f'끝. 총 호출 {CALLS["n"]}회')
     last = max((v.get('last', '') for n in ('asos', 'aws') for v in stations[n].values()), default='')
     record(bool(done.get('asos') or done.get('aws')) or not NOTES, f'ASOS {len(done.get("asos", []))}일 · AWS {len(done.get("aws", []))}일 보관, 호출 {CALLS["n"]}회' + (' · 확인 필요: ' + ' / '.join(NOTES) if NOTES else ''),
