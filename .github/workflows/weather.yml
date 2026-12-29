@@ -52,6 +52,7 @@ jobs:
           IN_NET: ${{ inputs.network || 'all' }}
           IN_PROBE: ${{ inputs.probe }}
           IN_VERIFY: ${{ inputs.verify }}
+          VERIFY_SEED: ${{ github.run_id }}   # 검수할 때마다 다른 날짜·지점 표본
         run: |
           if [ "$IN_VERIFY" = "true" ]; then python collect/weather/verify_weather.py; exit $?; fi
           if [ "$IN_PROBE" = "true" ]; then python collect/weather/fetch_weather.py --probe; exit $?; fi
