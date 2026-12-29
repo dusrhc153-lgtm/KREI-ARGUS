@@ -599,10 +599,20 @@ const WI = {
   rh: ["평균습도", "%", "mean"], ws: ["평균풍속", "m/s", "mean"], gdd5: ["생육도일(5℃)", "℃·일", "sum"], frost: ["서리 위험일(최저 0℃ 이하)", "일", "sum"], hot: ["폭염일(최고 33℃ 이상)", "일", "sum"],
 };
 const WSAY = [["frost", /서리\S*/], ["hot", /폭염\S*/], ["gdd5", /생육도일/], ["tmin", /최저\s*(?:기온|온도)/], ["tmax", /최고\s*(?:기온|온도)/], ["tavg", /평균\s*(?:기온|온도)/], ["rain", /강수량?|강우량?|비\s*(?:가\s*)?(?:왔|온|내렸|얼마)\S*/], ["sunshine", /일조\S*/], ["solar", /일사\S*/], ["rh", /습도/], ["ws", /풍속|바람/]];
-const wxRows = key => WX[key] ??= fetch(`${ROOT}data/weather/${key.replace(":", "/")}.csv`, { cache: "no-cache" }).then(r => { if (!r.ok) throw Error(key); return r.text(); }).then(t => {
-  const [head, ...L] = t.trim().split(/\r?\n/).map(l => l.split(","));
-  return L.map(c => { const o = {}; head.forEach((h, i) => { o[h] = !i ? c[0] : c[i] === "" || c[i] === undefined ? null : +c[i]; }); o.gdd5 = o.tavg == null ? null : Math.max(0, o.tavg - 5); o.frost = o.tmin == null ? null : +(o.tmin <= 0); o.hot = o.tmax == null ? null : +(o.tmax >= 33); return o; });
-}).catch(e => { delete WX[key]; throw e; });
+const wxRow = c => { c.gdd5 = c.tavg == null ? null : Math.max(0, c.tavg - 5); c.frost = c.tmin == null ? null : +(c.tmin <= 0); c.hot = c.tmax == null ? null : +(c.tmax >= 33); return c; };
+// year_files_from 앞은 <지점>.csv 한 파일, 그 뒤는 <연도>/<지점>.csv (weather.html readRows와 같음)
+const wxRows = key => WX[key] ??= (async () => {
+  const S = WX.st ??= await getJSON("data/weather/stations.json"), [net, id] = key.split(":"), m = S[net]?.[id] || {}, from = S.year_files_from || 9999, y0 = +(m.first || "0").slice(0, 4), y1 = +(m.last || "0").slice(0, 4), urls = [];
+  if (y0 < from) urls.push(`${id}.csv`);
+  for (let y = Math.max(y0, from); y <= y1; y++) urls.push(`${y}/${id}.csv`);
+  const parts = await Promise.all(urls.map(async u => {
+    const r = await fetch(`${ROOT}data/weather/${net}/${u}`, { cache: "no-cache" }); if (r.status === 404) return null; if (!r.ok) throw Error(key);
+    const [head, ...L] = (await r.text()).trim().split(/\r?\n/).map(l => l.split(","));
+    return L.map(c => { const o = {}; head.forEach((h, i) => { o[h] = !i ? c[0] : c[i] === "" || c[i] === undefined ? null : +c[i]; }); return wxRow(o); });
+  }));
+  if (parts.every(p => !p)) throw Error(key);
+  return parts.flatMap(p => p || []);
+})().catch(e => { delete WX[key]; throw e; });
 const wxVal = (rows, it, [a, b]) => { const f = ds(a), t = ds(b), x = rows.filter(r => r.date >= f && r.date <= t && r[it] != null).map(r => r[it]), s = x.reduce((p, c) => p + c, 0); return { n: x.length, v: x.length ? WI[it][2] === "sum" ? s : s / x.length : null }; };
 function wxNorm(rows, it, [a, b]) { // 자료가 80% 이상 있는 지난 해들의 평균
   const x = [], need = (b - a + 1) * .8; for (let k = 1; k <= 30 && yearsBack(a, k) >= dn(rows[0].date) - 366; k++) { const r = wxVal(rows, it, [yearsBack(a, k), yearsBack(b, k)]); if (r.n >= need && r.v != null) x.push(r.v); }

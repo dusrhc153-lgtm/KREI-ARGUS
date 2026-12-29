@@ -248,7 +248,7 @@ async function loadStations(){
   const r = await fetch(DATA+'stations.json', {cache:'no-cache'});
   if (!r.ok) throw new Error('지점 목록(stations.json)이 아직 없습니다. 첫 자동 수집이 끝나면 나타납니다.');
   const j = await r.json();
-  stations = {asos:j.asos||{}, aws:j.aws||{}};
+  stations = {asos:j.asos||{}, aws:j.aws||{}}; yearFrom = j.year_files_from || 9999;
   $('#updated').textContent = j.updated ? `자료 갱신 ${j.updated}` : '';
 }
 // 방재(AWS) 원자료는 기상청 품질검사 전 자료라 센서 오류로 보이는 값이 섞여 있음 (2026-12 검수).
@@ -262,14 +262,26 @@ async function loadQc(){
   catch(e){ awsQc = {flags:{}}; }
   return awsQc;
 }
+// 지점 자료: yearFrom 앞은 <지점>.csv 한 파일, 그 뒤는 <연도>/<지점>.csv. 이어 붙여 읽음
+let yearFrom = 9999;
+async function readRows(net, stn){
+  const m = stations[net]?.[stn] || {}, y0 = +(m.first||'0').slice(0,4), y1 = +(m.last||'0').slice(0,4), urls = [];
+  if (y0 < yearFrom) urls.push(`${stn}.csv`);
+  for (let y = Math.max(y0, yearFrom); y <= y1; y++) urls.push(`${y}/${stn}.csv`);
+  const parts = await Promise.all(urls.map(async u => {
+    const r = await fetch(`${DATA}${net}/${u}`, {cache:'no-cache'});
+    if (r.status===404) return null;          // 그해 관측이 없던 지점
+    if (!r.ok) throw new Error(`${stName(net+':'+stn)} 자료를 받지 못했습니다.`);
+    const lines = (await r.text()).trim().split(/\r?\n/), head = lines.shift().split(',');
+    return lines.map(l => { const c = l.split(','), o = {date:c[0]}; head.forEach((h,i)=>{ if(i) o[h] = c[i]===''||c[i]===undefined ? null : +c[i]; }); return o; });
+  }));
+  if (parts.every(p => !p)) throw new Error(`${stName(net+':'+stn)} 자료가 없습니다.`);
+  return parts.flatMap(p => p || []);
+}
 async function loadSeries(key){
   if (cache[key]) return cache[key];
   const [net, stn] = key.split(':');
-  const r = await fetch(`${DATA}${net}/${stn}.csv`, {cache:'no-cache'});
-  if (!r.ok) throw new Error(`${stName(key)} 자료가 없습니다.`);
-  const lines = (await r.text()).trim().split(/\r?\n/);
-  const head = lines.shift().split(',');
-  const rows = lines.map(l => { const c = l.split(','), o = {date:c[0]}; head.forEach((h,i)=>{ if(i) o[h] = c[i]===''||c[i]===undefined ? null : +c[i]; }); return o; });
+  const rows = await readRows(net, stn);
   if (net==='aws' && AWS_QC){
     const f = (await loadQc()).flags?.[stn] || {};
     for (const o of rows){ const ks = f[o.date]; if (ks) for (const k of ks.split(',')) if (o[k]!=null){ o[k] = null; qcDropped++; } }

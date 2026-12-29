@@ -12,11 +12,14 @@
 
 python collect/weather/qc_aws.py
 """
-import csv
 import datetime as dt
 import json
 import os
+import sys
 from statistics import median
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch_weather import read_station  # noqa: E402  (연도별 파일을 이어 읽음)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, 'data', 'weather')
@@ -49,19 +52,17 @@ def neighbours(meta):
 def load(stns):
     vals = {}
     for s in stns:
-        p = os.path.join(DATA, 'aws', f'{s}.csv')
-        if not os.path.exists(p):
-            continue
         rec = {}
-        with open(p, encoding='utf-8') as f:
-            for r in csv.DictReader(f):
-                v = []
-                for k in FIELDS:
-                    try:
-                        v.append(float(r[k]))
-                    except (KeyError, ValueError):
-                        v.append(None)
-                rec[r['date']] = v
+        for d, r in read_station('aws', s).items():
+            v = []
+            for k in FIELDS:
+                try:
+                    v.append(float(r[k]))
+                except (KeyError, ValueError):
+                    v.append(None)
+            rec[d] = v
+        if not rec:
+            continue
         vals[s] = rec
     return vals
 
