@@ -174,11 +174,15 @@ $("szY").onchange=e=>{year=+e.target.value;pickSet()};
 /* 시·군·구 잠금. 열쇠는 관리자 메뉴와 같고 이 탭에만 남습니다 */
 const L=window.FDLock;
 async function openCities(){
- const c=await L.city();cities=c||null;
- $("lkMsg").textContent=c?"":"시·군·구 자료가 아직 없습니다. 관리자 메뉴의 품종별 자료 올리기에서 엑셀을 올리면 나옵니다.";
- $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="다시 잠그기";if(map)pickSet()}
+ const c=await L.city();cities=c||{}; // 아직 올린 자료가 없어도 화면은 시·군·구까지 열어 둡니다
+ $("lkMsg").innerHTML=c?"":'시·군·구 값을 아직 올리지 않아 시·도 평균만 나옵니다. <a href="index.html#admin">관리자 메뉴</a>의 품종별 자료 올리기에서 엑셀을 올려 주세요.';
+ $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="다시 LOCK";if(map)pickSet()}
+function closeCities(){cities=null;city="";$("lkBtn").textContent="시·군·구 보기 (관리자)";$("lkMsg").textContent="";if(map)pickSet()}
+// 관리자 메뉴나 다른 탭에서 로그인하거나 잠그면 이 화면도 맞춥니다(뒤로 가기로 돌아온 때 포함)
+async function syncLock(){if(!map)return;try{if(await L.resume()){if(!cities)await openCities()}else if(cities)closeCities()}catch(e){$("lkMsg").textContent=e.message}}
+addEventListener("fdlock",syncLock);addEventListener("pageshow",e=>{if(e.persisted)syncLock()});
 $("lkBtn").onclick=()=>{
- if(L.key){L.forget();cities=null;city="";$("lkBtn").textContent="시·군·구 보기 (관리자)";$("lkMsg").textContent="";pickSet();return}
+ if(L.key){L.forget();closeCities();return}
  $("lkForm").hidden=!$("lkForm").hidden;if(!$("lkForm").hidden)$("lkPw").focus()};
 $("lkForm").onsubmit=async e=>{e.preventDefault();const b=$("lkForm").querySelector("button");b.disabled=true;$("lkMsg").textContent="확인하는 중…";
  try{if(await L.unlock($("lkPw").value))await openCities();else $("lkMsg").textContent="비밀번호가 맞지 않습니다"}
