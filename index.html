@@ -300,6 +300,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 .ipk .chiprow{flex-wrap:wrap;overflow:visible}
 .ipk .chiprow button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .tile small.stale{display:block;color:var(--up);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
+.wgprev{display:flex;gap:12px;margin:4px 0 14px;padding:14px;border-radius:18px;background:var(--soft)}.wgprev img{height:180px;width:auto}
 .dla{display:inline-flex;align-items:center;text-decoration:none}
 /* ── 휴대폰 화면 (640px까지). PC 화면에는 영향 없음 ── */
 #trOpt>summary{display:none}
@@ -553,7 +554,10 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page view stackv" id="v-lock" hidden>
  <div class="dhead"><span><h2>위젯</h2></span></div>
  <div class="card" data-os="android"><h3 class="h3">갤럭시</h3>
-  <p class="eyebrow" style="margin:0">준비 중</p>
+  <div class="wgprev"><img src="assets/widget/one.png" alt="품목 하나 위젯 예: 사과 부사 가격, 전년비, 그래프"><img src="assets/widget/all.png" alt="6개 품목 위젯 예"></div>
+  <ol class="steps"><li><b>위젯 앱 받기</b> → 받은 파일 열기 → 설치</li><li>앱 열기 → 품목 선택 → <b>추가</b></li><li>품목마다 반복 · 위젯을 길게 눌러 크기 조절</li></ol>
+  <div class="btns" style="margin:10px 0 0"><a class="btn primary dla" href="downloads/widget/KREI-ARGUS-widget.apk" download>위젯 앱 받기</a></div>
+  <details class="howto"><summary>설치가 막힐 때</summary><p class="eyebrow">스토어 앱이 아니라 막힐 수 있음<br>설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단 끄기 → 설치 → 다시 켜기</p></details>
  </div>
  <div class="card" data-os="ios"><h3 class="h3">아이폰</h3>
   <ol class="steps"><li>무료 앱 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a> 설치</li>
