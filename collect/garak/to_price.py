@@ -113,7 +113,7 @@ def standard_prices(obs, vol, okv, recent):
                 pool.setdefault((u, g, vv), {}).setdefault((d[5:7], sun(d)), {}).setdefault(int(d[:4]), []).append((p, w))
     out = {}
     for (u, g, vv), bym in pool.items():
-        for (Y, m, sn) in want:
+        for (Y, m, sn) in sorted(want):  # 순서가 매번 달라지면 자료가 같아도 파일이 바뀐 것으로 저장됨
             ys = bym.get((m, sn), {})
             prev = [ys.get(y) for y in range(Y - 5, Y)]
             if not all(prev):
