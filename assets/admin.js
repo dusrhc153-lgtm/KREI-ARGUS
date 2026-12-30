@@ -50,7 +50,7 @@
     repo = $("adRepo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
     // 붙여 넣을 때 섞이는 공백·줄바꿈·보이지 않는 글자는 뺍니다
     token = $("adToken").value.replace(/[^\x21-\x7e]/g, "");
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast("저장소와 토큰을 넣어 주세요");
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast("저장소·토큰 필요");
     if (!/^(github_pat_|gh[a-z]_)\w{20,}$/.test(token)) return connFail("GitHub 토큰이 아닌 값입니다. <b>github_pat_</b>로 시작하는 값을 처음부터 끝까지 복사해 넣어 주세요. 관리자 비밀번호나 기상청·가락시장 인증키는 이 칸에 넣지 않습니다.");
     $("adConn").textContent = "연결하는 중…";
     try {
@@ -87,7 +87,7 @@
       $("adRuns").innerHTML = j.workflow_runs.map(r => {
         const st = r.status !== "completed" ? ["", "진행 중"] : r.conclusion === "success" ? ["ok", "성공"] : ["err", "실패"];
         return `<a class="run" href="${esc(r.html_url)}" target="_blank" rel="noopener"><span><i class="dot ${st[0]}"></i>${st[1]}</span><span>${esc(r.name)} <span class="eyebrow">${esc(r.event === "schedule" ? "자동" : "수동")}</span></span><span class="eyebrow">${esc(when(new Date(r.created_at).toLocaleString("sv-SE")))}</span></a>`;
-      }).join("") || '<p class="eyebrow">아직 실행 기록이 없습니다</p>';
+      }).join("") || '<p class="eyebrow">실행 기록 없음</p>';
     } catch (e) { $("adRuns").innerHTML = `<p class="eyebrow">실행 기록을 못 읽었습니다: ${esc(e.message)}</p>`; }
   }
   async function saveSecret(name, value) {
@@ -100,19 +100,19 @@
     readForm();
     const body = { message: "관리자 화면에서 수집 설정 변경", content: b64u(JSON.stringify(cfg, null, 2) + "\n"), ...(cfgSha ? { sha: cfgSha } : {}) };
     const r = await gh(`/repos/${repo}/contents/config/sources.json`, { method: "PUT", body: JSON.stringify(body) });
-    cfgSha = r.content.sha; dirty = false; $("adCfgMsg").textContent = "저장했습니다. 다음 수집부터 적용됩니다.";
+    cfgSha = r.content.sha; dirty = false; $("adCfgMsg").textContent = "저장 완료 · 다음 수집부터 적용";
   }
   async function dispatch(inputs, wf = "price.yml") {
     await gh(`/repos/${repo}/actions/workflows/${wf}/dispatches`, { method: "POST", body: JSON.stringify({ ref: info.default_branch, inputs }) });
-    toast("수집을 시작했습니다. 몇 분 뒤 기록에 보입니다"); setTimeout(loadRuns, 4000);
+    toast("수집 시작 · 몇 분 뒤 기록 확인"); setTimeout(loadRuns, 4000);
   }
   const b64url = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   function parsePush(code) {
     const m = /^KREIPUSH1\.([\w-]+)$/.exec((code || "").replace(/\s+/g, ""));
-    if (!m) throw new Error("알림 코드 모양이 아닙니다");
+    if (!m) throw new Error("알림 코드 오류");
     const t = m[1].replace(/-/g, "+").replace(/_/g, "/");
     const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0))));
-    if (!/^https:\/\//.test(j?.s?.endpoint || "") || !j.s.keys?.p256dh || !j.s.keys?.auth) throw new Error("알림 코드가 깨졌습니다");
+    if (!/^https:\/\//.test(j?.s?.endpoint || "") || !j.s.keys?.p256dh || !j.s.keys?.auth) throw new Error("알림 코드 오류");
     const times = Array.isArray(j.times) ? j.times.map(Number).filter(h => h === 7 || h === 14) : [7];
     const f = j.fields || {}, fields = { py: f.py !== false, pn: f.pn !== false, vol: !!f.vol };
     return { s: j.s, items: Array.isArray(j.items) ? j.items.map(String).slice(0, 12) : [], name: String(j.name || "휴대폰").slice(0, 20), times, fields };
@@ -145,7 +145,7 @@
     return `${p.name} · ${d.slot}번 칸`;
   }
   async function pushReady() {
-    if (cfg?.push?.vapid_public && secretsSet?.VAPID_PRIVATE_KEY) return toast("이미 준비돼 있습니다");
+    if (cfg?.push?.vapid_public && secretsSet?.VAPID_PRIVATE_KEY) return toast("준비 완료");
     const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
     const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
@@ -159,10 +159,10 @@
     const devs = cfg?.push?.devices || [];
     const ready = !!(cfg?.push?.vapid_public && secretsSet?.VAPID_PRIVATE_KEY);
     const st = status.push || {};
-    $("adPush").innerHTML = !on ? '<p class="eyebrow">연결하면 보입니다</p>' :
+    $("adPush").innerHTML = !on ? '<p class="eyebrow">연결 필요</p>' :
       `<p class="eyebrow" style="margin:0 0 6px"><i class="dot ${ready ? "ok" : ""}"></i>${ready ? "알림 준비됨" : "알림 준비 전"}${st.last_run ? ` · 마지막 발송 ${esc(when(st.last_run))} · ${esc(st.message || "")}` : ""}</p>` +
       (devs.length ? devs.map(d => `<div class="sec"><div class="h"><span><b>${esc(d.name || "휴대폰")}</b> <span class="eyebrow">${d.slot}번 칸 · ${esc((d.times || [7]).map(t => t + "시").join("·") || "시간 꺼짐")} · ${esc((d.items || []).join(", ") || "6개 품목 전체")}</span></span><span class="eyebrow">${esc(d.added || "")} <button class="btn" type="button" data-pdel="${d.slot}">삭제</button></span></div></div>`).join("")
-        : '<p class="eyebrow">알림 받는 휴대폰이 아직 없습니다</p>');
+        : '<p class="eyebrow">등록된 휴대폰 없음</p>');
     $("adPushReady").disabled = !on || ready; $("adPushAdd").disabled = !on || !ready; $("adPushTest").disabled = !on || !ready || !devs.length;
   }
   /* 여러 파일을 커밋 하나로 저장합니다. 수집 작업이 먼저 커밋했으면 최신 내용으로 다시 만듭니다.
@@ -192,17 +192,17 @@
   /* 관리자 비밀번호 */
   let opened = false, forgot = false, lockSet = false;
   const view = $("v-admin");
-  view.insertAdjacentHTML("afterbegin", `<div class="card gate" id="adGate"><div class="eyebrow">관리자 전용</div><h2>관리자 메뉴가 LOCK 상태입니다</h2>
+  view.insertAdjacentHTML("afterbegin", `<div class="card gate" id="adGate"><div class="eyebrow">LOCK</div><h2>관리자 메뉴</h2>
     <form id="adGateForm" class="field"><input type="text" name="username" value="admin" autocomplete="username" hidden><label class="inp"><span>관리자 비밀번호</span><input id="adGatePw" type="password" autocomplete="current-password" required></label>
-    <div class="btns"><button class="btn primary" type="submit">열기</button><button class="btn" type="button" id="adForgot">비밀번호를 잊었어요</button></div></form>
+    <div class="btns"><button class="btn primary" type="submit">UNLOCK</button><button class="btn" type="button" id="adForgot">비밀번호 재설정</button></div></form>
     <div class="eyebrow" id="adGateMsg" role="alert"></div></div>`);
   $("adConn").closest(".card").id = "adConnCard";
   $("adConnCard").insertAdjacentHTML("afterend", `<div class="card" id="adPwCard"><div class="eyebrow">LOCK</div><h3 class="h3">관리자 비밀번호</h3>
     <p class="eyebrow" id="adPwState" style="margin:0 0 8px"></p>
     <form id="adPwForm"><input type="text" name="username" value="admin" autocomplete="username" hidden><div class="two"><label class="inp"><span>새 비밀번호 (6자리 이상)</span><input id="adPw1" type="password" autocomplete="new-password"></label><label class="inp"><span>한 번 더</span><input id="adPw2" type="password" autocomplete="new-password"></label></div>
-    <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 LOCK</button></div></form>
+    <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">LOCK</button></div></form>
     <div class="eyebrow" id="adPwMsg" role="status"></div>
-    <details class="howto"><summary>무엇이 LOCK 되나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>사과 실측 분석의 시·군·구 값</b>도 암호화해 둡니다. 비밀번호가 없으면 시·도 값만 보입니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일과 시·군·구 자료를 새 비밀번호로 다시 LOCK 합니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일과 실측 엑셀을 다시 올려야 합니다.</li></ul></details></div>`);
+    <details class="howto"><summary>보호 대상</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>사과 실측 분석의 시·군·구 값</b>도 암호화해 둡니다. 비밀번호가 없으면 시·도 값만 보입니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일과 시·군·구 자료를 새 비밀번호로 다시 암호화합니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일과 실측 엑셀을 다시 올려야 합니다.</li></ul></details></div>`);
   /* 운영 안내서: 담당자가 이 메뉴만 보고 관리할 수 있게 적습니다. 저장소가 공개이니 비밀번호·인증키·토큰 값은 쓰지 않습니다.
      data-go는 이 화면의 해당 칸으로 가는 링크, data-gh는 지금 저장소의 GitHub 화면 링크(저장소 이름이 바뀌어도 따라감) */
   const go = (id, t) => `<a href="#admin" data-go="${id}">${t}</a>`;
@@ -241,7 +241,7 @@
     $("adYear").innerHTML = `<option value="auto">자동${ok ? ` (자료의 최근 연도, 지금 ${last}년)` : ""}</option>` + ys.map(y => `<option value="${y}">${y}년${ok && y > last ? " (자료가 들어오면 바뀜)" : ""}</option>`).join("");
     $("adYear").value = msg == null && keep ? keep : String(viewYear || "auto");
     $("adYearGo").disabled = !connected() || !canWrite() || viewYear == null;
-    $("adYearMsg").textContent = msg || (!connected() ? "바꾸려면 아래에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다."
+    $("adYearMsg").textContent = msg || (!connected() ? "GitHub 연결 필요" : !canWrite() ? "토큰 쓰기 권한 없음"
       : viewYear > 0 && ok && viewYear < last ? `${last}년 자료가 있지만 기준 연도가 ${viewYear}년이라 화면에 나오지 않습니다.` : "");
   }
   async function saveYear() {
@@ -258,15 +258,15 @@
   function renderLock() {
     view.classList.toggle("unlocked", opened); view.classList.toggle("forgot", !opened && forgot);
     $("adGateMsg").textContent = !opened && forgot ? "아래에 GitHub 토큰을 넣고 연결하면 비밀번호를 새로 정할 수 있습니다." : "";
-    $("adPwState").textContent = !lockSet ? "아직 비밀번호가 없습니다. 지금은 누구나 이 메뉴를 볼 수 있습니다." : window.FDLock.key ? "설정됨 · 앱 내려받기와 이 메뉴가 LOCK 상태입니다." : "설정됨 · 잊은 비밀번호로 LOCK 한 앱 파일은 새 비밀번호를 정한 뒤 다시 올려야 합니다.";
+    $("adPwState").textContent = !lockSet ? "비밀번호 없음 · 누구나 열람 가능" : window.FDLock.key ? "설정됨" : "설정됨 · 새 비밀번호를 정하면 앱 파일 다시 올리기 필요";
     $("adPwGo").disabled = !connected() || !canWrite(); $("adLockNow").disabled = !lockSet;
-    if (!connected()) $("adPwMsg").textContent = "비밀번호를 정하려면 먼저 위에서 GitHub에 연결해 주세요.";
-    else if (!canWrite()) $("adPwMsg").textContent = "이 토큰에는 쓰기 권한이 없습니다.";
+    if (!connected()) $("adPwMsg").textContent = "GitHub 연결 필요";
+    else if (!canWrite()) $("adPwMsg").textContent = "토큰 쓰기 권한 없음";
     else if (/먼저 위에서|쓰기 권한/.test($("adPwMsg").textContent)) $("adPwMsg").textContent = "";
   }
   async function setPassword(pw) {
     const K = window.FDLock, next = await K.create(pw), stale = [];
-    await commitFiles("관리자 비밀번호 설정, 앱 파일 다시 LOCK", async (read, readBytes) => {
+    await commitFiles("관리자 비밀번호 설정, 앱 파일 다시 암호화", async (read, readBytes) => {
       stale.length = 0;
       const cur = await read("config/lock.json"), apps = await read("config/apps.json"), out = [];
       if (cur.set && K.key && cur.kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
@@ -300,15 +300,15 @@
     const was = $("arApp").value;
     $("arApp").innerHTML = APPS.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.platform)})</option>`).join("");
     if (was) $("arApp").value = was;
-    $("arList").innerHTML = APPS.flatMap(a => (a.versions || []).map(v => `<div class="sec"><div class="h"><span><b>${esc(a.name)} ${esc(v.version)}</b>${v.pre ? ' <span class="eyebrow">시험판</span>' : ""}</span><span class="eyebrow">${esc(v.date)} · ${!v.kid ? "LOCK 안 됨" : v.kid === window.FDLock.kid ? "LOCK" : "예전 비밀번호로 LOCK, 다시 올려 주세요"}</span></div></div>`)).join("") || '<p class="eyebrow">아직 올린 버전이 없습니다</p>';
+    $("arList").innerHTML = APPS.flatMap(a => (a.versions || []).map(v => `<div class="sec"><div class="h"><span><b>${esc(a.name)} ${esc(v.version)}</b>${v.pre ? ' <span class="eyebrow">시험판</span>' : ""}</span><span class="eyebrow">${esc(v.date)} · ${!v.kid ? "UNLOCK" : v.kid === window.FDLock.kid ? "LOCK" : "예전 비밀번호 · 다시 올리기 필요"}</span></div></div>`)).join("") || '<p class="eyebrow">버전 없음</p>';
   }
   async function release() {
     const K = window.FDLock, id = $("arApp").value, ver = $("arVer").value.trim().replace(/^v/i, ""), file = $("arFile").files[0];
-    if (!lockSet || !K.key) return toast("먼저 위에서 관리자 비밀번호를 설정해 주세요");
-    if (!id || !/^[\w-]+(\.[\w-]+)*$/.test(ver)) return toast("버전을 1.0.0 처럼 넣어 주세요");
-    if (!file) return toast("올릴 파일을 골라 주세요");
-    if (file.size > MAXMB * 1e6) return toast(`파일은 ${MAXMB}MB까지 올릴 수 있습니다`);
-    $("arMsg").textContent = `암호화해서 올리는 중… (${(file.size / 1e6).toFixed(1)}MB)`;
+    if (!lockSet || !K.key) return toast("관리자 비밀번호 설정 필요");
+    if (!id || !/^[\w-]+(\.[\w-]+)*$/.test(ver)) return toast("버전 형식: 1.0.0");
+    if (!file) return toast("파일 선택 필요");
+    if (file.size > MAXMB * 1e6) return toast(`파일 ${MAXMB}MB까지 가능`);
+    $("arMsg").textContent = `올리는 중… (${(file.size / 1e6).toFixed(1)}MB)`;
     const plain = new Uint8Array(await file.arrayBuffer()), name = `${id}-${ver}${(file.name.match(/\.[a-z0-9]+$/i) || [".zip"])[0]}`;
     const path = `downloads/${id}/${name}.${K.kid}.enc`, bytes = await K.seal(K.key, plain, name);
     const notes = $("arNotes").value.trim(), pre = $("arPre").checked;
@@ -316,7 +316,7 @@
     await commitFiles(`앱 배포: ${id} ${ver}`, async read => {
       const cur = await read("config/lock.json"), apps = await read("config/apps.json"), a = apps.apps.find(x => x.id === id);
       if (cur.kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
-      if (!a) throw new Error("앱 목록에 없는 앱입니다");
+      if (!a) throw new Error("없는 앱");
       const old = (a.versions ??= []).find(v => v.version === ver), out = [];
       if (old && old.kid === K.kid) throw new Error(`${ver} 버전이 이미 있습니다. 버전 번호를 올려 주세요`);
       if (old && old.file !== path) out.push({ path: old.file, remove: true });
@@ -324,7 +324,7 @@
       a.versions = [v, ...a.versions.filter(x => x !== old)]; label = `${a.name} ${ver}`;
       return [...out, { path, bytes }, { path: "config/apps.json", text: json(apps) }];
     });
-    $("arMsg").textContent = "올렸습니다. 1~2분 뒤 내려받기 페이지에 나옵니다."; toast(`${label} 올렸습니다`);
+    $("arMsg").textContent = "올리기 완료 · 1~2분 뒤 반영"; toast(`${label} 올리기 완료`);
     $("arVer").value = ""; $("arNotes").value = ""; $("arFile").value = "";
     loadApps();
   }
@@ -347,7 +347,7 @@
       <div class="eyebrow">사진 ${m.photos}장 · 시·도 ${Object.keys(m.regions).length}곳 · 시·군 ${places.length}곳${m.unknown ? ` · 위치를 몰라 뺀 사진 ${m.unknown}장` : ""}</div>
       <div class="eyebrow">${esc(places.slice().sort((a, b) => b.n - a.n).slice(0, 5).map(p => `${p.name} ${p.avg.toFixed(1)}% (${p.n}장)`).join(", "))}${places.length > 5 ? " …" : ""}</div></div>`;
     if (m.variety && $("apVar").value !== NEW && m.variety !== $("apVar").value) $("cmPreview").insertAdjacentHTML("beforeend", `<p class="eyebrow" role="alert" style="color:var(--up)">엑셀에 적힌 품종(${esc(m.variety)})과 위에서 고른 품종(${esc($("apVar").value)})이 다릅니다. 확인해 주세요.</p>`);
-    $("cmMsg").textContent = !connected() ? "올리려면 먼저 위에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다." : "";
+    $("cmMsg").textContent = !connected() ? "GitHub 연결 필요" : !canWrite() ? "토큰 쓰기 권한 없음" : "";
   }
   async function pickColor() {
     const file = $("cmFile").files[0]; colorMap = null; renderColor();
@@ -364,7 +364,7 @@
       d.color = C.putSet(d.color, m); d.city.color = C.putSet(d.city.color, { variety, year, places: m.places });
     });
     colorMap = null; $("cmFile").value = ""; renderColor();
-    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("착색률 결과를 올렸습니다"); loadSets(variety);
+    $("cmMsg").textContent = "올리기 완료 · 1~2분 뒤 반영"; toast("착색률 올리기 완료"); loadSets(variety);
   }
   /* 사과 실측 분석의 품종·연도: 착색률과 크기·무게가 같은 이름표를 씁니다 */
   const COLOR = "data/color/map.json", SIZE = "data/size/apple.json", NEW = "\u0001new";
@@ -376,7 +376,7 @@
      edit({ size, color, city }): 셋을 고칩니다. size·color는 공개 묶음, city.size·city.color는 잠긴 묶음 */
   async function commitApple(message, edit) {
     const K = window.FDLock;
-    if (!lockSet || !K?.key) throw new Error("시·군·구 값을 LOCK 해야 해서 관리자 비밀번호가 필요합니다. 새로고침한 뒤 비밀번호로 열어 주세요");
+    if (!lockSet || !K?.key) throw new Error("시·군·구 값을 암호화해야 해서 관리자 비밀번호가 필요합니다. 새로고침한 뒤 비밀번호로 열어 주세요");
     await commitFiles(message, async (read, readBytes) => {
       if ((await read("config/lock.json")).kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
       const old = await readBytes(K.cityPath(K.kid)).catch(none), was = { size: await readOr(read, SIZE), color: await readOr(read, COLOR) };
@@ -397,8 +397,8 @@
   function whichSet(first) {
     const now = new Date().getFullYear(), year = +$("apYear").value, pick = $("apVar").value;
     const variety = window.FDColor.cleanVariety(pick === NEW ? $("apNew").value : pick);
-    if (!variety) throw new Error("품종 이름을 한글, 영문, 숫자로 12자까지 넣어 주세요");
-    if (!Number.isInteger(year) || year < first || year > now) throw new Error(`연도를 ${first}~${now} 사이로 넣어 주세요`);
+    if (!variety) throw new Error("품종 이름: 한글, 영문, 숫자 12자까지");
+    if (!Number.isInteger(year) || year < first || year > now) throw new Error(`연도 범위: ${first}~${now}`);
     return { variety, year };
   }
   async function loadSets(show) {
@@ -409,7 +409,7 @@
       sets = [...window.FDColor.sets(c).map(x => ({ path: COLOR, kind: "착색률", variety: x.variety, year: x.year, info: `사진 ${x.photos}장` })),
         ...window.FDColor.sets(s).map(x => ({ path: SIZE, kind: "크기·무게", variety: x.variety, year: x.year, note: x.note, info: `필지 ${x.regions.reduce((n, p) => n + p.sites, 0)}곳` }))];
       $("stMsg").textContent = "";
-    } catch (e) { $("stMsg").textContent = "올린 자료를 읽지 못했습니다. 새로고침해 주세요."; }
+    } catch (e) { $("stMsg").textContent = "불러오기 실패 · 새로고침"; }
     if (show || $("apVar").value !== NEW) setVariety(show || $("apVar").value);
     renderSets();
   }
@@ -422,7 +422,7 @@
     $("apNewBox").hidden = v !== NEW; $("stEdit").hidden = !mine.length;
     $("stSave").disabled = !mine.length || !connected() || !canWrite();
     const cell = (y, path) => { const s = mine.find(s => s.year === y && s.path === path); return s ? esc([s.info, s.note].filter(Boolean).join(" · ")) : "없음"; };
-    $("stList").innerHTML = v === NEW ? "" : years.length ? `<table><thead><tr><th>${esc(v)}</th><th>크기·무게</th><th>착색률</th></tr></thead><tbody>${years.map(y => `<tr><td><b>${y}년</b></td><td>${cell(y, SIZE)}</td><td>${cell(y, COLOR)}</td></tr>`).join("")}</tbody></table>` : `<p class="eyebrow">${esc(v)} · 아직 올린 자료가 없습니다</p>`;
+    $("stList").innerHTML = v === NEW ? "" : years.length ? `<table><thead><tr><th>${esc(v)}</th><th>크기·무게</th><th>착색률</th></tr></thead><tbody>${years.map(y => `<tr><td><b>${y}년</b></td><td>${cell(y, SIZE)}</td><td>${cell(y, COLOR)}</td></tr>`).join("")}</tbody></table>` : `<p class="eyebrow">${esc(v)} · 자료 없음</p>`;
     $("stForm").innerHTML = !mine.length ? "" : `<label class="inp"><span>품종 이름 (이 품종의 모든 연도에 적용)</span><input id="stName" maxlength="12" value="${esc(v)}"></label>` +
       mine.sort((a, b) => b.year - a.year).map(s => `<div class="two" data-set="${s.i}" style="align-items:end"><label class="inp"><span>${esc(s.kind)} · ${esc(s.info)}</span><input data-y type="number" min="2020" max="2100" value="${s.year}" aria-label="${s.year}년 ${esc(s.kind)} 연도"></label><label class="chk"><input type="checkbox" data-del> 지우기</label></div>`).join("");
   }
@@ -432,8 +432,8 @@
     const left = next.filter(s => !s.del), changed = next.filter(s => s.del || s.nv !== s.variety || s.ny !== s.year);
     if (changed.some(s => !s.del && (!s.nv || !Number.isInteger(s.ny) || s.ny < 2020 || s.ny > now))) throw new Error(`품종 이름(12자까지)과 연도(2020~${now})를 확인해 주세요`);
     if (new Set(left.map(s => [s.path, s.nv, s.ny].join())).size < left.length) throw new Error("같은 자료에 품종과 연도가 같은 것이 둘 있습니다");
-    if (!changed.length) { $("stMsg").textContent = "바뀐 내용이 없습니다."; return; }
-    if (changed.some(s => s.del) && !confirm("고른 자료를 사이트에서 지울까요?")) return;
+    if (!changed.length) { $("stMsg").textContent = "바뀐 내용 없음"; return; }
+    if (changed.some(s => s.del) && !confirm("선택한 자료를 삭제할까요?")) return;
     $("stMsg").textContent = "저장하는 중…";
     await commitApple("사과 실측 분석 품종·연도 고치기", d => {
       const fix = (data, path) => {
@@ -445,13 +445,13 @@
       };
       for (const [k, path] of [["size", SIZE], ["color", COLOR]]) if (changed.some(s => s.path === path)) { d[k] = fix(d[k], path); d.city[k] = fix(d.city[k], path); }
     });
-    await loadSets(left.some(s => s.nv === name) ? name : null); $("stMsg").textContent = "저장했습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("저장했습니다");
+    await loadSets(left.some(s => s.nv === name) ? name : null); $("stMsg").textContent = "저장 완료 · 1~2분 뒤 반영"; toast("저장했습니다");
   }
   async function sizeForm() {
     if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
     const X = window.XLSX, wb = X.utils.book_new(), a = X.utils.aoa_to_sheet([["필지주소", "종경(mm)", "횡경(mm)", "과중(g)"]]);
     a["!cols"] = [{ wch: 46 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
-    const b = X.utils.aoa_to_sheet([["'입력' 시트에 필지마다 한 줄씩, 사과 한 개의 평균값을 넣어 주세요."], ["주소는 '경상남도 거창군 거창읍 …'처럼 시·도와 시·군·구부터 적습니다."], ["재지 못한 값은 비워 둡니다. 0을 넣지 않아도 됩니다."], ["품종과 연도는 파일이 아니라 올리는 화면에서 고릅니다."], ["주소는 올라가지 않고, 시·도 평균은 누구나 보고, 시·군·구 평균은 관리자 비밀번호로 잠겨 올라갑니다."]]);
+    const b = X.utils.aoa_to_sheet([["'입력' 시트에 필지마다 한 줄씩, 사과 한 개의 평균값 필요."], ["주소는 '경상남도 거창군 거창읍 …'처럼 시·도와 시·군·구부터 적습니다."], ["재지 못한 값은 비워 둡니다. 0을 넣지 않아도 됩니다."], ["품종과 연도는 파일이 아니라 올리는 화면에서 고릅니다."], ["주소는 올라가지 않고, 시·도 평균은 누구나 보고, 시·군·구 평균은 관리자 비밀번호로 암호화해 올립니다."]]);
     b["!cols"] = [{ wch: 80 }];
     X.utils.book_append_sheet(wb, a, "입력"); X.utils.book_append_sheet(wb, b, "작성 방법");
     X.writeFile(wb, "사과_크기무게_양식.xlsx");
@@ -465,7 +465,7 @@
     const { places, unknown, blank, part, same, divided } = sizeSet, lines = a => a.slice(0, 10).join(", ") + (a.length > 10 ? " …" : ""), F = window.FDSize.FIELDS, sites = places.reduce((s, p) => s + p.sites, 0);
     $("szPreview").innerHTML = `<div class="scroll"><table><thead><tr><th>시·군·구</th><th>필지</th>${F.map(f => `<th>${f.name}(${f.unit})</th>`).join("")}</tr></thead><tbody>${places.map(p => `<tr><td>${esc(p.name)}</td><td>${p.sites}</td>${F.map(f => `<td>${p[f.k] == null ? "–" : p[f.k].toFixed(f.digits)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="eyebrow">필지 ${sites}곳을 ${divided ? "잰 개수로 나눈 뒤 " : ""}시·군·구 ${places.length}곳으로 묶었습니다.${unknown.length ? ` 주소를 읽지 못해 뺀 줄: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? " …" : ""}번째` : ""}${blank.length ? ` 세 값이 모두 비어 뺀 줄 ${blank.length}개: ${lines(blank)}번째.` : ""}${part.length ? ` 일부 값이 비거나 오류여서 그 값만 뺀 줄 ${part.length}개: ${lines(part)}번째.` : ""}${same.length ? ` 세 값이 똑같은 줄: ${lines(same)}번째. 두 번 넣은 것이 아닌지 확인해 주세요.` : ""}</p>`;
-    $("szMsg").textContent = !connected() ? "올리려면 먼저 위에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다." : "";
+    $("szMsg").textContent = !connected() ? "GitHub 연결 필요" : !canWrite() ? "토큰 쓰기 권한 없음" : "";
   }
   async function pickSize() {
     const turn = ++sizeTurn, file = $("szFile").files[0]; sizeSet = null; renderSize();
@@ -494,7 +494,7 @@
       d.city.size = C.putSet(d.city.size, { variety, year, places: now });
     });
     sizeSet = null; $("szFile").value = ""; $("szAll").checked = false; renderSize();
-    $("szMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("크기·무게를 올렸습니다"); loadSets(variety);
+    $("szMsg").textContent = "올리기 완료 · 1~2분 뒤 반영"; toast("크기·무게 올리기 완료"); loadSets(variety);
   }
   function readForm() {
     if (!cfg) return;
@@ -509,11 +509,11 @@
   function render() {
     const on = connected(), ro = !on;
     $("adConn").innerHTML = on ? `<span class="state ok"><i></i>${esc(repo)} 연결됨${info.permissions?.admin || info.permissions?.push ? "" : " · 쓰기 권한 없음"}</span>` :
-      isSample() && !location.hostname.endsWith("github.io") ? "미리보기에서는 GitHub에 연결할 수 없습니다. 앱 주소(github.io)에서 열어 주세요." : "연결 안 됨 · 상태 보기만 가능합니다";
+      isSample() && !location.hostname.endsWith("github.io") ? "미리보기에서는 GitHub에 연결할 수 없습니다. 앱 주소(github.io)에서 열어 주세요." : "연결 안 됨 · 상태 확인만 가능";
     $("adSources").innerHTML = SOURCES.map(s => {
       const st = status[s.id] || {}, en = s.soon ? !!cfg?.[s.id]?.enabled : cfg?.[s.id]?.enabled !== false;
       const dot = !en ? "off" : !st.last_run ? "" : st.ok ? "ok" : "err";
-      const msg = !en ? "꺼져 있음" : !st.last_run ? (isSample() ? "아직 연결 전 · 예시 데이터로 보는 중" : "아직 실행 기록 없음") : `${st.ok ? "정상" : "오류"} · 마지막 실행 ${when(st.last_run)}${st.last_ok && !st.ok ? ` · 마지막 성공 ${when(st.last_ok)}` : ""} · ${st.message || ""}${st.data_end ? ` · 자료 ${st.data_end}까지` : ""}`;
+      const msg = !en ? "꺼져 있음" : !st.last_run ? (isSample() ? "아직 연결 전 · 예시 자료" : "아직 실행 기록 없음") : `${st.ok ? "정상" : "오류"} · 마지막 실행 ${when(st.last_run)}${st.last_ok && !st.ok ? ` · 마지막 성공 ${when(st.last_ok)}` : ""} · ${st.message || ""}${st.data_end ? ` · 자료 ${st.data_end}까지` : ""}`;
       return `<div class="src"><span><b><i class="dot ${dot}"></i>${esc(s.name)}</b><div class="eyebrow">${esc(s.sub)}</div></span>
         <label class="sw" title="켜기·끄기"><input type="checkbox" data-src="${s.id}" aria-label="${esc(s.name)} 켜기"${en ? " checked" : ""}${ro || s.soon ? " disabled" : ""}><span></span></label>
         <div class="msg">${esc(msg)}</div></div>`;
@@ -525,7 +525,7 @@
     $("adSecrets").innerHTML = (on ? "" : `<p class="eyebrow" style="margin:0 0 10px">키를 붙여 넣은 뒤 <b>저장</b>을 누르면, 위 'GitHub 연결'이 안 돼 있을 때는 연결부터 안내합니다. 토큰 없이 넣으려면 각 키 아래 <b>GitHub 화면에서 바로 넣기</b>를 누르세요(Name 칸에 아래 영문 이름을 그대로 넣습니다).</p>`) +
       Object.entries(SECRETS).map(([name, [label, url]]) => {
       const set = secretsSet && secretsSet[name];
-      return `<div class="sec"><div class="h"><span><b>${esc(label)}</b> <code>${name}</code></span><span class="eyebrow">${!on ? "연결하면 저장 여부가 보입니다" : secretsSet == null ? "확인 불가" : set ? `저장됨 · ${esc(when(set))}` : "없음"}</span></div>
+      return `<div class="sec"><div class="h"><span><b>${esc(label)}</b> <code>${name}</code></span><span class="eyebrow">${!on ? "연결 필요" : secretsSet == null ? "확인 불가" : set ? `저장됨 · ${esc(when(set))}` : "없음"}</span></div>
         <div class="row2"><input type="password" autocomplete="new-password" data-sec="${name}" placeholder="${set ? "새 값으로 바꾸기" : "값 붙여넣기"}" aria-label="${esc(label)}">
         <button class="btn primary" type="button" data-save="${name}">저장</button><button class="btn" type="button" data-del="${name}"${ro || !set ? " disabled" : ""}>삭제</button></div>
         <div class="eyebrow" style="margin-top:4px"><a href="${url}" target="_blank" rel="noopener">발급받는 곳 ›</a>${rp ? ` · <a href="${ghNew(name)}" target="_blank" rel="noopener">GitHub 화면에서 바로 넣기 ›</a>` : ""}</div></div>`;
@@ -547,29 +547,29 @@
     e.preventDefault(); const b = e.submitter || $("adGateForm").querySelector("[type=submit]"), m = $("adGateMsg"); b.disabled = true; m.textContent = "확인하는 중…";
     try {
       if (await window.FDLock.unlock($("adGatePw").value)) { $("adGatePw").value = ""; await enter(); }
-      else { m.textContent = "비밀번호가 맞지 않습니다. 방금 바꿨다면 1~2분 뒤에 다시 해 주세요."; $("adGatePw").select(); }
+      else { m.textContent = "비밀번호 오류 · 방금 바꿨다면 1~2분 뒤 다시 시도"; $("adGatePw").select(); }
     } catch (err) { m.textContent = err.message; }
     b.disabled = false;
   };
   $("adForgot").onclick = () => { forgot = true; token = ""; info = null; $("adToken").value = ""; render(); $("adToken").focus(); };
   $("adLockNow").onclick = () => { window.FDLock.forget(); opened = forgot = false; token = ""; info = null; secretsSet = null; $("adToken").value = ""; render(); scrollTo(0, 0); };
   $("adPwForm").onsubmit = async e => {
-    e.preventDefault(); const p = $("adPw1").value, m = $("adPwMsg"), bad = window.FDLock.weak(p) || (p !== $("adPw2").value ? "두 칸의 비밀번호가 다릅니다" : "");
+    e.preventDefault(); const p = $("adPw1").value, m = $("adPwMsg"), bad = window.FDLock.weak(p) || (p !== $("adPw2").value ? "비밀번호 불일치" : "");
     if (bad) { m.textContent = bad; return; }
-    $("adPwGo").disabled = true; m.textContent = "앱 파일을 새 비밀번호로 LOCK 하는 중…";
+    $("adPwGo").disabled = true; m.textContent = "암호화 중…";
     try {
       const stale = await setPassword(p); $("adPw1").value = $("adPw2").value = ""; render();
-      m.textContent = "저장했습니다. 1~2분 뒤부터 사이트에 적용됩니다." + (stale.length ? ` 다시 올려야 하는 파일: ${stale.join(", ")}` : "");
+      m.textContent = "저장 완료 · 1~2분 뒤 반영" + (stale.length ? ` 다시 올려야 하는 파일: ${stale.join(", ")}` : "");
     } catch (err) { m.textContent = "저장 실패: " + err.message; $("adPwGo").disabled = false; }
   };
-  $("adLogout").onclick = () => { store.del(TK); token = ""; info = null; secretsSet = null; $("adToken").value = ""; $("adRuns").innerHTML = '<p class="eyebrow">연결하면 보입니다</p>'; render(); toast("연결을 끊고 이 기기의 토큰을 지웠습니다"); };
-  $("v-admin").addEventListener("change", e => { if (e.target.matches("[data-src], #adKw input, #adKeep, #adRecent")) { dirty = true; $("adCfgMsg").textContent = "저장하지 않은 변경이 있습니다"; } });
-  $("adSaveCfg").onclick = async () => { try { await saveConfig(); toast("설정을 저장했습니다"); } catch (e) { toast("저장 실패: " + e.message); } };
+  $("adLogout").onclick = () => { store.del(TK); token = ""; info = null; secretsSet = null; $("adToken").value = ""; $("adRuns").innerHTML = '<p class="eyebrow">연결 필요</p>'; render(); toast("연결 해제 · 토큰 삭제"); };
+  $("v-admin").addEventListener("change", e => { if (e.target.matches("[data-src], #adKw input, #adKeep, #adRecent")) { dirty = true; $("adCfgMsg").textContent = "저장 전 변경 있음"; } });
+  $("adSaveCfg").onclick = async () => { try { await saveConfig(); toast("설정 저장 완료"); } catch (e) { toast("저장 실패: " + e.message); } };
   $("adSecrets").onclick = async e => {
     const s = e.target.closest("[data-save]"), d = e.target.closest("[data-del]");
     if (s) {
       const inp = document.querySelector(`[data-sec="${s.dataset.save}"]`), v = inp.value.trim();
-      if (!v) return toast("값을 넣어 주세요");
+      if (!v) return toast("값 필요");
       if (!connected()) {
         $("adToken").scrollIntoView({ behavior: "smooth", block: "center" }); $("adToken").focus();
         return toast("먼저 위에서 GitHub 토큰으로 '연결'을 눌러 주세요. 붙여 넣은 키는 그대로 남아 있습니다");
@@ -586,14 +586,14 @@
   document.querySelectorAll("[data-run]").forEach(b => b.onclick = async () => { try { await dispatch({ only: b.dataset.run, backfill: "" }); } catch (e) { toast("실행 실패: " + e.message); } });
   document.querySelectorAll("[data-wx]").forEach(b => b.onclick = async () => {
     const w = b.dataset.wx, inputs = w === "probe" ? { probe: true } : w === "backfill" ? { start: $("adWxFrom").value || "2015-01-01", max_days: "400" } : {};
-    if (w === "backfill" && !$("adWxFrom").value) return toast("시작일을 골라 주세요");
+    if (w === "backfill" && !$("adWxFrom").value) return toast("시작일 선택 필요");
     try { await dispatch(inputs, "weather.yml"); } catch (e) { toast("실행 실패: " + e.message); }
   });
-  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); if (d < "2021-01-01") return toast("공사 자료는 2021년 1월 1일부터 있습니다"); // 가격과 반입량을 따로 채움(받은 날은 건너뜀). 상한은 매일 수집 몫의 하루 조회 한도를 남기려고 둠
+  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일 선택 필요"); if (d < "2021-01-01") return toast("공사 자료: 2021년 1월 1일부터"); // 가격과 반입량을 따로 채움(받은 날은 건너뜀). 상한은 매일 수집 몫의 하루 조회 한도를 남기려고 둠
     try { for (const wf of ["garak-grade-backfill.yml", "garak-backfill.yml"]) await dispatch({ from: d, to: "", cap: "3000" }, wf); } catch (e) { toast("실행 실패: " + e.message); } };
   $("adPushReady").onclick = async e => { e.target.disabled = true; try { await pushReady(); } catch (err) { toast("준비 실패: " + err.message); e.target.disabled = false; } };
   $("adPushAdd").onclick = async () => { try { const n = await addPush($("adPushCode").value); $("adPushCode").value = ""; toast(`휴대폰을 등록했습니다 (${n})`); } catch (err) { toast("등록 실패: " + err.message); } };
-  $("adPushTest").onclick = async () => { try { await dispatch({ only: "push", backfill: "" }); toast("알림을 보내는 중입니다. 1~2분 뒤 휴대폰을 보세요"); } catch (err) { toast("실패: " + err.message); } };
+  $("adPushTest").onclick = async () => { try { await dispatch({ only: "push", backfill: "" }); toast("알림 보내는 중 · 1~2분 소요"); } catch (err) { toast("실패: " + err.message); } };
   $("adPush").onclick = async e => {
     const d = e.target.closest("[data-pdel]"); if (!d) return;
     if (d.dataset.confirm !== "1") { d.dataset.confirm = "1"; d.textContent = "정말 삭제"; setTimeout(() => { d.dataset.confirm = ""; d.textContent = "삭제"; }, 4000); return; }
@@ -620,7 +620,7 @@
     async addPush(code) { if (!(await ensure())) return false; await addPush(code); return true; },
   };
   async function needLock() {
-    if (!window.FDLock) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lock.js"; s.onload = ok; s.onerror = () => no(new Error("LOCK 화면을 불러오지 못했습니다")); document.head.append(s); });
+    if (!window.FDLock) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lock.js"; s.onload = ok; s.onerror = () => no(new Error("비밀번호 화면 불러오기 실패")); document.head.append(s); });
   }
   async function ensure() {
       await needLock();

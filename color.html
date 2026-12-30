@@ -66,12 +66,12 @@ button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accen
  <div class="cm">
   <section class="card" id="cmHead"><div><h1>사과 실측 분석</h1><p class="eyebrow" id="cmInfo" role="status">불러오는 중…</p><div class="selpick" id="setPick" hidden><select class="sel" id="szV" aria-label="품종"></select><select class="sel" id="szY" aria-label="연도"></select></div></div>
    <div class="nat"><span class="eyebrow">전국 평균 착색률</span><b class="num" id="cmNat">–</b></div></section>
-  <section class="card" id="cmMapCard"><div class="maphead"><h2 id="cmWhere">전국</h2><button class="btn" id="cmBack" type="button" hidden>전국 보기</button></div>
+  <section class="card" id="cmMapCard"><div class="maphead"><h2 id="cmWhere">전국</h2><button class="btn" id="cmBack" type="button" hidden>전국</button></div>
    <div id="cmMap"><svg viewBox="0 0 524 631" role="img" aria-label="전국 착색률 지도. 같은 값이 시·도별 목록에 있습니다"><g id="gRegion"></g><g id="gName"></g><g id="gPlace"></g></svg><div id="cmTip" hidden></div></div>
    <div class="legend" id="cmLegend"></div>
-   <p class="foot">자료: <b>사과생육 실측조사 사업</b><br>종경·횡경·과중은 직접 잰 값, 착색률은 사진으로 분석한 값입니다. 삼각형은 전체 평균과 견준 비율입니다.<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0, 고침), 통계청 행정구역 경계(2013)</p></section>
-  <section class="card" id="cmSel" aria-label="고른 지역의 착색률과 크기·무게"><div class="selpick"><select class="sel" id="szRegion" aria-label="시·도"></select><select class="sel" id="szCity" aria-label="시·군·구" hidden></select><button class="btn" id="lkBtn" type="button" hidden>시·군·구 보기 (관리자)</button></div>
-   <form id="lkForm" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="lkPw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" required><button class="btn primary" type="submit">열기</button></form><p class="eyebrow" id="lkMsg" role="status"></p><div id="cmSelBody" aria-live="polite"></div></section>
+   <p class="foot">자료: <b>사과생육 실측조사 사업</b><br>종경·횡경·과중: 직접 실측 · 착색률: 사진 분석 · 삼각형: 전체 평균 대비 비율<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0, 고침), 통계청 행정구역 경계(2013)</p></section>
+  <section class="card" id="cmSel" aria-label="고른 지역의 착색률과 크기·무게"><div class="selpick"><select class="sel" id="szRegion" aria-label="시·도"></select><select class="sel" id="szCity" aria-label="시·군·구" hidden></select><button class="btn" id="lkBtn" type="button" title="시·군·구 (관리자)" hidden>UNLOCK</button></div>
+   <form id="lkForm" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="lkPw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" required><button class="btn primary" type="submit">UNLOCK</button></form><p class="eyebrow" id="lkMsg" role="status"></p><div id="cmSelBody" aria-live="polite"></div></section>
   <section class="card" id="cmTop"></section>
   <section class="card" id="cmList"></section>
  </div>
@@ -121,7 +121,7 @@ function selBody(){
  const own=city&&(data?.places||[]).find(p=>p.region===zoom&&p.name===city),cd=own||(zoom?data?.regions[zoom]:null),cv=zoom?cd?.avg:national(data);
  // 전년 착색률도 같은 품종의 같은 범위끼리만 견줍니다
  const pd=colorSet(year-1),pv=own?pd?.places.find(p=>p.region===zoom&&p.name===city)?.avg:zoom?pd?.regions[zoom]?.avg:national(pd);
- const color=`<div class="szblock"><h3>착색률</h3>`+(cv==null?'<p class="eyebrow">자료 없음</p>':`<b class="big num">${pct(cv)}</b><p class="eyebrow">${city&&!own?`${city} 자료가 없어 ${R[zoom].name} 평균입니다. `:""}${cd?`사진 ${num(cd.n)}장`:"시·도 평균의 평균"}${pv==null?"":` · ${year-1}년 ${pct(pv)}`}</p>`)+"</div>";
+ const color=`<div class="szblock"><h3>착색률</h3>`+(cv==null?'<p class="eyebrow">자료 없음</p>':`<b class="big num">${pct(cv)}</b><p class="eyebrow">${city&&!own?`${city} 자료 없음 · ${R[zoom].name} 평균 · `:""}${cd?`사진 ${num(cd.n)}장`:"시·도 평균의 평균"}${pv==null?"":` · ${year-1}년 ${pct(pv)}`}</p>`)+"</div>";
  $("cmSelBody").innerHTML=`<h2>${esc(where)}</h2>${color}<div class="szblock"><h3>크기·무게</h3>${sizeBody()}</div>`;moveTri()}
 /* 삼각형 그림을 지금 보이는 모양에서 새 값으로 부드럽게 옮깁니다. 처음이거나 앞 모양이 없으면 가운데에서 펼칩니다.
    화면 밖에 있으면 보일 때 시작합니다 */
@@ -142,15 +142,15 @@ function moveTri(){
   (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/790));draw(1-(1-k)**3);if(k<1)triAnim=requestAnimationFrame(step)})(t0)},{threshold:.3});
  triSeen.observe(el)}
 function sizeBody(){
- if(sizeErr)return'<p class="eyebrow">크기·무게 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
- if(!year)return'<p class="eyebrow">아직 올린 실측 자료가 없습니다</p>';
+ if(sizeErr)return'<p class="eyebrow">불러오기 실패 · 새로고침</p>';
+ if(!year)return'<p class="eyebrow">실측 자료 없음</p>';
  const {level,now,prev,base}=S.pick(size,cities?.size,variety,year,zoom,city),rn=zoom&&R[zoom].name,F=S.FIELDS;
- if(!now)return`<p class="eyebrow">자료 없음</p><p class="eyebrow">${zoom?rn+"에는 ":""}${esc(variety)} ${year}년 실측 자료가 없습니다</p>`;
- const src=level==="city"?`${city}에서 직접 잰 값`:level==="region"?city?`${city} 자료가 없어 ${rn} 평균을 보여 줍니다`:`${rn} 평균`:"조사한 필지 전체 평균";
+ if(!now)return`<p class="eyebrow">자료 없음</p>`;
+ const src=level==="city"?`${city} 실측 평균`:level==="region"?city?`${city} 자료 없음 · ${rn} 평균`:`${rn} 평균`:"조사한 필지 전체 평균";
  const val=(f,o)=>o?.[f.k]==null?"–":o[f.k].toFixed(f.digits),gap=f=>{if(prev?.[f.k]==null||now[f.k]==null)return"–";const p=(now[f.k]/prev[f.k]-1)*100,t=Math.abs(p).toFixed(1);return t==="0.0"?"같음":`<span style="color:var(--${p>0?"up":"down"})">${p>0?"+":"−"}${t}%</span>`};
  const yoy=year>S.FIRST,all=level==="all",cells=(a,b,c,d)=>`<td>${a}</td>${yoy?`<td>${b}</td><td>${c}</td>`:""}${all?"":`<td>${d}</td>`}`;
- const few=[[year,now],[year-1,prev]].flatMap(([y,o])=>o?F.filter(f=>o.n[f.k]<o.sites).map(f=>`${y}년 ${f.name}은 값이 있는 ${o.n[f.k]}곳 평균`):[]),note=[[year,now],[year-1,prev]].flatMap(([y,o])=>{const t=o&&findSet(size,variety,y)?.note;return t?[`${y}년 자료: ${t}`]:[]});
- const foot=[...note,...few,!yoy?`자료가 ${S.FIRST}년부터 있어 전년 비교가 없습니다`:!prev?`${level==="city"?city+" ":level==="region"?rn+" ":""}${year-1}년 자료가 없어 전년과 비교할 수 없습니다`:""].filter(Boolean);
+ const few=[[year,now],[year-1,prev]].flatMap(([y,o])=>o?F.filter(f=>o.n[f.k]<o.sites).map(f=>`${y}년 ${f.name}: ${o.n[f.k]}곳 평균`):[]),note=[[year,now],[year-1,prev]].flatMap(([y,o])=>{const t=o&&findSet(size,variety,y)?.note;return t?[`${y}년 자료: ${t}`]:[]});
+ const foot=[...note,...few,!yoy?`${S.FIRST}년부터 조사 · 전년 비교 없음`:!prev?`${level==="city"?city+" ":level==="region"?rn+" ":""}${year-1}년 자료 없음 · 전년 비교 불가`:""].filter(Boolean);
  return`<p class="eyebrow szsrc">${esc(src)}</p>${F.every(f=>now[f.k]!=null)?triangle(now,prev&&F.every(f=>prev[f.k]!=null)?prev:null,base,!all):""}
  <div class="scroll"><table><thead><tr><th>항목</th><th>${year}년</th>${yoy?`<th>${year-1}년</th><th>전년비</th>`:""}${all?"":"<th>전체 평균</th>"}</tr></thead><tbody>${F.map(f=>`<tr><td>${f.name}(${f.unit})</td>${cells(`<b>${val(f,now)}</b>`,val(f,prev),gap(f),val(f,base))}</tr>`).join("")}<tr><td>필지(곳)</td>${cells(now.sites,prev?prev.sites:"–","",base.sites)}</tr></tbody></table></div>
  ${foot.map((t,i)=>`<p class="eyebrow"${i?"":' style="margin-top:8px"'}>${esc(t)}</p>`).join("")}`}
@@ -175,9 +175,9 @@ $("szY").onchange=e=>{year=+e.target.value;pickSet()};
 const L=window.FDLock;
 async function openCities(){
  const c=await L.city();cities=c||{}; // 아직 올린 자료가 없어도 화면은 시·군·구까지 열어 둡니다
- $("lkMsg").innerHTML=c?"":'시·군·구 값을 아직 올리지 않아 시·도 평균만 나옵니다. <a href="index.html#admin">관리자 메뉴</a>의 품종별 자료 올리기에서 엑셀을 올려 주세요.';
- $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="다시 LOCK";if(map)pickSet()}
-function closeCities(){cities=null;city="";$("lkBtn").textContent="시·군·구 보기 (관리자)";$("lkMsg").textContent="";if(map)pickSet()}
+ $("lkMsg").innerHTML=c?"":'시·군·구 자료 없음 · <a href="index.html#admin">엑셀 올리기</a>';
+ $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="LOCK";if(map)pickSet()}
+function closeCities(){cities=null;city="";$("lkBtn").textContent="UNLOCK";$("lkMsg").textContent="";if(map)pickSet()}
 // 관리자 메뉴나 다른 탭에서 로그인하거나 잠그면 이 화면도 맞춥니다(뒤로 가기로 돌아온 때 포함)
 async function syncLock(){if(!map)return;try{if(await L.resume()){if(!cities)await openCities()}else if(cities)closeCities()}catch(e){$("lkMsg").textContent=e.message}}
 addEventListener("fdlock",syncLock);addEventListener("pageshow",e=>{if(e.persisted)syncLock()});
@@ -185,7 +185,7 @@ $("lkBtn").onclick=()=>{
  if(L.key){L.forget();closeCities();return}
  $("lkForm").hidden=!$("lkForm").hidden;if(!$("lkForm").hidden)$("lkPw").focus()};
 $("lkForm").onsubmit=async e=>{e.preventDefault();const b=$("lkForm").querySelector("button");b.disabled=true;$("lkMsg").textContent="확인하는 중…";
- try{if(await L.unlock($("lkPw").value))await openCities();else $("lkMsg").textContent="비밀번호가 맞지 않습니다"}
+ try{if(await L.unlock($("lkPw").value))await openCities();else $("lkMsg").textContent="비밀번호 오류"}
  catch(err){$("lkMsg").textContent=err.message}b.disabled=false};
 /* 품종과 연도는 착색률과 크기·무게에 함께 적용합니다. 한쪽에만 있으면 다른 쪽은 '자료 없음' */
 function pickSet(){
@@ -198,7 +198,7 @@ function pickSet(){
  data=colorSet(year);
  const n=national(data);$("cmNat").textContent=n!=null?pct(n):"–";
  const span=data&&data.from?(data.from===data.to?data.from:`${data.from} ~ ${data.to}`)+" 촬영":"";
- $("cmInfo").textContent=data?["착색률",span,`사진 ${num(data.photos)}장`,`사과 ${num(data.apples)}개`,`${data.updated} 올림`].filter(Boolean).join(" · "):vs.length?`${variety||"품종 모름"} ${year}년 착색률은 아직 올린 결과가 없습니다`:"아직 올린 분석 결과가 없습니다";
+ $("cmInfo").textContent=data?["착색률",span,`사진 ${num(data.photos)}장`,`사과 ${num(data.apples)}개`,`${data.updated} 올림`].filter(Boolean).join(" · "):vs.length?`${variety||"품종 모름"} ${year}년 착색률 자료 없음`:"자료 없음";
  const c=city;drawKorea();show(zoom);if(c)pickCity(c)}
 
 /* 프로그램은 '수원시'처럼 시까지만 적기도 하고 지도는 구로 나뉘어 있어, 시 값을 그 시의 구 전체에 칠합니다.
@@ -236,10 +236,10 @@ function moveTo(to){
  (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/450)),e=1-(1-k)**3;svg.setAttribute("viewBox",from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(" "));if(k<1)anim=requestAnimationFrame(step)})(t0)}
 function side(){
  const t=top(data);$("cmTop").hidden=!cities;
- $("cmTop").innerHTML=`<h2>시·군 착색률 TOP 10</h2>`+(t.list.length?`<p class="eyebrow">${t.ref?`사진이 ${TRUST}장 이상인 시·군이 아직 없어 참고용으로 보여 줍니다`:`사진 ${TRUST}장 이상인 시·군 ${t.total}곳 중`}</p>`+rows(t.list.map((p,i)=>({id:p.region,city:p.name,rank:i+1,name:p.name,sub:R[p.region].name,d:p}))):`<p class="eyebrow" style="margin:0">아직 측정 자료가 없습니다</p>`);
+ $("cmTop").innerHTML=`<h2>시·군 착색률 TOP 10</h2>`+(t.list.length?`<p class="eyebrow">${t.ref?`참고용 · 사진 ${TRUST}장 이상인 시·군 없음`:`사진 ${TRUST}장 이상인 시·군 ${t.total}곳 중`}</p>`+rows(t.list.map((p,i)=>({id:p.region,city:p.name,rank:i+1,name:p.name,sub:R[p.region].name,d:p}))):`<p class="eyebrow" style="margin:0">자료 없음</p>`);
  if(!zoom||!cities){$("cmList").innerHTML="<h2>시·도별 착색률</h2>"+rows(REGIONS.map(r=>({id:r.id,name:r.name,d:data?.regions[r.id]})));return}
  const ps=(data?.places||[]).filter(p=>p.region===zoom).sort((a,b)=>b.avg-a.avg);
- $("cmList").innerHTML=`<h2>${R[zoom].name} 시·군별 착색률</h2>`+(ps.length?rows(ps.map(p=>({id:p.name&&zoom,city:p.name,name:p.name||"시·군 미상",d:p}))):'<p class="eyebrow" style="margin:0">이 지역에는 아직 자료가 없습니다</p>')}
+ $("cmList").innerHTML=`<h2>${R[zoom].name} 시·군별 착색률</h2>`+(ps.length?rows(ps.map(p=>({id:p.name&&zoom,city:p.name,name:p.name||"시·군 미상",d:p}))):'<p class="eyebrow" style="margin:0">자료 없음</p>')}
 function show(id,scroll){
  zoom=id;$("cmTip").hidden=true;$("cmMap").classList.toggle("zoomed",!!id&&!!cities);$("cmBack").hidden=!id;$("cmWhere").textContent=id?R[id].name:"전국";
  moveTo(drawPlaces());side();pickCity("");
@@ -261,7 +261,7 @@ $("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}
   const [m,d,z]=await Promise.all([fetch("assets/vendor/korea-map.json"),fetch("data/color/map.json",{cache:"no-cache"}),fetch("data/size/apple.json",{cache:"no-cache"}).then(r=>r.ok?r.json():r.status===404?null:Promise.reject(r.status)).catch(()=>{sizeErr=true;return null})]);
   if(!m.ok||(!d.ok&&d.status!==404))throw new Error(m.ok?d.status:m.status);
   map=await m.json();colors=d.ok?await d.json():null;size=z;
- }catch(e){$("cmInfo").textContent="지도를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요. ("+e.message+")";return}
+ }catch(e){$("cmInfo").textContent="지도 불러오기 실패 · 새로고침 ("+e.message+")";return}
  pickSet();
  try{const open=await L.resume();$("lkBtn").hidden=!(await L.load()).set;if(open)await openCities()}catch(e){$("lkMsg").textContent=e.message}
 })();

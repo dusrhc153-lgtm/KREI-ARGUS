@@ -91,12 +91,12 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
       <button id="savePreset" class="btn primary">현재 선택 저장</button>
     </div>
     <div class="row" style="margin-top:6px">
-      <button class="link" id="copyLink">이 선택을 링크로 복사</button>
-      <button class="link" id="exportPresets">즐겨찾기 파일로 내보내기</button>
-      <button class="link" id="importPresetsBtn">즐겨찾기 파일 가져오기</button>
+      <button class="link" id="copyLink">링크 복사</button>
+      <button class="link" id="exportPresets">내보내기</button>
+      <button class="link" id="importPresetsBtn">가져오기</button>
       <input type="file" id="importPresets" accept=".json" class="hidden">
     </div>
-    <p class="muted" style="margin:6px 0 0">이 기기에만 저장됩니다. 다른 기기에서는 링크나 파일로 옮겨 쓰세요.</p>
+    <p class="muted" style="margin:6px 0 0">이 기기에만 저장 · 링크나 파일로 이동</p>
   </section>
 
   <details id="cond" open>
@@ -120,7 +120,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
     <section class="card">
       <h2>항목</h2>
       <div class="items fold" id="items"></div>
-      <button type="button" class="more-items" id="itemsMore" aria-expanded="false" aria-controls="items">항목 모두 보기</button>
+      <button type="button" class="more-items" id="itemsMore" aria-expanded="false" aria-controls="items">전체 항목</button>
       <h3>기간</h3>
       <div class="row">
         <input type="date" id="from"> <span>~</span> <input type="date" id="to">
@@ -146,7 +146,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
         <button data-avg="only">평균만</button>
         <button data-avg="off">지점별만</button>
       </div>
-      <label class="row" style="margin-top:10px;font-size:14px"><input type="checkbox" id="showPrev"> 그래프에 <span id="prevLbl">전년</span> 같은 기간 점선으로 겹쳐 보기</label>
+      <label class="row" style="margin-top:10px;font-size:14px"><input type="checkbox" id="showPrev"> 그래프에 <span id="prevLbl">전년</span> 같은 기간 (점선)</label>
     </section>
   </div>
 
@@ -174,7 +174,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
 
 <div class="sticky-actions">
   <button id="refresh" class="btn primary">조회</button>
-  <button id="excel" class="btn">엑셀로 받기</button>
+  <button id="excel" class="btn">엑셀</button>
 </div>
 
 <script src="assets/nav.js"></script>
@@ -271,11 +271,11 @@ async function readRows(net, stn){
   const parts = await Promise.all(urls.map(async u => {
     const r = await fetch(`${DATA}${net}/${u}`, {cache:'no-cache'});
     if (r.status===404) return null;          // 그해 관측이 없던 지점
-    if (!r.ok) throw new Error(`${stName(net+':'+stn)} 자료를 받지 못했습니다.`);
+    if (!r.ok) throw new Error(`${stName(net+':'+stn)} 받기 실패`);
     const lines = (await r.text()).trim().split(/\r?\n/), head = lines.shift().split(',');
     return lines.map(l => { const c = l.split(','), o = {date:c[0]}; head.forEach((h,i)=>{ if(i) o[h] = c[i]===''||c[i]===undefined ? null : +c[i]; }); return o; });
   }));
-  if (parts.every(p => !p)) throw new Error(`${stName(net+':'+stn)} 자료가 없습니다.`);
+  if (parts.every(p => !p)) throw new Error(`${stName(net+':'+stn)} 자료 없음`);
   return parts.flatMap(p => p || []);
 }
 async function loadSeries(key){
@@ -352,7 +352,7 @@ function renderStations(){
   $('#stList').innerHTML = list.slice(0,300).map(s => {
     const key = `${state.net}:${s.id}`;
     return `<label><input type="checkbox" value="${key}" ${state.st.includes(key)?'checked':''}> ${s.name&&s.name!==s.id ? s.name : '지점 '+s.id} <span class="muted">${s.id}</span><span class="meta">${ended(s)?'운영 종료 · ':''}${s.first?s.first.slice(0,4):''}~${s.last||''}</span></label>`;
-  }).join('') || '<div class="muted" style="padding:10px">검색 결과가 없습니다</div>';
+  }).join('') || '<div class="muted" style="padding:10px">검색 결과 없음</div>';
   renderChips();
 }
 function assignColors(){
@@ -551,7 +551,7 @@ const snap = () => ({st:state.st, items:state.items, range:state.range, from:sta
 function renderPresets(){
   const p = getPresets();
   $('#presets').innerHTML = p.length ? p.map((x,i)=>`<span class="preset"><button data-load="${i}">${x.name.replace(/</g,'&lt;')}</button><button data-del="${i}" aria-label="지우기">×</button></span>`).join('')
-    : '<span class="muted">지점·항목·기간을 고르고 이름을 붙여 저장하세요.</span>';
+    : '<span class="muted">지점·항목·기간 선택 → 이름 입력 → 저장</span>';
 }
 function applySnap(s){
   Object.assign(state, {st:s.st||[], items:s.items||[], range:s.range||'d30', from:s.from||'', to:s.to||'', agg:s.agg||'day', prev:!!s.prev, avg:s.avg||'both'});
@@ -595,7 +595,7 @@ $('#stList').addEventListener('change', e => {
   else state.st = state.st.filter(x=>x!==k);
   renderChips(); renderItems();
 });
-$('#itemsMore').onclick = e => { const open = !$('#items').classList.toggle('fold'); e.target.textContent = open ? '접기' : '항목 모두 보기'; e.target.setAttribute('aria-expanded', open); };
+$('#itemsMore').onclick = e => { const open = !$('#items').classList.toggle('fold'); e.target.textContent = open ? '접기' : '전체 항목'; e.target.setAttribute('aria-expanded', open); };
 $('#items').addEventListener('change', e => { const k = e.target.value; state.items = e.target.checked ? [...state.items.filter(x=>x!==k), k].sort((a,b)=>Object.keys(ITEMS).indexOf(a)-Object.keys(ITEMS).indexOf(b)) : state.items.filter(x=>x!==k); });
 $('#stSearch').addEventListener('input', renderStations);
 ['#from','#to'].forEach(id => $(id).addEventListener('change', () => { state.range='custom'; state.from=$('#from').value; state.to=$('#to').value; renderRange(); }));
@@ -607,13 +607,13 @@ $('#refresh').addEventListener('click', async () => {
 $('#excel').addEventListener('click', toExcel);
 $('#savePreset').addEventListener('click', () => {
   const name = $('#presetName').value.trim(); if (!name){ $('#presetName').focus(); status('즐겨찾기 이름을 입력하세요.'); return; }
-  const p = getPresets().filter(x=>x.name!==name); p.push({name, ...snap()}); setPresets(p); $('#presetName').value=''; status(`'${name}' 저장했습니다.`);
+  const p = getPresets().filter(x=>x.name!==name); p.push({name, ...snap()}); setPresets(p); $('#presetName').value=''; status(`'${name}' 저장 완료`);
 });
 $('#copyLink').addEventListener('click', async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); status('링크를 복사했습니다.'); } catch { status('복사가 막혀 있습니다. 주소창의 주소를 그대로 복사하세요.'); } });
 $('#exportPresets').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getPresets(),null,1)],{type:'application/json'})); a.download='기상_즐겨찾기.json'; a.click(); });
 $('#importPresetsBtn').addEventListener('click', () => $('#importPresets').click());
 $('#importPresets').addEventListener('change', async e => {
-  try { const add = JSON.parse(await e.target.files[0].text()); const p = getPresets(); for (const x of add) if (x.name){ const i = p.findIndex(y=>y.name===x.name); if (i>=0) p[i]=x; else p.push(x); } setPresets(p); status(`즐겨찾기 ${add.length}개를 가져왔습니다.`); }
+  try { const add = JSON.parse(await e.target.files[0].text()); const p = getPresets(); for (const x of add) if (x.name){ const i = p.findIndex(y=>y.name===x.name); if (i>=0) p[i]=x; else p.push(x); } setPresets(p); status(`즐겨찾기 ${add.length}개 가져오기 완료`); }
   catch { status('즐겨찾기 파일을 읽지 못했습니다.', true); }
 });
 
