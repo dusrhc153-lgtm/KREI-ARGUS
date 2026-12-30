@@ -29,8 +29,8 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .appbar .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
 /* 로고: 눈(ARGUS) 위에 새싹. 색은 메인 색(--accent)을 따라가므로 색상을 더해도 그림을 새로 만들 필요가 없습니다.
    새싹과 진회색은 한국농촌경제연구원 CI에서 참고했고, 공식 마크 자체는 쓰지 않습니다(임의 조합 금지). */
-.brand{--leaf:light-dark(#7cc242,#9bd85f);display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:light-dark(#55595d,#d3d6da);text-decoration:none;margin-right:auto}
-:root[data-color=green] .brand{--leaf:light-dark(#8cc63f,#c0e36a)}
+.brand{--leaf:light-dark(#007073,#2fb5ad);display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:light-dark(#55595d,#d3d6da);text-decoration:none;margin-right:auto}
+:root[data-color=green] .brand{--leaf:light-dark(#00625f,#7fd6cf)}
 .brand b{font-weight:inherit;color:var(--accent)}
 .brand i{width:34px;height:34px;position:relative;flex:none}
 .brand i::before,.brand i::after{content:"";position:absolute;inset:0;background:var(--accent);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
