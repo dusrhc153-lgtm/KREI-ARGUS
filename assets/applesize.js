@@ -1,9 +1,10 @@
 /* 사과 크기·무게 실측(종경·횡경·과중): 엑셀을 시군구 평균으로 바꾸고, 화면에 보일 지역 값을 고릅니다.
    사과 실측 분석 화면(color.html)과 관리자 메뉴(assets/admin.js)가 함께 씁니다. colormap.js를 먼저 불러야 합니다.
    엑셀에는 번지까지 있는 주소가 들어 있습니다. 저장소가 공개라 농가 위치가 드러나지 않도록 주소는 결과에 넣지 마세요.
+   누구나 보는 파일에는 시·도 평균(regions)만 두고, 시군구 평균(places)은 관리자 비밀번호로 잠가 올립니다(assets/lock.js).
    착색률(사진)과는 측정 방식이 다르므로 둘을 섞어 계산하지 않습니다. */
 {
-  const { REGIONS, norm, sets, findSet, putSet } = window.FDColor;
+  const { REGIONS, norm, sets, findSet } = window.FDColor;
   // min~max: 사과 한 개로 볼 수 있는 평균값의 범위. 벗어나면 합계를 평균으로 잘못 올린 것으로 봅니다
   const FIELDS = [
     { k: "h", name: "종경", unit: "mm", digits: 1, min: 40, max: 120 },
@@ -84,10 +85,9 @@
   }
   const sorted = places => places.sort((a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name, "ko"));
   // 같은 품종·연도에 이미 있는 시군구는 새 값으로 바꾸고 나머지는 둡니다. all이면 그 품종·연도를 통째로 바꿉니다
-  function merge(data, variety, year, places, all, updated) {
+  function merge(old, places, all) {
     const has = new Set(places.map(p => p.region + "|" + p.name));
-    const keep = all ? [] : (findSet(data, variety, year)?.places || []).filter(p => !has.has(p.region + "|" + p.name));
-    return putSet(data, { variety, year, updated, places: sorted([...keep, ...places]) });
+    return [...(all ? [] : (old || []).filter(p => !has.has(p.region + "|" + p.name))), ...places].sort((a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name, "ko"));
   }
   // 조사한 필지 하나를 같은 비중으로 평균합니다. 값이 빈 필지는 그 항목에서만 뺍니다
   function avg(list) {
@@ -99,14 +99,20 @@
     }
     return out;
   }
-  /* 고른 지역의 값. 시군구 자료가 있으면 그 값, 없으면 같은 시·도 평균.
+  // 공개할 시·도 평균. 시군구 이름과 값은 남기지 않습니다
+  const regions = places => REGIONS.map(r => r.id).flatMap(region => {
+    const a = avg(places.filter(p => p.region === region)); if (!a) return [];
+    const n = Object.fromEntries(Object.entries(a.n).filter(([, v]) => v < a.sites));
+    return [{ region, sites: a.sites, ...Object.fromEntries(FIELDS.map(f => [f.k, a[f.k] == null ? null : round(a[f.k])])), ...(Object.keys(n).length ? { n } : {}) }];
+  });
+  /* 고른 지역의 값. 시군구 자료(cities, 잠금을 풀었을 때만 있음)가 있으면 그 값, 없으면 같은 시·도 평균.
      전년은 같은 품종의 같은 범위끼리만 견줍니다(올해가 시군구 값이면 전년도 그 시군구 값만). */
-  function pick(data, variety, year, region, city) {
-    const of = y => findSet(data, variety, y)?.places || [], inR = y => of(y).filter(p => !region || p.region === region);
-    const own = y => inR(y).filter(p => p.name === city), exact = !!city && own(year).length > 0;
+  function pick(data, cities, variety, year, region, city) {
+    const of = y => findSet(data, variety, y)?.regions || [], inR = y => of(y).filter(p => !region || p.region === region);
+    const own = y => (findSet(cities, variety, y)?.places || []).filter(p => p.region === region && p.name === city), exact = !!city && own(year).length > 0;
     const get = y => avg(exact ? own(y) : inR(y));
     return { level: exact ? "city" : region ? "region" : "all", now: get(year), prev: get(year - 1), base: avg(of(year)) };
   }
-  const places = data => sets(data).flatMap(s => s.places);
-  window.FDSize = { FIELDS, FIRST, placeOf, aggregate, merge, pick, places };
+  const places = data => sets(data).flatMap(s => s.places || []);
+  window.FDSize = { FIELDS, FIRST, placeOf, aggregate, merge, regions, pick, places };
 }

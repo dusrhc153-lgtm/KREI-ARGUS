@@ -202,7 +202,7 @@
     <form id="adPwForm"><input type="text" name="username" value="admin" autocomplete="username" hidden><div class="two"><label class="inp"><span>새 비밀번호 (6자리 이상)</span><input id="adPw1" type="password" autocomplete="new-password"></label><label class="inp"><span>한 번 더</span><input id="adPw2" type="password" autocomplete="new-password"></label></div>
     <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 잠그기</button></div></form>
     <div class="eyebrow" id="adPwMsg" role="status"></div>
-    <details class="howto"><summary>무엇이 잠기나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일을 새 비밀번호로 다시 잠급니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일을 다시 올려야 합니다.</li></ul></details></div>`);
+    <details class="howto"><summary>무엇이 잠기나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>사과 실측 분석의 시·군·구 값</b>도 암호화해 둡니다. 비밀번호가 없으면 시·도 값만 보입니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일과 시·군·구 자료를 새 비밀번호로 다시 잠급니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일과 실측 엑셀을 다시 올려야 합니다.</li></ul></details></div>`);
   /* 운영 안내서: 담당자가 이 메뉴만 보고 관리할 수 있게 적습니다. 저장소가 공개이니 비밀번호·인증키·토큰 값은 쓰지 않습니다.
      data-go는 이 화면의 해당 칸으로 가는 링크, data-gh는 지금 저장소의 GitHub 화면 링크(저장소 이름이 바뀌어도 따라감) */
   const go = (id, t) => `<a href="#admin" data-go="${id}">${t}</a>`;
@@ -279,6 +279,10 @@
         out.push({ path, bytes: await K.seal(next.key, plain, name) }, { path: v.file, remove: true });
         Object.assign(v, { file: path, name, size: plain.length, kid: next.lock.kid });
       }
+      // 사과 실측 분석의 시·군·구 자료도 새 비밀번호로 다시 잠급니다
+      const old = cur.kid && await readBytes(K.cityPath(cur.kid)).catch(none);
+      if (old && !K.key) stale.push("사과 실측 분석 시·군·구 자료(엑셀)");
+      else if (old) out.push({ path: K.cityPath(next.lock.kid), bytes: await K.sealCity(next.key, await K.openCity(K.key, old)) }, { path: K.cityPath(cur.kid), remove: true });
       return [...out, { path: "config/apps.json", text: json(apps) }, { path: "config/lock.json", text: json(next.lock) }];
     });
     next.use(); lockSet = opened = true; forgot = false;
@@ -324,7 +328,7 @@
     $("arVer").value = ""; $("arNotes").value = ""; $("arFile").value = "";
     loadApps();
   }
-  /* 착색률 지도: 엑셀은 이 기기에서만 읽고 시·도, 시·군 집계만 data/color/map.json에 커밋합니다 */
+  /* 착색률 지도: 엑셀은 이 기기에서만 읽습니다. 시·도 집계는 공개 파일에, 시·군 집계는 잠가서 커밋합니다 */
   let colorMap = null;
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요")); document.head.append(s); });
   async function readSheets(file) {
@@ -355,7 +359,10 @@
   async function uploadColor() {
     const { variety, year } = whichSet(2020), { v, ...rest } = colorMap, m = { ...rest, variety, year, updated: today() };
     $("cmMsg").textContent = "올리는 중…";
-    await commitFiles(`착색률 자료 올리기: ${variety} ${year}년`, async read => [{ path: COLOR, text: json(window.FDColor.putSet(await readOr(read, COLOR), m)) }]);
+    await commitApple(`착색률 자료 올리기: ${variety} ${year}년`, d => {
+      const C = window.FDColor;
+      d.color = C.putSet(d.color, m); d.city.color = C.putSet(d.city.color, { variety, year, places: m.places });
+    });
     colorMap = null; $("cmFile").value = ""; renderColor();
     $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("착색률 결과를 올렸습니다"); loadSets(variety);
   }
@@ -363,7 +370,24 @@
   const COLOR = "data/color/map.json", SIZE = "data/size/apple.json", NEW = "\u0001new";
   const today = () => new Date().toLocaleDateString("sv-SE");
   // 첫 자료이면 파일이나 폴더가 아직 없습니다. 다른 까닭으로 못 읽으면 이전 자료를 덮어쓰지 않도록 멈춥니다
-  const readOr = (read, path) => read(path).catch(e => { if (/^404|저장소에 파일이 없습니다/.test(e.message)) return null; throw e; });
+  const none = e => { if (/^404|저장소에 파일이 없습니다/.test(e.message)) return null; throw e; };
+  const readOr = (read, path) => read(path).catch(none);
+  /* 시·도 값은 공개 파일에, 시·군·구 값은 비밀번호로 잠근 파일에 나누어 커밋 하나로 저장합니다.
+     edit({ size, color, city }): 셋을 고칩니다. size·color는 공개 묶음, city.size·city.color는 잠긴 묶음 */
+  async function commitApple(message, edit) {
+    const K = window.FDLock;
+    if (!lockSet || !K?.key) throw new Error("시·군·구 값을 잠가야 해서 관리자 비밀번호가 필요합니다. 새로고침한 뒤 비밀번호로 열어 주세요");
+    await commitFiles(message, async (read, readBytes) => {
+      if ((await read("config/lock.json")).kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
+      const old = await readBytes(K.cityPath(K.kid)).catch(none), was = { size: await readOr(read, SIZE), color: await readOr(read, COLOR) };
+      const d = { ...was, city: { size: null, color: null, ...(old ? await K.openCity(K.key, old) : {}) } };
+      await edit(d);
+      // 공개 파일에는 시·군·구 값이 들어갈 수 없게 여기서 한 번 더 뺍니다
+      const open = x => ({ v: 2, sets: window.FDColor.sets(x).map(({ places, ...s }) => s) });
+      return [...[["size", SIZE], ["color", COLOR]].filter(([k]) => d[k] !== was[k]).map(([k, path]) => ({ path, text: json(open(d[k])) })),
+        { path: K.cityPath(K.kid), bytes: await K.sealCity(K.key, d.city) }];
+    });
+  }
   let sets = [];
   function setVariety(name) {
     const list = [...new Set([...sets.map(s => s.variety), "홍로", "후지", name].filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
@@ -383,7 +407,7 @@
       const load = async p => { if (connected()) return readFile(p); const r = await fetch(p, { cache: "no-cache" }); if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); };
       const [c, s] = await Promise.all([load(COLOR), load(SIZE)]);
       sets = [...window.FDColor.sets(c).map(x => ({ path: COLOR, kind: "착색률", variety: x.variety, year: x.year, info: `사진 ${x.photos}장` })),
-        ...window.FDColor.sets(s).map(x => ({ path: SIZE, kind: "크기·무게", variety: x.variety, year: x.year, note: x.note, info: `필지 ${x.places.reduce((n, p) => n + p.sites, 0)}곳` }))];
+        ...window.FDColor.sets(s).map(x => ({ path: SIZE, kind: "크기·무게", variety: x.variety, year: x.year, note: x.note, info: `필지 ${x.regions.reduce((n, p) => n + p.sites, 0)}곳` }))];
       $("stMsg").textContent = "";
     } catch (e) { $("stMsg").textContent = "올린 자료를 읽지 못했습니다. 새로고침해 주세요."; }
     if (show || $("apVar").value !== NEW) setVariety(show || $("apVar").value);
@@ -411,16 +435,15 @@
     if (!changed.length) { $("stMsg").textContent = "바뀐 내용이 없습니다."; return; }
     if (changed.some(s => s.del) && !confirm("고른 자료를 사이트에서 지울까요?")) return;
     $("stMsg").textContent = "저장하는 중…";
-    await commitFiles("사과 실측 분석 품종·연도 고치기", async read => {
-      const out = [];
-      for (const path of new Set(changed.map(s => s.path))) {
-        const mine = changed.filter(s => s.path === path), cur = C.sets(await readOr(read, path));
-        const moved = cur.flatMap(x => { const c = mine.find(s => s.variety === x.variety && s.year === x.year); if (!c) return [x]; if (c.del) return []; const { note, ...rest } = x; return [{ ...rest, variety: c.nv, year: c.ny }]; });
+    await commitApple("사과 실측 분석 품종·연도 고치기", d => {
+      const fix = (data, path) => {
+        const mine = changed.filter(s => s.path === path);
+        const moved = C.sets(data).flatMap(x => { const c = mine.find(s => s.variety === x.variety && s.year === x.year); return !c ? [x] : c.del ? [] : [{ ...x, variety: c.nv, year: c.ny }]; });
         // 화면을 연 뒤 다른 곳에서 올린 자료와 겹치면 어느 쪽도 덮어쓰지 않습니다
         if (new Set(moved.map(x => x.variety + "|" + x.year)).size < moved.length) throw new Error("다른 곳에서 올린 자료와 품종·연도가 겹칩니다. 새로고침한 뒤 다시 해 주세요");
-        out.push({ path, text: json(moved.reduce((d, x) => C.putSet(d, x), { v: 2, sets: [] })) });
-      }
-      return out;
+        return moved.reduce((a, x) => C.putSet(a, x), { v: 2, sets: [] });
+      };
+      for (const [k, path] of [["size", SIZE], ["color", COLOR]]) if (changed.some(s => s.path === path)) { d[k] = fix(d[k], path); d.city[k] = fix(d.city[k], path); }
     });
     await loadSets(left.some(s => s.nv === name) ? name : null); $("stMsg").textContent = "저장했습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("저장했습니다");
   }
@@ -428,13 +451,13 @@
     if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
     const X = window.XLSX, wb = X.utils.book_new(), a = X.utils.aoa_to_sheet([["필지주소", "종경(mm)", "횡경(mm)", "과중(g)"]]);
     a["!cols"] = [{ wch: 46 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
-    const b = X.utils.aoa_to_sheet([["'입력' 시트에 필지마다 한 줄씩, 사과 한 개의 평균값을 넣어 주세요."], ["주소는 '경상남도 거창군 거창읍 …'처럼 시·도와 시·군·구부터 적습니다."], ["재지 못한 값은 비워 둡니다. 0을 넣지 않아도 됩니다."], ["품종과 연도는 파일이 아니라 올리는 화면에서 고릅니다."], ["주소는 올라가지 않고, 시·군·구 평균과 필지 수만 올라갑니다."]]);
+    const b = X.utils.aoa_to_sheet([["'입력' 시트에 필지마다 한 줄씩, 사과 한 개의 평균값을 넣어 주세요."], ["주소는 '경상남도 거창군 거창읍 …'처럼 시·도와 시·군·구부터 적습니다."], ["재지 못한 값은 비워 둡니다. 0을 넣지 않아도 됩니다."], ["품종과 연도는 파일이 아니라 올리는 화면에서 고릅니다."], ["주소는 올라가지 않고, 시·도 평균은 누구나 보고, 시·군·구 평균은 관리자 비밀번호로 잠겨 올라갑니다."]]);
     b["!cols"] = [{ wch: 80 }];
     X.utils.book_append_sheet(wb, a, "입력"); X.utils.book_append_sheet(wb, b, "작성 방법");
     X.writeFile(wb, "사과_크기무게_양식.xlsx");
   }
 
-  /* 크기·무게: 주소가 든 엑셀은 이 기기에서만 읽고 시·군·구 평균만 커밋합니다 */
+  /* 크기·무게: 주소가 든 엑셀은 이 기기에서만 읽습니다. 시·도 평균은 공개 파일에, 시·군·구 평균은 잠가서 커밋합니다 */
   let sizeSet = null, sizeTurn = 0;
   function renderSize() {
     $("szGo").disabled = !sizeSet || !connected() || !canWrite();
@@ -459,8 +482,12 @@
     const S = window.FDSize, { variety, year } = whichSet(S.FIRST);
     const { places } = sizeSet, all = $("szAll").checked;
     $("szMsg").textContent = "올리는 중…";
-    await commitFiles(`사과 크기·무게 자료 올리기: ${variety} ${year}년`, async read => {
-      return [{ path: SIZE, text: json(S.merge(await readOr(read, SIZE), variety, year, places, all, today())) }];
+    await commitApple(`사과 크기·무게 자료 올리기: ${variety} ${year}년`, d => {
+      const C = window.FDColor, old = C.findSet(d.city.size, variety, year)?.places, now = S.merge(old, places, all), fresh = S.regions(now);
+      // 잠긴 자료가 없는데 시·도 값만 있으면, 이번 엑셀에 없는 시·도 값은 그대로 둡니다
+      const keep = all || old ? [] : (C.findSet(d.size, variety, year)?.regions || []).filter(r => !fresh.some(x => x.region === r.region));
+      d.size = C.putSet(d.size, { variety, year, updated: today(), regions: [...fresh, ...keep] });
+      d.city.size = C.putSet(d.city.size, { variety, year, places: now });
     });
     sizeSet = null; $("szFile").value = ""; $("szAll").checked = false; renderSize();
     $("szMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("크기·무게를 올렸습니다"); loadSets(variety);

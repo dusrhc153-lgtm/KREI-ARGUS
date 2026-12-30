@@ -1,4 +1,4 @@
-/* 관리자 비밀번호 잠금 (AI-ACES 설치 · 관리자 메뉴가 함께 씀)
+/* 관리자 비밀번호 잠금 (AI-ACES 설치 · 관리자 메뉴 · 사과 실측 분석이 함께 씀)
    - 비밀번호는 어디에도 저장하지 않습니다. config/lock.json에는 임의 값(salt)과 확인용 암호문만 있습니다.
    - 앱 파일은 비밀번호로 만든 열쇠(PBKDF2-SHA256 → AES-256-GCM)로 암호화해 저장소에 둡니다.
      파일 주소를 직접 열어도 암호문만 받아집니다.
@@ -62,7 +62,20 @@
     if ([...pw].length < MIN) return `비밀번호는 ${MIN}자 이상으로 정해 주세요`;
     return "";
   }
+  /* 사과 실측 분석의 시·군·구 값. 저장소와 사이트가 공개라 화면만 가리지 않고 암호문으로만 둡니다.
+     내용: { size: { sets }, color: { sets } } — 묶음마다 variety, year, places. 도별 값은 공개 파일에 따로 있습니다 */
+  const cityPath = kid => `data/apple/city.${kid}.enc`, CITY = "KREI-ARGUS apple city v1";
+  const sealCity = (k, o) => seal(k, enc.encode(JSON.stringify(o)), CITY);
+  const openCity = async (k, bytes) => JSON.parse(dec.decode(await open(k, bytes, CITY)));
+  // 이 탭의 열쇠로 시·군·구 값을 엽니다. 아직 올린 것이 없으면 null
+  async function city() {
+    const r = await fetch(cityPath(keyKid), { cache: "no-cache" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("시·군·구 자료를 불러오지 못했습니다 (" + r.status + ")");
+    return openCity(key, new Uint8Array(await r.arrayBuffer()));
+  }
   window.FDLock = {
+    cityPath, sealCity, openCity, city,
     load, resume, unlock, create, forget, weak, b64, unb64, seal, open,
     get key() { return key; }, get kid() { return keyKid; },
   };
