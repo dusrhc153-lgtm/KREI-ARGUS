@@ -9,7 +9,7 @@
   const SOURCES = [
     { id: "price", name: "aT 정산정보 (사용 안 함)", sub: "가격은 아래 공사 자료(서울 가락시장)로만 만듭니다", secrets: ["DATA_GO_KR_KEY"] },
     { id: "news", name: "과일 뉴스", sub: "구글 뉴스 RSS(키 없음) · 네이버 키는 선택", secrets: ["NAVER_CLIENT_ID", "NAVER_CLIENT_SECRET"] },
-    { id: "garak_official", name: "서울 가락시장 가격·거래량 (공사)", sub: "서울시농수산식품공사 오픈데이터 (6개 청과법인 · 등급·산지별)", secrets: ["GARAK_ID", "GARAK_PW"] },
+    { id: "garak_official", name: "서울 가락시장 가격·반입량 (공사)", sub: "서울시농수산식품공사 오픈데이터 (6개 청과법인 · 등급·산지별)", secrets: ["GARAK_ID", "GARAK_PW"] },
     { id: "weather", name: "기상청 관측자료", sub: "기상청 API허브 · 종관(ASOS)·방재(AWS) 전 지점 일자료", secrets: ["KMA_API_KEY"] },
   ];
   const SECRETS = {
@@ -219,7 +219,7 @@
     ["GitHub 토큰이 만료됐을 때", `<ol class="steps"><li>${go("adConn", "API 관리")}의 <b>토큰 만드는 법</b>대로 새로 만듭니다.</li><li>토큰 칸에 넣고 <b>연결</b>을 누릅니다.</li></ol><p class="eyebrow">토큰이 만료돼도 자동 수집은 계속됩니다.</p>`],
     ["해가 바뀔 때", `<p>${go("adYear", "기준 연도")}가 자동이면 새해 자료가 들어오는 날부터 저절로 바뀝니다. 연도를 직접 골라 두었다면 새 연도로 바꿔야 새 자료가 화면에 나옵니다.</p>`],
     ["담당자가 바뀔 때", `<ul class="steps"><li>GitHub, 기상청, 가락시장 공사, 네이버 계정을 넘겨받습니다. GitHub 계정이 없어지면 사이트도 멈춥니다.</li><li>${go("adPwCard", "관리자 비밀번호")}를 새로 정합니다.</li><li>이전 담당자의 토큰을 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 목록</a>에서 지우고 새로 만듭니다.</li></ul>`],
-    ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 거래량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 거래량 채우기</dd></dl><p class="eyebrow">가락시장 공사 자료는 하루 1만 회까지 조회할 수 있고 자정에 다시 시작됩니다. 직접 채우기는 오후 3시 이후에 실행해야 그날 가격 수집이 밀리지 않습니다.</p><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
+    ["자동 수집 시간", `<dl class="gd"><dt>07:00, 14:00</dt><dd>가격, 반입량, 뉴스, 휴대폰 알림</dd><dt>10:30, 16:30</dt><dd>기상 관측자료</dd><dt>00:30, 08:00, 14:30 무렵</dt><dd>지난 가격과 반입량 채우기</dd></dl><p class="eyebrow">가락시장 공사 자료는 하루 1만 회까지 조회할 수 있고 자정에 다시 시작됩니다. 직접 채우기는 오후 3시 이후에 실행해야 그날 가격 수집이 밀리지 않습니다.</p><p class="eyebrow">GitHub 사정으로 1시간쯤 늦을 수 있습니다.</p>`],
     ["하지 말아야 할 것", `<ul class="steps"><li>비밀번호, 인증키, 토큰을 저장소 파일에 적지 않습니다. 저장소는 누구나 볼 수 있습니다.</li><li>저장소를 지우거나 비공개로 바꾸지 않습니다. 사이트가 닫힐 수 있습니다.</li><li>저장소 이름을 바꾸면 사이트 주소도 바뀝니다.</li></ul>`],
   ];
   $("adGate").insertAdjacentHTML("afterend", `<div class="card" id="adGuide"><div class="eyebrow">처음 맡은 분께</div><h3 class="h3">운영 안내서</h3>${GUIDE.map(([t, h]) => `<details class="howto"><summary>${t}</summary>${h}</details>`).join("")}</div>`);
@@ -227,7 +227,7 @@
     const a = e.target.closest("[data-go]"); if (!a) return;
     e.preventDefault(); $(a.dataset.go).closest(".card").scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  /* 기준 연도: 화면의 '올해'. config/view.json에 저장하면 view-year.yml이 홈·거래량·비교 요약을 다시 만듭니다 */
+  /* 기준 연도: 화면의 '올해'. config/view.json에 저장하면 view-year.yml이 홈·반입량·비교 요약을 다시 만듭니다 */
   $("adGuide").insertAdjacentHTML("afterend", `<div class="card" id="adYearCard"><div class="eyebrow">기준 연도</div><h3 class="h3">화면에서 올해로 볼 연도</h3>
     <p class="eyebrow" style="margin:0 0 8px">전년과 평년, 그래프의 연도 이름이 모든 화면에서 함께 바뀝니다. 지난 연도를 고르면 그해 12월 31일까지의 자료로 계산합니다. 휴대폰 알림과 위젯도 따라갑니다.</p>
     <div class="two" style="align-items:end"><label class="inp"><span>기준 연도</span><select class="sel" id="adYear"></select></label><button class="btn primary" id="adYearGo" type="button" disabled>저장</button></div>
@@ -450,7 +450,7 @@
     if (w === "backfill" && !$("adWxFrom").value) return toast("시작일을 골라 주세요");
     try { await dispatch(inputs, "weather.yml"); } catch (e) { toast("실행 실패: " + e.message); }
   });
-  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); if (d < "2021-01-01") return toast("공사 자료는 2021년 1월 1일부터 있습니다"); // 가격과 거래량을 따로 채움(받은 날은 건너뜀). 상한은 매일 수집 몫의 하루 조회 한도를 남기려고 둠
+  $("adBackfillGo").onclick = async () => { const d = $("adBackfill").value; if (!d) return toast("시작일을 골라 주세요"); if (d < "2021-01-01") return toast("공사 자료는 2021년 1월 1일부터 있습니다"); // 가격과 반입량을 따로 채움(받은 날은 건너뜀). 상한은 매일 수집 몫의 하루 조회 한도를 남기려고 둠
     try { for (const wf of ["garak-grade-backfill.yml", "garak-backfill.yml"]) await dispatch({ from: d, to: "", cap: "3000" }, wf); } catch (e) { toast("실행 실패: " + e.message); } };
   $("adPushReady").onclick = async e => { e.target.disabled = true; try { await pushReady(); } catch (err) { toast("준비 실패: " + err.message); e.target.disabled = false; } };
   $("adPushAdd").onclick = async () => { try { const n = await addPush($("adPushCode").value); $("adPushCode").value = ""; toast(`휴대폰을 등록했습니다 (${n})`); } catch (err) { toast("등록 실패: " + err.message); } };

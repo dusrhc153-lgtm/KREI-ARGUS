@@ -43,7 +43,7 @@
     ${(a.go || []).map((x, k) => `<a class="go" href="${esc(x.h)}" data-go="${i},${k}">${esc(x.t)}<span aria-hidden="true">›</span></a>`).join("")}</div>`;
   const chips = L => L?.length ? `<div class="ask-chips">${L.map(x => `<button type="button">${esc(x)}</button>`).join("")}</div>` : "";
   const draw = () => {
-    log.innerHTML = `<div class="ask-a"><p>가락시장 가격과 거래량, 기상 관측 자료를 찾아 드립니다. 품목이나 품종에 기간을 붙여 물어보세요.</p></div>${mem.log.length ? "" : chips(FIRST)}` +
+    log.innerHTML = `<div class="ask-a"><p>가락시장 가격과 반입량, 기상 관측 자료를 찾아 드립니다. 품목이나 품종에 기간을 붙여 물어보세요.</p></div>${mem.log.length ? "" : chips(FIRST)}` +
       mem.log.map((x, i) => `<div class="ask-q">${esc(x.q)}</div>${x.a ? answer(x.a, i) + (i === mem.log.length - 1 ? chips(x.a.ask) : "") : `<div class="ask-a ask-wait">자료를 찾는 중…</div>`}`).join("");
     // 답이 길어도 질문부터 보이게
     const q = [...log.querySelectorAll(".ask-q")].at(-1);

@@ -197,7 +197,7 @@ function parse(text, wx = false) {
   q = q.replace(/\u0001+/g, " ");
   for (const [, id, v] of hits.sort((a, b) => a[0] - b[0])) if (!o.items.some(x => x.id === id && x.v === v)) o.items.push({ id, v });
 
-  // 무엇을: 가격·거래량, 가장 높은·낮은, 많이 오른·내린
+  // 무엇을: 가격·반입량, 가장 높은·낮은, 많이 오른·내린
   if (cut(/얼마나\s*(?:들어|나왔|나와|반입|출하|거래|많)\S*/)) o.vol = true;
   if (cut(/반입량|거래량|물량|출하량|반입|출하|거래|몇\s*톤|톤/)) o.vol = true;
   const most = "(?:가장|제일|최고로|역대)\\s*(?:많이\\s*)?";
@@ -259,9 +259,9 @@ function periods(o, T, L) {
   return out;
 }
 
-/* ── 가격·거래량 찾기 ── */
+/* ── 가격·반입량 찾기 ── */
 const novol = (id, a, b) => (store[id].novol || []).some(d => d >= ds(a) && d <= ds(b));
-// 시세 화면과 같은 기간별 목록. all: 품목 전체 거래량용
+// 가격동향 화면과 같은 기간별 목록. all: 품목 전체 반입량용
 function bk(id, v, u, all = false) { return BK[[id, v, u, all, st.gsel, unitTxt(id, v)]] ??= buckets(id, v, u, 1e4, all); }
 const upto = p => p.u ? bucketEnd(p.s, p.u) : p.span[1];
 const when = (p, e) => p.sub ? `${p.name} (${p.sub})` : p.name ? `${p.name}${p.cut ? ` (${md(p.span[1])}까지)` : ""}` : !p.u ? spanTxt(...p.span) : p.u === "day" ? spanTxt(p.s, p.s) : p.u === "month" ? `${ds(p.s).slice(0, 4)}년 ${+ds(p.s).slice(5, 7)}월${e != null && e < bucketEnd(p.s, "month") ? ` (${+ds(e).slice(8)}일까지)` : ""}` : spanTxt(p.s, p.s + 6);
@@ -270,8 +270,8 @@ const when = (p, e) => p.sub ? `${p.name} (${p.sub})` : p.name ? `${p.name}${p.c
 const volOk = (id, a, b) => volOf(id, "", a, b).full;
 function vols(id, b, u) { const f = k => volOk(id, ...shift(b.s, b.e, u, k)), ok = volOk(id, b.s, b.e); return { v: ok ? b.v : null, vy: f(1) ? b.vy : null, vn: [1, 2, 3, 4, 5].filter(f).length >= 3 ? b.vn : null, vx: ok && b.vx, days: ok ? 0 : volOf(id, "", b.s, b.e).days }; }
 
-/* 품목·품종 하나, 기간 하나의 값. 가격은 원/kg, 거래량은 kg. 없으면 null
-   vol: 품목 전체 거래량(가격을 모르는 날도 물량은 셈) */
+/* 품목·품종 하나, 기간 하나의 값. 가격은 원/kg, 반입량은 kg. 없으면 null
+   vol: 품목 전체 반입량(가격을 모르는 날도 물량은 셈) */
 function look(id, v, p, vol = false) {
   const box = boxOf(id, v), u = unitTxt(id, v) || box + "kg";
   if (p.u) {
@@ -296,9 +296,11 @@ const NOTE = {
   avg: p => p.u === "day" ? "" : "거래일 가격의 단순 평균",
 };
 const setOf = (id, v, extra = {}) => ({ vsel: { [id]: v }, usel: { [id + "|" + v]: unitTxt(id, v) }, gsel: st.gsel, ...extra });
-const goPrice = (id, v, p) => {
-  const u = p.u || "week", N = { day: [30, 90, 180, 365], week: [26, 52, 104, 156], month: [12, 24, 36, 60] }[u], n = p.u ? bk(id, v, u).filter(b => b.s >= p.s).length : 0;
-  return { t: "시세 화면에서 보기", h: `index.html#fruit-${id}`, set: setOf(id, v, { unit: u, span: String(N.find(x => x >= n && x >= N[1]) || N[3]) }) };
+// 물은 때가 든 년산으로. to가 있으면(기간별 표) 그 날짜 사이로
+const goPrice = (id, v, p, vol) => {
+  const s = p.s ?? p.span?.[0] ?? lastDay(), y = cropY(s, cropM(id, v)), a = Math.max(s, daily(id, "", true).n0);
+  const tr = p.to || !trendYears(id, v, !!vol).includes(y) ? { k: "date", a: ds(a), b: ds(Math.min(p.to ?? upto(p), lastDay())) } : { k: "crop", y };
+  return { t: `${vol ? "반입량" : "가격동향"} 화면에서 보기`, h: `index.html#${vol ? "volume" : "fruit"}-${id}`, set: setOf(id, v, { unit: p.u || "week", tr }) };
 };
 // 물은 해를 비교 화면에서도 골라 두어 같은 기간으로 계산되게 함
 const goYears = (id, v, crop, vol, ys) => ({ t: "연도별 그래프로 보기", h: "index.html#compare", set: { ...setOf(id, v), yv: { f: id, fs: [id] }, yr: ys.length === 1 && ys[0] === cropY(lastDay(), crop ? cropM(id, v) : 1) ? { on: false } : { on: true, ys, n: true }, crop: !!crop, cmp: { p: !vol, v: !!vol, b: vol ? "py" : "pn", u: st.cmpU, r: { k: "all" } } } });
@@ -309,10 +311,10 @@ function notesOf(id, v, r) {
   if (r.nt) n.push(`이 기간에는 ${r.u} 거래가 없습니다. 공사가 이어 올린 마지막 값입니다.`);
   else if (r.carry) n.push(`${r.u} 거래가 없는 날에 공사가 이어 올린 마지막 값이 ${r.carry}일 들어 있습니다.`);
   if (!v && r.p != null) n.push("'전체' 가격은 공사 값이 아니라 품종별 물량으로 가중해 계산한 값입니다.");
-  if (r.p == null && !v && !r.volOnly) n.push("'전체' 가격은 거래된 품종의 물량을 모두 알 때만 낼 수 있어 거래량만 찾았습니다. 품종을 말하면 가격을 찾습니다.");
-  if (r.p == null && v) n.push(`${eun(vn(v))} 이 기간 공사 가격표에 없어 거래량만 찾았습니다.`);
-  if (r.days) n.push(`거래량은 ${r.days}일치만 모여 있어 뺐습니다.`);
-  else if (r.v == null) n.push(novol(id, r.a, r.b) ? "이 기간 거래량은 아직 받지 않았습니다." : "이 기간에는 경매 물량이 없습니다.");
+  if (r.p == null && !v && !r.volOnly) n.push("'전체' 가격은 거래된 품종의 물량을 모두 알 때만 낼 수 있어 반입량만 찾았습니다. 품종을 말하면 가격을 찾습니다.");
+  if (r.p == null && v) n.push(`${eun(vn(v))} 이 기간 공사 가격표에 없어 반입량만 찾았습니다.`);
+  if (r.days) n.push(`반입량은 ${r.days}일치만 모여 있어 뺐습니다.`);
+  else if (r.v == null) n.push(novol(id, r.a, r.b) ? "이 기간 반입량은 아직 받지 않았습니다." : "이 기간에는 경매 물량이 없습니다.");
   return n;
 }
 
@@ -320,20 +322,20 @@ function notesOf(id, v, r) {
 function card(id, v, p, o, lead) {
   const r = look(id, v, p, o.vol && !o.price); if (!r) return null;
   const word = { day: "거래일", week: "주", month: "달" }[p.u], asked = o.vol && !o.price, volFirst = r.p == null || asked, n = notesOf(id, v, asked ? { ...r, p: v ? r.p : null, nt: 0, carry: 0, volOnly: true } : r);
-  const base = { t: itemName(id, v) + (volFirst ? " 거래량" : ` ${r.u}`), s: when(p, r.b) + (p.u === "week" && r.partial ? ` · 진행 중(${md(r.b)}까지)` : ""), n: lead ? [lead, ...n] : n };
+  const base = { t: itemName(id, v) + (volFirst ? " 반입량" : ` ${r.u}`), s: when(p, r.b) + (p.u === "week" && r.partial ? ` · 진행 중(${md(r.b)}까지)` : ""), n: lead ? [lead, ...n] : n };
   if (volFirst) {
-    if (r.v == null) return { ...base, p: r.days || novol(id, r.a, r.b) ? `${when(p, r.b)}의 거래량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.` : `${when(p, r.b)}에는 경매 물량이 없습니다.`, n: lead ? [lead] : [] };
+    if (r.v == null) return { ...base, p: r.days || novol(id, r.a, r.b) ? `${when(p, r.b)}의 반입량은 ${r.days ? `${r.days}일치만 모여 있어 답하지 않습니다` : "아직 받지 않았습니다"}.` : `${when(p, r.b)}에는 경매 물량이 없습니다.`, n: lead ? [lead] : [] };
     return { ...base, big: [fmt(r.v / 1000, 1), "톤"], pills: [r.vprev != null && [`앞 ${word}`, pct(r.v, r.vprev)], ["전년", pct(r.v, r.vy)], ["평년", pct(r.v, r.vn)], r.v != null && r.hvy != null && ["추석 맞춤 전년", r.hvy]].filter(Boolean),
-      d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량", r.vx && "연초에는 휴장 뒤 첫 장 날짜가 해마다 달라 전년과 비교하지 않았습니다"].filter(Boolean), go: [v ? goPrice(id, v, p) : { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: p.u || "week" } }] };
+      d: [`전년 ${ton(r.vy)} · 평년 ${ton(r.vn)}`, "모든 등급과 무게 단위를 합친 가락시장 경매 물량", r.vx && "연초에는 휴장 뒤 첫 장 날짜가 해마다 달라 전년과 비교하지 않았습니다"].filter(Boolean), go: [goPrice(id, v, p, true)] };
   }
   const w = x => x == null ? "–" : fmt(o.perkg ? x : x * r.box) + "원";
   return { ...base, big: [o.perkg ? fmt(r.p) : fmt(r.p * r.box), `원/${o.perkg ? "kg" : r.u}`],
     pills: [p.u && [`앞 ${word}`, pct(r.p, r.prev)], ["전년", pct(r.p, r.py)], ["평년", pct(r.p, r.pn)], r.hy != null && ["추석 맞춤 전년", r.hy]].filter(Boolean),
-    d: [`전년 ${w(r.py)} · 평년 ${w(r.pn)}${o.perkg ? "" : ` · kg당 ${fmt(r.p)}원`}`, r.v != null ? `거래량 ${ton(r.v)}${r.vy != null ? ` · 전년 ${ton(r.vy)}` : ""} (모든 등급·단위)` : "", [NOTE.unit(), NOTE.avg(p)].filter(Boolean).join(" · ")].filter(Boolean),
+    d: [`전년 ${w(r.py)} · 평년 ${w(r.pn)}${o.perkg ? "" : ` · kg당 ${fmt(r.p)}원`}`, r.v != null ? `반입량 ${ton(r.v)}${r.vy != null ? ` · 전년 ${ton(r.vy)}` : ""} (모든 등급·단위)` : "", [NOTE.unit(), NOTE.avg(p)].filter(Boolean).join(" · ")].filter(Boolean),
     spark: r.w?.length > 3 ? r.w : null, go: [p.year ? goYears(id, v, p.crop, false, [p.year]) : goPrice(id, v, p)] };
 }
 const cellP = r => r?.p == null ? { x: "–" } : { x: fmt(r.p * r.box), s: "원/" + r.u };
-const HEAD = first => [first, "가격", "전년비", "평년비", "거래량"];
+const HEAD = first => [first, "가격", "전년비", "평년비", "반입량"];
 const rowOf = (name, r, sub) => [{ x: name, s: sub }, cellP(r), P(r?.p, r?.py), P(r?.p, r?.pn), { x: ton(r?.v) }];
 
 /* ── 답 찾기 ── */
@@ -345,17 +347,17 @@ const LINKS = {
 
 function helpAnswer(q, o) {
   const bare = !o.items.length && !o.timed, ask = /뭐|뭔|무엇|뜻|의미|기준|계산|어떻게|설명|방식/;
-  if (bare && /^\s*(안녕|하이|반가|hello|hi\b)/i.test(q)) return { p: "안녕하세요, 아르고스입니다. 가락시장 과일 가격과 거래량, 기상 자료에서 찾아 답해 드립니다.", ask: EX };
+  if (bare && /^\s*(안녕|하이|반가|hello|hi\b)/i.test(q)) return { p: "안녕하세요, 아르고스입니다. 가락시장 과일 가격과 반입량, 기상 자료에서 찾아 답해 드립니다.", ask: EX };
   if (bare && /고마|감사|수고|잘했/.test(q)) return { p: "언제든 물어보세요." };
   if (bare && /너는?\s*누구|넌\s*누구|이름이?\s*뭐|정체/.test(q)) return { p: "KREI ARGUS의 자료 찾기 도우미입니다. 이 사이트에 저장된 자료만 찾아 답하고, 외부 AI는 쓰지 않습니다.", ask: EX };
-  if (bare && /도움|사용법|뭘\s*할|무엇을\s*할|할\s*수\s*있|뭐\s*물어|질문\s*예|어떤\s*질문/.test(q)) return { p: "품목이나 품종에 기간을 붙여 물어보세요. 일·주·월·순·연도·년산·명절, 등급(특·상·보통·하)과 무게(5kg 등)를 알아듣습니다. 거래량, 전년비·평년비, 최고가·최저가, 지역 기온과 강수량도 찾습니다.", ask: EX };
+  if (bare && /도움|사용법|뭘\s*할|무엇을\s*할|할\s*수\s*있|뭐\s*물어|질문\s*예|어떤\s*질문/.test(q)) return { p: "품목이나 품종에 기간을 붙여 물어보세요. 일·주·월·순·연도·년산·명절, 등급(특·상·보통·하)과 무게(5kg 등)를 알아듣습니다. 반입량, 전년비·평년비, 최고가·최저가, 지역 기온과 강수량도 찾습니다.", ask: EX };
   if (/평년/.test(q) && ask.test(q) && !o.items.length) return { t: "평년", p: "지난 5년의 같은 기간 값 가운데 가장 높은 해와 가장 낮은 해를 뺀 평균입니다. 5년이 안 되면 있는 해의 평균이고, 3년이 안 되면 표시하지 않습니다.", go: [LINKS.about] };
-  if (/전년/.test(q) && ask.test(q) && !o.items.length) return { t: "전년", p: "일별은 1년 전 같은 때 앞뒤 3일 평균(거래량은 같은 요일 3주 평균), 주별은 52주 전 같은 주, 월별은 1년 전 같은 달입니다. 진행 중인 기간은 같은 날 수만큼만 비교합니다. 설 무렵은 지난 설에 날짜를 맞춥니다.", go: [LINKS.about] };
+  if (/전년/.test(q) && ask.test(q) && !o.items.length) return { t: "전년", p: "일별은 1년 전 같은 때 앞뒤 3일 평균(반입량은 같은 요일 3주 평균), 주별은 52주 전 같은 주, 월별은 1년 전 같은 달입니다. 진행 중인 기간은 같은 날 수만큼만 비교합니다. 설 무렵은 지난 설에 날짜를 맞춥니다.", go: [LINKS.about] };
   if (/년산/.test(q) && ask.test(q) && !o.items.length && !o.years.length) return { t: "년산", p: `새로 딴 과일이 나오기 시작하는 달부터 이듬해 그 전달까지를 한 해로 묶은 것입니다. 시작 달은 ${IDS.map(id => `${NAME[id]} ${CROP[id].all}월`).join(", ")}이고, 후지·신고는 9월처럼 품종마다 다르기도 합니다.`, go: [LINKS.about] };
-  if (/(자료|데이터|시세|업데이트|갱신|수집).*(언제|몇\s*시|며칠|최신|까지\s*(있|야))|언제.*(갱신|업데이트|수집)/.test(q) && !o.items.length && !o.years.length) return { t: "자료 상태", p: `가격과 거래량은 ${ymd(lastDay())}까지 있습니다. 마지막 수집은 ${(meta.collected_at || meta.fetched_at).replace("T", " ").slice(0, 16)}이고, 자료는 ${meta.fruits.map(f => f.first).sort()[0].slice(0, 4)}년부터입니다.`, go: [LINKS.about] };
-  if (bare && (o.price || o.vol) && ask.test(q) && !o.move && !o.ext && !/얼마|어때/.test(q)) return { t: o.vol ? "거래량 기준" : "가격 기준", p: o.vol ? "모든 등급과 무게 단위를 합친 가락시장 경매 물량입니다." : "서울시농수산식품공사가 발표하는 등급별 평균가입니다. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다.", go: [LINKS.about] };
+  if (/(자료|데이터|시세|업데이트|갱신|수집).*(언제|몇\s*시|며칠|최신|까지\s*(있|야))|언제.*(갱신|업데이트|수집)/.test(q) && !o.items.length && !o.years.length) return { t: "자료 상태", p: `가격과 반입량은 ${ymd(lastDay())}까지 있습니다. 마지막 수집은 ${(meta.collected_at || meta.fetched_at).replace("T", " ").slice(0, 16)}이고, 자료는 ${meta.fruits.map(f => f.first).sort()[0].slice(0, 4)}년부터입니다.`, go: [LINKS.about] };
+  if (bare && (o.price || o.vol) && ask.test(q) && !o.move && !o.ext && !/얼마|어때/.test(q)) return { t: o.vol ? "반입량 기준" : "가격 기준", p: o.vol ? "모든 등급과 무게 단위를 합친 가락시장 경매 물량입니다." : "서울시농수산식품공사가 발표하는 등급별 평균가입니다. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다.", go: [LINKS.about] };
   if (/착색률|착색도|착색\s*지도/.test(q)) return { p: "착색률은 지도 화면에 있습니다.", go: [LINKS.color] };
-  if (/엑셀|csv|다운로드|내려\s*받/i.test(q)) return { p: "가격과 거래량은 자료 화면에서 품목과 기간을 골라 엑셀용 파일로 받을 수 있습니다.", go: [LINKS.data] };
+  if (/엑셀|csv|다운로드|내려\s*받/i.test(q)) return { p: "가격과 반입량은 자료 화면에서 품목과 기간을 골라 엑셀용 파일로 받을 수 있습니다.", go: [LINKS.data] };
   if (/산지|법인|출하자|원산지/.test(q)) return { p: "산지별·법인별 경락가는 여기서 찾지 못합니다. 경매 결과 화면에서 한 건씩 볼 수 있습니다.", go: [LINKS.auction] };
   return null;
 }
@@ -390,7 +392,7 @@ async function answer(text, ctx) {
     return { a: { p: w ? `${w.length < 12 ? quote([w]) + " " : "무슨 말인지 "}제가 가진 자료에서 찾지 못했습니다. 답할 수 있는 품목은 ${Object.values(NAME).join(", ")}입니다.` : "무엇을 찾을지 알아듣지 못했습니다. 이렇게 물어봐 주세요.", ask: EX }, ctx };
   }
   if (o.unknown.length && !o.timed && !o.price && !o.vol && !o.ext && !o.move && !o.byVar && !o.cmp.length && !o.grades.length)
-    return { a: { p: `'${o.unknown[0]}'에 대한 자료는 없습니다. ${sayName(o.items[0])}에 대해서는 가격과 거래량을 찾을 수 있습니다.`, ask: [`이번 주 ${sayName(o.items[0])} 가격`, `작년 ${sayName(o.items[0])} 가격`, `${sayName(o.items[0])} 월별 추이`] }, ctx };
+    return { a: { p: `'${o.unknown[0]}'에 대한 자료는 없습니다. ${sayName(o.items[0])}에 대해서는 가격과 반입량을 찾을 수 있습니다.`, ask: [`이번 주 ${sayName(o.items[0])} 가격`, `작년 ${sayName(o.items[0])} 가격`, `${sayName(o.items[0])} 월별 추이`] }, ctx };
   const alone = !o.items.length;
   if (alone && last?.items?.length && !o.whole && !o.move) {
     o.items = last.items; o.fruits = last.items.map(x => x.id);
@@ -424,7 +426,7 @@ async function priceAnswer(o, T, L) {
   if (o.items.length) await ensure([...new Set(o.items.map(x => x.id))]);
   if (o.move || (!o.items.length && !o.hol)) return overview(o, ps, T, L);
   if (!o.items.length) throw new Say(`어느 품목의 ${o.hol} 자료를 찾을까요? 예를 들어 '${o.hol} 배 가격'처럼 물어봐 주세요.`);
-  // 품종을 말하지 않았으면 가격은 대표 품종(최근 물량이 가장 많은 것), 거래량은 품목 전체
+  // 품종을 말하지 않았으면 가격은 대표 품종(최근 물량이 가장 많은 것), 반입량은 품목 전체
   const items = o.items.map(({ id, v }) => ({ id, v: v ?? (volOnly || (o.whole && !o.byVar) ? "" : mainVar(id)), auto: v == null }));
   // 무게 단위
   for (const { id, v } of items) {
@@ -477,17 +479,17 @@ async function priceAnswer(o, T, L) {
   }
   if (!rows.length) throw new Say(`${skipped.join(", ")}은 앞부분 자료가 없거나 아직 출하 전이라 답할 수 없습니다.`);
   const cut = ps.find(p => p.y) && res(one, { y: ref }).cut;
-  return { t: many ? (volOnly ? "거래량 비교" : "가격 비교") : itemName(one.id, one.v) + (volOnly ? " 거래량" : ""), s: [many && ps.length === 1 ? when(q0) : "", volOnly ? "모든 등급·단위 합계" : NOTE.unit()].filter(Boolean).join(" · "),
-    rows: { h: volOnly ? [many ? "품목" : "기간", "거래량", "전년비", "평년비"] : HEAD(many ? "품목" : "기간"), r: rows },
+  return { t: many ? (volOnly ? "반입량 비교" : "가격 비교") : itemName(one.id, one.v) + (volOnly ? " 반입량" : ""), s: [many && ps.length === 1 ? when(q0) : "", volOnly ? "모든 등급·단위 합계" : NOTE.unit()].filter(Boolean).join(" · "),
+    rows: { h: volOnly ? [many ? "품목" : "기간", "반입량", "전년비", "평년비"] : HEAD(many ? "품목" : "기간"), r: rows },
     n: [cut && `${ref}년${o.crop ? "산" : ""}이 진행 중이라 모든 해를 같은 날짜(${md(L)})까지만 비교했습니다.`, nt && "'거래 없음'은 공사가 이어 올린 마지막 값입니다.", carry && "거래가 없는 날에 공사가 이어 올린 마지막 값이 들어 있는 기간이 있습니다.", skipped.length && `${skipped.join(", ")}은 앞부분 자료가 없어 뺐습니다.`, many && items.some(x => x.auto && x.v) && "품종을 말하지 않은 품목은 최근 물량이 가장 많은 품종입니다.", ...(many ? [] : tail)].filter(Boolean),
-    go: [ps[0].y ? goYears(one.id, one.v, o.crop, volOnly, ps.map(p => p.y)) : goPrice(one.id, one.v, q0)] };
+    go: [ps[0].y ? goYears(one.id, one.v, o.crop, volOnly, ps.map(p => p.y)) : goPrice(one.id, one.v, q0, volOnly)] };
 }
 // 기간을 말하지 않았을 때: 그 품종의 가장 최근 주
 const pick = (ps, x, L, u = "week") => { if (ps.length) return ps[0]; const b = bk(x.id, x.v, u, !x.v).at(-1); return { u, s: b ? b.s : bucketStart(L, u), auto: true }; };
 function next(x, p, vol) {
   const n = sayName(x), out = [];
   if (p.u !== "month") out.push(`${n} 월별 추이`);
-  const k = vol ? "거래량" : "가격", y = p.u && +ds(p.s).slice(0, 4);
+  const k = vol ? "반입량" : "가격", y = p.u && +ds(p.s).slice(0, 4);
   out.push(p.u === "month" ? `${y - 1}년 ${+ds(p.s).slice(5, 7)}월 ${n} ${k}` : p.u && p.s >= lastDay() - 7 ? `작년 이맘때 ${n} ${k}` : `${n} 연도별 ${k}`);
   out.push(vol ? `${n} 가격` : x.v ? `${NAME[x.id]} 품종별 가격` : `${n} 반입량`);
   return out;
@@ -500,10 +502,10 @@ function trend(x, o, ps, vol, tail, L) {
   const list = (r ? all.filter(b => b.e >= r[0] && b.s <= r[1]) : all.slice(-(o.trend?.n || { day: 14, week: 12, month: 12 }[u]))), box = boxOf(id, v), ut = unitTxt(id, v);
   if (!list.length) return { p: `${itemName(id, v)}: 그 기간에는 거래 자료가 없습니다.` };
   const shown = list.slice(-31).map(b => ({ ...b, ...vols(id, b, u) })), lab = b => u === "month" ? `${ds(b.s).slice(2, 4)}년 ${+ds(b.s).slice(5, 7)}월` : `${ds(b.s).slice(2).replaceAll("-", ".")}${u === "week" ? "~" : `(${wd(b.s)})`}`;
-  return { t: `${itemName(id, v)} ${{ day: "일별", week: "주별", month: "월별" }[u]} ${vol ? "거래량" : `가격 ${ut}`}`, s: `${spanTxt(shown[0].s, Math.min(shown.at(-1).e, L))} · ${vol ? "모든 등급·단위 합계" : NOTE.unit()}`,
+  return { t: `${itemName(id, v)} ${{ day: "일별", week: "주별", month: "월별" }[u]} ${vol ? "반입량" : `가격 ${ut}`}`, s: `${spanTxt(shown[0].s, Math.min(shown.at(-1).e, L))} · ${vol ? "모든 등급·단위 합계" : NOTE.unit()}`,
     spark: shown.map(b => vol ? b.v : b.p).filter(z => z != null),
-    rows: { h: vol ? ["기간", "거래량", "전년비", "평년비"] : ["기간", "가격(원)", "전년비", "평년비", "거래량"], r: shown.slice().reverse().map(b => vol ? [{ x: lab(b) }, { x: ton(b.v) }, P(b.v, b.vy), P(b.v, b.vn)] : [{ x: lab(b), s: b.nt ? "거래 없음" : b.partial ? "진행 중" : "" }, { x: fmt(b.p * box) }, P(b.p, b.py), P(b.p, b.pn), { x: ton(b.v) }]) },
-    n: [shown.some(b => b.nt) && !vol && "'거래 없음'은 공사가 이어 올린 마지막 값입니다.", shown.some(b => b.v == null) && "거래량이 –인 기간은 물량 자료를 아직 다 받지 않았습니다.", list.length > 31 && "가장 최근 31개만 보여 드립니다.", ...tail].filter(Boolean), go: [vol && !v ? { t: "거래량 화면에서 보기", h: "index.html#volume", set: { vu: u } } : goPrice(id, v, { u, s: shown[0].s })] };
+    rows: { h: vol ? ["기간", "반입량", "전년비", "평년비"] : ["기간", "가격(원)", "전년비", "평년비", "반입량"], r: shown.slice().reverse().map(b => vol ? [{ x: lab(b) }, { x: ton(b.v) }, P(b.v, b.vy), P(b.v, b.vn)] : [{ x: lab(b), s: b.nt ? "거래 없음" : b.partial ? "진행 중" : "" }, { x: fmt(b.p * box) }, P(b.p, b.py), P(b.p, b.pn), { x: ton(b.v) }]) },
+    n: [shown.some(b => b.nt) && !vol && "'거래 없음'은 공사가 이어 올린 마지막 값입니다.", shown.some(b => b.v == null) && "반입량이 –인 기간은 물량 자료를 아직 다 받지 않았습니다.", list.length > 31 && "가장 최근 31개만 보여 드립니다.", ...tail].filter(Boolean), go: [goPrice(id, v, { u, s: shown[0].s, to: shown.at(-1).e }, vol)] };
 }
 
 // 품종별
@@ -518,15 +520,15 @@ function varieties(id, o, ps, L) {
   const key = o.ext ? x => x[1].p : x => x[1].v ?? -1;
   list.sort((a, b) => (key(b) - key(a)) * (o.ext || 1));
   const top = list.slice(0, 10), q = list[0][2];
-  return { t: `${NAME[id]} 품종별 ${o.vol && !o.price ? "거래량과 가격" : "가격"}`, s: `${when(q, list[0][1].b)} · ${NOTE.unit()}`, rows: { h: o.ext ? ["품종", "원/kg", "가격", "전년비"] : HEAD("품종"), r: top.map(([v, r]) => o.ext ? [{ x: vn(v), s: r.carry ? `거래 없는 날 ${r.carry}일 포함` : "" }, { x: fmt(r.p) }, cellP(r), P(r.p, r.py)] : rowOf(vn(v), r, r.carry ? `거래 없는 날 ${r.carry}일 포함` : "")) },
-    n: [o.ext ? "무게 단위가 달라 1kg 가격으로 견줬습니다." : "거래량이 많은 순서입니다.", top.some(x => x[1].carry) && "'거래 없는 날'은 공사가 마지막 값을 그대로 이어 올린 날입니다.", list.length > 10 && `${list.length}개 품종 가운데 10개입니다.`].filter(Boolean), go: [{ t: "품종별 그래프로 보기", h: "index.html#variety", set: { vc: { f: id }, gsel: st.gsel } }] };
+  return { t: `${NAME[id]} 품종별 ${o.vol && !o.price ? "반입량과 가격" : "가격"}`, s: `${when(q, list[0][1].b)} · ${NOTE.unit()}`, rows: { h: o.ext ? ["품종", "원/kg", "가격", "전년비"] : HEAD("품종"), r: top.map(([v, r]) => o.ext ? [{ x: vn(v), s: r.carry ? `거래 없는 날 ${r.carry}일 포함` : "" }, { x: fmt(r.p) }, cellP(r), P(r.p, r.py)] : rowOf(vn(v), r, r.carry ? `거래 없는 날 ${r.carry}일 포함` : "")) },
+    n: [o.ext ? "무게 단위가 달라 1kg 가격으로 견줬습니다." : "반입량이 많은 순서입니다.", top.some(x => x[1].carry) && "'거래 없는 날'은 공사가 마지막 값을 그대로 이어 올린 날입니다.", list.length > 10 && `${list.length}개 품종 가운데 10개입니다.`].filter(Boolean), go: [{ t: "품종별 그래프로 보기", h: "index.html#variety", set: { vc: { f: id }, gsel: st.gsel } }] };
 }
 
 // 품목 전체 훑기, 많이 오른·내린 순
 async function overview(o, ps, T, L) {
   const fid = o.items[0]?.id, u = ps[0]?.u || o.cu || "week", home = b => HOME && !store[b]; let p = ps[0] || { u, s: bucketStart(L, u) }, lead = "";
   if (o.ext && !o.whole && !o.byVar && !fid) throw new Say("어느 품목인지 함께 물어봐 주세요. 예: '올해 후지 최고가'");
-  if (o.vol && !o.price && !o.move && !o.ext && !fid) return priceAnswer({ ...o, items: IDS.map(id => ({ id, v: null })) }, T, L); // 품목별 전체 거래량
+  if (o.vol && !o.price && !o.move && !o.ext && !fid) return priceAnswer({ ...o, items: IDS.map(id => ({ id, v: null })) }, T, L); // 품목별 전체 반입량
   if (p.y || !p.u) await ensure(IDS);
   else {
     if (p.s > bucketStart(L, u)) { lead = `${p.asked || when(p)}${eunOf(p.asked || when(p))} 아직 자료가 없어 가장 최근 값입니다.`; p = { u, s: bucketStart(L, u) }; }
@@ -546,7 +548,7 @@ async function overview(o, ps, T, L) {
   if (!list.length) return { p: "견줄 지난해 자료가 없습니다." };
   const by = prev ? `앞 ${unit}` : o.cmp.includes("평년") ? "평년" : "전년", nm = x => fid ? vn(x.v) : itemName(x.id, x.v);
   const say = o.move ? (chg(list[0]) * o.move > 0 ? `${by} 같은 기간보다 가장 많이 ${o.move > 0 ? "오른" : "내린"} 것은 ${nm(list[0])}입니다.`.replace(/^앞 (\S+) 같은 기간보다/, "앞 $1보다") : `${by}보다 ${o.move > 0 ? "오른" : "내린"} 것이 없습니다.`) : "";
-  return { t: o.move ? `가격이 많이 ${o.move > 0 ? "오른" : "내린"} 순서` : fid ? `${NAME[fid]} 시세` : o.vol && !o.price ? "품목별 대표 품종 거래량" : "품목별 시세", s: `${when(q, list[0].r.b)} · ${NOTE.unit()}`, p: say,
+  return { t: o.move ? `가격이 많이 ${o.move > 0 ? "오른" : "내린"} 순서` : fid ? `${NAME[fid]} 시세` : o.vol && !o.price ? "품목별 대표 품종 반입량" : "품목별 시세", s: `${when(q, list[0].r.b)} · ${NOTE.unit()}`, p: say,
     rows: prev ? { h: ["품목", "가격", `앞 ${unit}`, "전년비"], r: list.map(x => [{ x: nm(x) }, cellP(x.r), P(x.r.p, x.r.prev), P(x.r.p, x.r.py)]) } : { h: HEAD(fid ? "품종" : "품목"), r: list.map(x => rowOf(nm(x), x.r)) },
     n: [lead, !fid && !o.byVar && "품목마다 최근 물량이 가장 많은 품종입니다.", o.ext && "무게 단위가 달라 1kg 가격 순서로 놓았습니다.", !fid && !o.byVar && none.length && `${none.map(x => NAME[x.id]).join(", ")}: 이 기간 거래가 없습니다.`].filter(Boolean),
     go: [{ t: "홈에서 보기", h: "index.html#home", set: { gsel: st.gsel, ...(p.u ? { unit: p.u } : {}) } }], ask: fid ? [] : list.slice(0, 2).map(x => `${sayName(x)} 추이`) };
@@ -573,10 +575,10 @@ function holiday(items, o) {
   const n = [m0, auto, carry && (rows.length === 1 ? `${one.u} 거래가 없는 날에 공사가 이어 올린 마지막 값이 ${one.c}일 들어 있습니다.` : "거래가 없는 날에 공사가 이어 올린 마지막 값이 들어 있는 해가 있습니다.")].filter(Boolean);
   if (rows.length > 1) return { t: items.length > 1 ? `${o.hol} 가격 비교` : `${itemName(x0.id, x0.v)} ${o.hol} 가격`, s: `${win} 평균 · ${NOTE.unit()}`, rows: { h: HEAD(items.length > 1 ? "품목" : "명절"), r: rows }, n, go: [go] };
   const w = x => x == null ? "–" : fmt(x * one.box) + "원", tonnes = o.vol && !o.price;
-  if (tonnes && one.v0 == null) return { t: `${itemName(one.id, one.v)} 거래량`, p: `${one.y}년 ${win}의 거래량은 ${one.days ? one.days + "일치만 모여 있어" : "자료가 없어"} 답하지 않습니다.`, go: [go] };
-  return { t: `${itemName(one.id, one.v)}${tonnes ? " 거래량" : " " + one.u}`, s: `${one.y}년 ${o.hol}(${md(one.r.d)}) · ${spanTxt(one.r.d + one.a, one.r.d + one.b)}`, big: tonnes ? [fmt(one.v0 / 1000, 1), "톤"] : [fmt(one.p * one.box), "원/" + one.u],
+  if (tonnes && one.v0 == null) return { t: `${itemName(one.id, one.v)} 반입량`, p: `${one.y}년 ${win}의 반입량은 ${one.days ? one.days + "일치만 모여 있어" : "자료가 없어"} 답하지 않습니다.`, go: [go] };
+  return { t: `${itemName(one.id, one.v)}${tonnes ? " 반입량" : " " + one.u}`, s: `${one.y}년 ${o.hol}(${md(one.r.d)}) · ${spanTxt(one.r.d + one.a, one.r.d + one.b)}`, big: tonnes ? [fmt(one.v0 / 1000, 1), "톤"] : [fmt(one.p * one.box), "원/" + one.u],
     pills: tonnes ? [[`전년 ${o.hol}`, pct(one.v0, one.vy)]] : [[`전년 ${o.hol}`, pct(one.p, one.py)], ["평년", pct(one.p, one.pn)]],
-    d: tonnes ? [win + " 합계"] : [`전년 ${o.hol} ${w(one.py)} · 평년 ${w(one.pn)}`, one.v0 != null ? `거래량 ${ton(one.v0)} (모든 등급·단위)` : "", `${win}의 거래일 단순 평균 · ${NOTE.unit()}`].filter(Boolean), n, go: [go], ask: [...(sd ? [] : [`${sayName(x0)} ${o.hol} 1주 전 가격`]), `최근 5년 ${o.hol} ${sayName(x0)} 가격`] };
+    d: tonnes ? [win + " 합계"] : [`전년 ${o.hol} ${w(one.py)} · 평년 ${w(one.pn)}`, one.v0 != null ? `반입량 ${ton(one.v0)} (모든 등급·단위)` : "", `${win}의 거래일 단순 평균 · ${NOTE.unit()}`].filter(Boolean), n, go: [go], ask: [...(sd ? [] : [`${sayName(x0)} ${o.hol} 1주 전 가격`]), `최근 5년 ${o.hol} ${sayName(x0)} 가격`] };
 }
 
 // 가장 높은·낮은 날. 거래 없이 이어 올린 값은 뺌
@@ -588,7 +590,7 @@ function extreme({ id, v }, o, ps, vol, L) {
   if (!L0.length) return { p: `${itemName(id, v)}: ${spanTxt(...r)}에는 거래 자료가 없습니다.` };
   const top = L0.slice().sort((a, b) => (b[1] - a[1]) * o.ext || (a[0] < b[0] ? 1 : -1)).slice(0, 5), f = x => vol ? ton(x) : fmt(x * box) + "원", hi = o.ext > 0;
   return { t: `${itemName(id, v)} ${vol ? (hi ? "거래가 가장 많은 날" : "거래가 가장 적은 날") : hi ? "최고가" : "최저가"}`, s: spanTxt(...r), big: vol ? [fmt(top[0][1] / 1000, 1), "톤"] : [fmt(top[0][1] * box), "원/" + u], p: `${spanTxt(dn(top[0][0]), dn(top[0][0]))}입니다.`,
-    rows: { h: vol ? ["날짜", "거래량"] : ["날짜", `가격(${u})`, `${u} 물량`], r: top.map(x => { return [{ x: ymd(dn(x[0])) }, { x: f(x[1]) }, ...(vol ? [] : [{ x: ton(x[2]) }])]; }) },
+    rows: { h: vol ? ["날짜", "반입량"] : ["날짜", `가격(${u})`, `${u} 물량`], r: top.map(x => { return [{ x: ymd(dn(x[0])) }, { x: f(x[1]) }, ...(vol ? [] : [{ x: ton(x[2]) }])]; }) },
     n: [vol && !volOk(id, r[0], r[1]) && `이 기간은 물량 자료를 다 받지 못해, 받은 ${L0.length}일 가운데서 찾았습니다.`, vol ? "모든 등급과 무게 단위를 합친 물량입니다." : `${NOTE.unit()} 하루 가격이고, 거래가 없는 날 이어 올린 값은 뺐습니다.`, !vol && top.some(x => nov.has(x[0])) && "물량이 –인 날은 물량 자료를 아직 받지 않아 실제로 거래됐는지 확인하지 못했습니다.", !vol && o.items[0].v == null && v && `품종을 말하지 않아 최근 물량이 가장 많은 ${vn(v)} 가격입니다.`].filter(Boolean), go: [goPrice(id, v, { u: "day", s: Math.max(r[0], L - 364) })] };
 }
 
