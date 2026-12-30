@@ -26,7 +26,7 @@
   async function load() {
     if (pinned) return lock;
     const r = await fetch("config/lock.json", { cache: "no-cache" });
-    if (!r.ok) throw new Error("LOCK 정보를 불러오지 못했습니다 (" + r.status + ")");
+    if (!r.ok) throw new Error("비밀번호 정보 불러오기 실패 (" + r.status + ")");
     lock = await r.json();
     return lock;
   }
@@ -57,7 +57,7 @@
   }
   async function unlock(pw) {
     const l = await load();
-    if (!l.set) throw new Error("아직 비밀번호가 설정되지 않았습니다");
+    if (!l.set) throw new Error("비밀번호 없음");
     const raw = await derive(pw, unb64(l.salt), l.iter), k = await aes(raw);
     try { await open(k, unb64(l.check), CHECK); } catch (e) { return false; }
     key = k; keyKid = l.kid; remember(raw, l.kid);
@@ -72,7 +72,7 @@
   }
   function forget() { key = null; keyKid = ""; store(null); say({ forget: true }); }
   function weak(pw) {
-    if ([...pw].length < MIN) return `비밀번호는 ${MIN}자 이상으로 정해 주세요`;
+    if ([...pw].length < MIN) return `비밀번호 ${MIN}자 이상 필요`;
     return "";
   }
   /* 사과 실측 분석의 시·군·구 값. 저장소와 사이트가 공개라 화면만 가리지 않고 암호문으로만 둡니다.
@@ -84,7 +84,7 @@
   async function city() {
     const r = await fetch(cityPath(keyKid), { cache: "no-cache" });
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error("시·군·구 자료를 불러오지 못했습니다 (" + r.status + ")");
+    if (!r.ok) throw new Error("시·군·구 자료 불러오기 실패 (" + r.status + ")");
     return openCity(key, new Uint8Array(await r.arrayBuffer()));
   }
   window.FDLock = {
