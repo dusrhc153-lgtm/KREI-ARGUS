@@ -16,7 +16,7 @@
   const byName = Object.fromEntries(REGIONS.flatMap(r => [r.name, ...r.old].map(n => [n, r.id])));
   const number = v => typeof v === "number" ? v : /\d/.test(v ?? "") ? Number(String(v).replace(/[,\s]/g, "")) : NaN; // #DIV/0! 같은 오류 칸도 NaN
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const round = x => Math.round(x * 100) / 100;
+  const round = x => Math.round(x * 1e4) / 1e4; // 소수 둘째 자리에서 미리 자르면 화면의 첫째 자리가 두 번 반올림되어 엑셀과 0.1 어긋남
 
   // "경상남도 거창군 …" → { region: "gyeongnam", name: "거창군" }. 읍·면 아래는 버립니다
   function placeOf(address) {
