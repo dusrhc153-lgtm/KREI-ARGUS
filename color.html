@@ -185,7 +185,7 @@ async function openCities(){
  cities=await L.city()||{}; // 아직 올린 자료가 없어도 화면은 시·군·구까지 열어 둡니다
  $("lkMsg").textContent="";$("upBtn").hidden=false;
  $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="LOCK";if(map)pickSet()}
-function closeCities(){cities=null;city="";$("lkBtn").textContent="UNLOCK";$("lkMsg").textContent="시·군·구 값: UNLOCK 필요";$("upMsg").textContent="";$("upBtn").hidden=$("upForm").hidden=true;if(map)pickSet()}
+function closeCities(){cities=null;city="";$("lkBtn").textContent="UNLOCK";$("lkMsg").textContent="시·군·구 값: 관리자 전용";$("upMsg").textContent="";$("upBtn").hidden=$("upForm").hidden=true;if(map)pickSet()}
 // 관리자 메뉴나 다른 탭에서 로그인하거나 잠그면 이 화면도 맞춥니다(뒤로 가기로 돌아온 때 포함)
 async function syncLock(){if(!map)return;try{if(await L.resume()){if(!cities)await openCities()}else if(cities)closeCities()}catch(e){$("lkMsg").textContent=e.message}}
 /* 로그인한 뒤에 올라오거나 사이트에 늦게 반영된 자료를 새로고침 없이 받습니다. 이 탭으로 돌아왔을 때, 뒤로 가기로 돌아왔을 때,
@@ -312,7 +312,7 @@ $("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}
   map=await m.json();colors=d.ok?await d.json():null;size=z;
  }catch(e){$("cmInfo").textContent="지도 불러오기 실패 · 새로고침 ("+e.message+")";return}
  pickSet();
- try{const open=await L.resume();$("lkBtn").hidden=!(await L.load()).set;if(open)await openCities();else if(!$("lkBtn").hidden)$("lkMsg").textContent="시·군·구 값: UNLOCK 필요"}catch(e){$("lkMsg").textContent=e.message||"시·군·구 자료 열기 실패 · 새로고침"}
+ try{const open=await L.resume();$("lkBtn").hidden=!(await L.load()).set;if(open)await openCities();else if(!$("lkBtn").hidden)$("lkMsg").textContent="시·군·구 값: 관리자 전용"}catch(e){$("lkMsg").textContent=e.message||"시·군·구 자료 열기 실패 · 새로고침"}
 })();
 }
 </script>

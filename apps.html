@@ -155,7 +155,7 @@ async function list(){
   if(hero){act=main;return parts.map(x=>`<section class="panel">${x}</section>`).join("")}
   return`<section class="panel"><div class="app"><img src="${esc(a.icon)}" alt=""><div><h2>${esc(a.name)}</h2><p class="empty">${esc(a.desc)}</p></div></div>${main}</section>${parts.map(x=>`<section class="panel">${x}</section>`).join("")}`}).join("");
  $("act").innerHTML=`${act}<p class="err" id="dlMsg" role="alert"></p><button class="link" type="button" id="lkOut">LOCK</button>`;
- $("apps").innerHTML=cards+`<p class="foot">사이트 탭 모두 닫으면 LOCK</p>`;
+ $("apps").innerHTML=cards+`<p class="foot">사이트 탭 모두 닫으면 비밀번호 다시 입력</p>`;
  $("lkOut").onclick=()=>{seen();L0.forget();gate()};
  $("aces").onclick=e=>{const b=e.target.closest("[data-f]");if(b)get(files[+b.dataset.f],b)};
 }
