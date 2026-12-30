@@ -26,9 +26,9 @@
 #gRegion .land,#gPlace .land{cursor:pointer}#cmMapCard{scroll-margin-top:72px}
 .land.on{stroke:var(--card)}
 .land.pick{stroke:var(--ink);stroke-width:2.6}
-.land.pick:not(.on){fill:var(--accent-soft)}
-.land.has:not(.on){fill:var(--accent);fill-opacity:.42}.land.has.pick:not(.on){fill:var(--accent);fill-opacity:.8}
-.land:hover{filter:brightness(1.08)}
+/* 면 색은 착색률 색 기준표(GRADES)에만 씁니다. 고른 곳은 테두리로, 크기·무게를 잰 곳은 작은 점으로 표시하세요 */
+.land:hover:not(.pick){stroke:var(--ink);stroke-width:1.8}
+.dot{fill:var(--ink);stroke:var(--card);pointer-events:none}.legend .lgdot{width:8px;height:8px;border-radius:50%;background:var(--ink);margin:0 8px 0 2px;vertical-align:1px}
 #cmMap text{fill:var(--ink);font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:.24em;stroke-linejoin:round}
 #cmMap text.off{fill:var(--mute);font-weight:500}
 .zoomed #gRegion,.zoomed #gName{display:none}
@@ -260,21 +260,22 @@ function drawKorea(){
 function drawPlaces(){
  const g=$("gPlace");if(!zoom||!cities){g.innerHTML="";return FULL}
  const sz=sized(zoom),list=map.sigungu[zoom].map(s=>{const x={...s,d2:placeOf(zoom,s.n)};x.city=cityOf(zoom,x);x.sz=sz.find(p=>p.name===x.city);return x});
- g.innerHTML=list.map(s=>`<path class="land${s.sz?" has":""}${paint(s.d2)}" data-r="${zoom}" data-c="${esc(s.city)}" data-tip="${esc(s.sz&&!s.d2?`${s.city} · ${sizeText(s.sz)}`:tipText(s.d2?s.d2.name:s.n,s.d2))}" d="${s.d}"/>`).join("");
+ g.innerHTML=list.map(s=>`<path class="land${paint(s.d2)}" data-r="${zoom}" data-c="${esc(s.city)}" data-tip="${esc(s.sz&&!s.d2?`${s.city} · ${sizeText(s.sz)}`:tipText(s.d2?s.d2.name:s.n,s.d2))}" d="${s.d}"/>`).join("");
  const items=[...g.children].map((p,i)=>({s:list[i],b:p.getBBox()}));
  // 멀리 떨어진 섬은 자료가 있을 때만 화면 범위에 넣습니다(넣으면 나머지가 너무 작아짐)
  const near=items.filter(({s})=>s.d2||!FAR.includes(s.n)).map(x=>x.b),X=Math.min(...near.map(b=>b.x)),Y=Math.min(...near.map(b=>b.y));
  const b={x:X,y:Y,width:Math.max(...near.map(b=>b.x+b.width))-X,height:Math.max(...near.map(b=>b.y+b.height))-Y};
- const pad=Math.max(b.width,b.height)*.05,fs=Math.max(b.width,b.height)/(small.matches?28:36),seen=new Set(),used=[];let t="";
+ const pad=Math.max(b.width,b.height)*.05,fs=Math.max(b.width,b.height)/(small.matches?28:36),seen=new Set(),used=[],dotted=new Set();let t="";
  // 겹치지 않는 이름만 적습니다. 자료가 있는 곳 먼저, 자리가 없으면 이름만. 모든 값은 옆 목록에 있습니다
  const free=(x,y,w,h)=>!used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2);
  items.sort((p,q)=>(q.s.d2?q.s.d2.n:0)-(p.s.d2?p.s.d2.n:0)||!!q.s.sz-!!p.s.sz||q.b.width-p.b.width).forEach(({s,b})=>{
   const name=s.d2?s.d2.name:s.n,w=Math.max(name.length,s.d2?3:0)*fs*.95;
-  if(seen.has(name)&&s.d2||(!s.d2&&!s.sz&&b.width<w))return;
+  const mark=dy=>{if(!s.sz||dotted.has(s.city))return;dotted.add(s.city);t+=`<circle class="dot" cx="${(b.x+b.width/2).toFixed(1)}" cy="${(b.y+b.height/2+fs*dy).toFixed(1)}" r="${(fs*.26).toFixed(2)}" stroke-width="${(fs*.1).toFixed(2)}"/>`};
+  if(seen.has(name)&&s.d2||(!s.d2&&!s.sz&&b.width<w))return mark(0);
   const x=b.x+b.width/2,y=b.y+b.height/2,two=s.d2&&free(x,y,w,fs*2.2);
-  if(!two&&!free(x,y,w,fs*1.1))return;
+  if(!two&&!free(x,y,w,fs*1.1))return mark(0);
   seen.add(name);used.push([x,y,w,fs*(two?2.2:1.1)]);
-  t+=`<text x="${x.toFixed(1)}" y="${(y+fs*(two?-.2:.35)).toFixed(1)}" font-size="${fs.toFixed(2)}"${s.d2||s.sz?"":' class="off"'}>${esc(name)}${two?`<tspan x="${x.toFixed(1)}" dy="1.1em">${pct(s.d2.avg)}</tspan>`:""}</text>`});
+  t+=`<text x="${x.toFixed(1)}" y="${(y+fs*(two?-.2:.35)).toFixed(1)}" font-size="${fs.toFixed(2)}"${s.d2||s.sz?"":' class="off"'}>${esc(name)}${two?`<tspan x="${x.toFixed(1)}" dy="1.1em">${pct(s.d2.avg)}</tspan>`:""}</text>`;mark(two?1.45:.9)});
  g.insertAdjacentHTML("beforeend",t);
  return[b.x-pad,b.y-pad,b.width+pad*2,b.height+pad*2]}
 function moveTo(to){
@@ -302,7 +303,7 @@ $("cmMap").addEventListener("pointermove",e=>{const p=e.target.closest("[data-ti
  const b=$("cmMap").getBoundingClientRect();tip.textContent=p.dataset.tip;const half=tip.offsetWidth/2;
  tip.style.left=Math.min(b.width-half,Math.max(half,e.clientX-b.left))+"px";tip.style.top=e.clientY-b.top+"px"});
 $("cmMap").addEventListener("pointerleave",()=>{$("cmTip").hidden=true});
-$("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}"></i>${g.name} ${i?`${g.min}~${GRADES[i-1].min}%`:`${g.min}% 이상`}</span>`).join("")+'<span id="lgSize" hidden><i style="background:var(--accent);opacity:.5"></i>크기·무게 실측</span><span><i></i>자료 없음</span>';
+$("cmLegend").innerHTML=GRADES.map((g,i)=>`<span><i style="background:${g.color}"></i>${g.name} ${i?`${g.min}~${GRADES[i-1].min}%`:`${g.min}% 이상`}</span>`).join("")+'<span id="lgSize" hidden><i class="lgdot"></i>크기·무게 실측</span><span><i></i>자료 없음</span>';
 
 (async()=>{
  try{
