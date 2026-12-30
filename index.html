@@ -574,7 +574,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px"></textarea></label>
   <div class="btns"><button class="btn primary" id="adPushReady" type="button" disabled>알림 준비</button><button class="btn" id="adPushAdd" type="button" disabled>코드로 기기 추가</button><button class="btn" id="adPushTest" type="button" disabled>지금 알림 보내기</button></div></div>
  <div class="card" id="apCard"><div class="eyebrow">사과 실측 분석</div><h3 class="h3">품종별 자료 올리기</h3>
-  <p class="eyebrow" style="margin:0 0 8px">품종을 고르면 올려 둔 연도가 모두 나옵니다. 크기·무게와 착색률은 품종과 연도가 같으면 <a href="color.html">사과 실측 분석</a>에 함께 나옵니다. 주소와 사진 이름은 올라가지 않습니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">품종을 고르면 올려 둔 연도가 모두 나옵니다. 크기·무게와 착색률은 품종과 연도가 같으면 <a href="color.html">사과 실측 분석</a>에 함께 나옵니다. 시·도 평균은 누구나 보고, 시·군·구 값은 관리자 비밀번호로 잠겨 올라갑니다. 주소와 사진 이름은 올라가지 않습니다.</p>
   <label class="inp"><span>품종</span><select class="sel" id="apVar"></select></label>
   <label class="inp" id="apNewBox" hidden><span>새 품종 이름</span><input id="apNew" maxlength="12" autocomplete="off" placeholder="예: 감홍"></label>
   <div id="stList" style="margin-top:8px"></div>
@@ -582,7 +582,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="btns"><button class="btn primary" id="stSave" type="button" disabled>바꾼 내용 저장</button><span class="eyebrow" id="stMsg" role="status"></span></div></details>
   <label class="inp" style="margin-top:14px"><span>올릴 자료의 연도</span><input type="number" id="apYear" min="2020" max="2100" inputmode="numeric"></label>
   <h3 class="h3" style="margin-top:18px">크기·무게 엑셀</h3>
-  <p class="eyebrow" style="margin:0 0 8px">첫 줄이 <b>필지주소, 종경(mm), 횡경(mm), 과중(g)</b>인 평균표입니다. 시·군·구 평균과 필지 수만 올라갑니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">첫 줄이 <b>필지주소, 종경(mm), 횡경(mm), 과중(g)</b>인 평균표입니다.</p>
   <div class="btns" style="margin-bottom:10px"><button class="btn" id="szForm" type="button">엑셀 양식 내려받기</button></div>
   <label class="inp"><span>크기·무게 엑셀 (xlsx, xls, csv)</span><input type="file" id="szFile" accept=".xlsx,.xls,.csv"></label>
   <label class="inp"><span>주소마다 잰 개수 (합계 표이고 모두 같을 때만)</span><input type="number" id="szEach" min="1" inputmode="numeric" placeholder="평균 표면 비워 두세요"></label>
@@ -590,7 +590,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div id="szPreview" role="status"></div>
   <div class="btns"><button class="btn primary" id="szGo" type="button" disabled>크기·무게 올리기</button><span class="eyebrow" id="szMsg" role="status"></span></div>
   <h3 class="h3" style="margin-top:18px">착색률 엑셀</h3>
-  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>입니다. 지역별 평균과 사진 수만 올라갑니다.</p>
+  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>입니다.</p>
   <label class="inp"><span>AI-ACES 엑셀 (xlsx)</span><input type="file" id="cmFile" accept=".xlsx"></label>
   <div id="cmPreview" role="status"></div>
   <div class="btns"><button class="btn primary" id="cmGo" type="button" disabled>착색률 올리기</button><span class="eyebrow" id="cmMsg" role="status"></span></div></div>
