@@ -65,27 +65,28 @@ function lockWidget(fam, items, data) {
   const w = new ListWidget();
   const a = items[0];
   if (fam === "accessoryInline") {
-    w.addText(a ? `${a.short} ${fmt(won(a))}원 전년${arrow(a.py)}` : "과수 시세 자료 없음");
+    w.addText(a ? `${clean(a)} ${fmt(won(a))}원 ${a.nt ? "거래 없음" : "전년" + arrow(a.py)}` : "과수 시세 자료 없음");
     return w;
   }
   const put = (st, t, size, bold, dim) => { const x = st.addText(t); x.font = bold ? Font.boldSystemFont(size) : Font.semiboldSystemFont(size); x.lineLimit = 1; x.minimumScaleFactor = .6; if (dim) x.textOpacity = .75; return x; };
   if (fam === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    for (const [t, f] of [[a ? fruit(a) : "과수", 12], [a ? (won(a) / 10000).toFixed(1) + "만" : "–", 18], [a ? arrow(a.py) : "", 12]]) { const r = s.addStack(); r.addSpacer(); put(r, t, f, true); r.addSpacer(); }
+    for (const [t, f] of [[a ? fruit(a) : "과수", 12], [a ? (won(a) / 10000).toFixed(1) + "만" : "–", 18], [a ? (a.nt ? "거래 없음" : arrow(a.py)) : "", a && a.nt ? 10 : 12]]) { const r = s.addStack(); r.addSpacer(); put(r, t, f, true); r.addSpacer(); }
     return w;
   }
   // 네모 칸. 잠금화면은 한 가지 색이라 크기와 굵기로 구분. 하나면 값을 가장 크게, 여럿이면 세 줄
   if (items.length === 1) {
     const h = w.addStack(); h.centerAlignContent(); put(h, clean(a), 15, true); h.addSpacer(); put(h, data.sample ? "예시" : day(data.updated), 12, false, true);
     const p = w.addStack(); p.bottomAlignContent(); put(p, fmt(won(a)), 30, true); p.addSpacer(3); put(p, unit(a), 12, false, true); p.addSpacer();
-    const r = w.addStack(); put(r, "전년" + arrow(a.py), 14, true); r.addSpacer(8); put(r, "평년" + arrow(a.pn), 14, true); r.addSpacer();
+    const r = w.addStack(); if (a.nt) { put(r, "거래 없음 · 마지막 값", 14, true); r.addSpacer(); return w; }
+    put(r, "전년" + arrow(a.py), 14, true); r.addSpacer(8); put(r, "평년" + arrow(a.pn), 14, true); r.addSpacer();
     return w;
   }
   for (const x of items.slice(0, 3)) {
     const r = w.addStack(); r.centerAlignContent();
-    put(r, x.v ? x.short : fruit(x), 15, false); r.addSpacer(); put(r, fmt(won(x)), 17, true); r.addSpacer(5);
-    const c = r.addStack(); c.size = new Size(44, 0); c.addSpacer(); put(c, arrow(x.py), 14, true);
+    put(r, x.v ? clean(x) : fruit(x), 15, false); r.addSpacer(); put(r, fmt(won(x)), 17, true); r.addSpacer(5);
+    const c = r.addStack(); c.size = new Size(44, 0); c.addSpacer(); put(c, x.nt ? "거래 없음" : arrow(x.py), x.nt ? 11 : 14, true);
   }
   return w;
 }
