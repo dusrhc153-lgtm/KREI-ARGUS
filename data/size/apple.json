@@ -1,0 +1,295 @@
+{
+ "v": 2,
+ "sets": [
+  {
+   "variety": "홍로",
+   "year": 2026,
+   "updated": "2026-12-30",
+   "places": [
+    {
+     "region": "chungbuk",
+     "name": "괴산군",
+     "sites": 1,
+     "h": 74.33,
+     "w": 76.84,
+     "g": 212.1
+    },
+    {
+     "region": "chungbuk",
+     "name": "보은군",
+     "sites": 2,
+     "h": 81.29,
+     "w": 86.19,
+     "g": 278.45
+    },
+    {
+     "region": "chungbuk",
+     "name": "영동군",
+     "sites": 1,
+     "h": 72.35,
+     "w": 76.57,
+     "g": 206
+    },
+    {
+     "region": "chungbuk",
+     "name": "충주시",
+     "sites": 7,
+     "h": 84.36,
+     "w": 87.89,
+     "g": 295.1
+    },
+    {
+     "region": "gangwon",
+     "name": "정선군",
+     "sites": 2,
+     "h": 74.61,
+     "w": 83.15,
+     "g": 245.65
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "문경시",
+     "sites": 9,
+     "h": 83.65,
+     "w": 87.73,
+     "g": 316.61
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "봉화군",
+     "sites": 7,
+     "h": 78.49,
+     "w": 83.74,
+     "g": 260.65
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "상주시",
+     "sites": 1,
+     "h": 80.56,
+     "w": 82.32,
+     "g": 268.53
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "안동시",
+     "sites": 3,
+     "h": 70.99,
+     "w": 78.95,
+     "g": 209.27
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "영주시",
+     "sites": 10,
+     "h": 77.83,
+     "w": 82.76,
+     "g": 264.66,
+     "n": {
+      "g": 8
+     }
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "예천군",
+     "sites": 5,
+     "h": 85.57,
+     "w": 90.08,
+     "g": 317.77
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "의성군",
+     "sites": 3,
+     "h": 72.65,
+     "w": 82.64,
+     "g": 239.1
+    },
+    {
+     "region": "gyeongnam",
+     "name": "거창군",
+     "sites": 11,
+     "h": 78.35,
+     "w": 85.06,
+     "g": 257.78
+    },
+    {
+     "region": "gyeongnam",
+     "name": "함양군",
+     "sites": 2,
+     "h": 80.43,
+     "w": 86.13,
+     "g": 267.47
+    },
+    {
+     "region": "jeonbuk",
+     "name": "무주군",
+     "sites": 4,
+     "h": 78.15,
+     "w": 83.03,
+     "g": 249.57
+    },
+    {
+     "region": "jeonbuk",
+     "name": "장수군",
+     "sites": 12,
+     "h": 80.45,
+     "w": 87.27,
+     "g": 277.49
+    }
+   ]
+  },
+  {
+   "variety": "홍로",
+   "year": 2025,
+   "updated": "2026-12-30",
+   "places": [
+    {
+     "region": "chungbuk",
+     "name": "괴산군",
+     "sites": 1,
+     "h": 74.98,
+     "w": 77.16,
+     "g": 217.57
+    },
+    {
+     "region": "chungbuk",
+     "name": "보은군",
+     "sites": 2,
+     "h": 75.54,
+     "w": 82.94,
+     "g": 243.35
+    },
+    {
+     "region": "chungbuk",
+     "name": "영동군",
+     "sites": 1,
+     "h": 77.75,
+     "w": 81.8,
+     "g": 236.33
+    },
+    {
+     "region": "chungbuk",
+     "name": "음성군",
+     "sites": 1,
+     "h": 74.1,
+     "w": 82.35,
+     "g": 236.57
+    },
+    {
+     "region": "chungbuk",
+     "name": "충주시",
+     "sites": 6,
+     "h": 78.29,
+     "w": 85.58,
+     "g": 276.11
+    },
+    {
+     "region": "gangwon",
+     "name": "정선군",
+     "sites": 2,
+     "h": 71.04,
+     "w": 78.84,
+     "g": 200.63
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "김천시",
+     "sites": 1,
+     "h": 73.37,
+     "w": 83.44,
+     "g": 238.97
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "문경시",
+     "sites": 7,
+     "h": 82.06,
+     "w": 85.01,
+     "g": 274.5
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "봉화군",
+     "sites": 6,
+     "h": 75.35,
+     "w": 82.06,
+     "g": 249.63
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "상주시",
+     "sites": 2,
+     "h": 75.4,
+     "w": 83.64,
+     "g": 241.15
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "안동시",
+     "sites": 3,
+     "h": 65.26,
+     "w": 73.35,
+     "g": 178.91
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "영주시",
+     "sites": 10,
+     "h": 76.52,
+     "w": 82.31,
+     "g": 238.3
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "예천군",
+     "sites": 5,
+     "h": 77.34,
+     "w": 82.76,
+     "g": 256.27
+    },
+    {
+     "region": "gyeongbuk",
+     "name": "의성군",
+     "sites": 3,
+     "h": 73.04,
+     "w": 83.29,
+     "g": 242.13
+    },
+    {
+     "region": "gyeongnam",
+     "name": "거창군",
+     "sites": 11,
+     "h": 74.22,
+     "w": 82.54,
+     "g": 234.28
+    },
+    {
+     "region": "gyeongnam",
+     "name": "함양군",
+     "sites": 2,
+     "h": 79.93,
+     "w": 86.03,
+     "g": 270.74
+    },
+    {
+     "region": "jeonbuk",
+     "name": "무주군",
+     "sites": 4,
+     "h": 73.29,
+     "w": 77.6,
+     "g": 214.33
+    },
+    {
+     "region": "jeonbuk",
+     "name": "장수군",
+     "sites": 12,
+     "h": 78.92,
+     "w": 84.86,
+     "g": 276.43
+    }
+   ],
+   "note": "품종 확인 전"
+  }
+ ]
+}

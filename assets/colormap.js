@@ -74,5 +74,12 @@
     const all = (data?.places || []).filter(p => p.name).sort((a, b) => b.avg - a.avg || b.n - a.n), trust = all.filter(p => p.n >= TRUST);
     return { list: (trust.length ? trust : all).slice(0, 10), total: trust.length, ref: !trust.length };
   }
-  window.FDColor = { REGIONS, GRADES, TRUST, grade, aggregate, national, top, norm };
+  /* 저장 모양: { v, sets: [{ variety, year, … }] }. 착색률(data/color/map.json)과 크기·무게(data/size/apple.json)가
+     같은 품종·연도 이름표를 써서 화면에서 함께 고릅니다. 예전 착색률 파일(묶음 하나)도 읽습니다 */
+  const sets = data => !data ? [] : data.sets || (data.regions ? [{ year: +(data.to || data.updated || "").slice(0, 4), ...data }] : []);
+  const findSet = (data, variety, year) => sets(data).find(s => s.variety === variety && s.year === year) || null;
+  // 같은 품종·연도는 바꾸고 나머지는 그대로 둡니다
+  const putSet = (data, set) => ({ v: 2, sets: [...sets(data).filter(s => s.variety !== set.variety || s.year !== set.year), set].sort((a, b) => b.year - a.year || a.variety.localeCompare(b.variety, "ko")) });
+  const cleanVariety = s => { const t = String(s ?? "").trim().replace(/\s+/g, " "); return /^[가-힣A-Za-z0-9() ]{1,12}$/.test(t) ? t : ""; };
+  window.FDColor = { sets, findSet, putSet, cleanVariety, REGIONS, GRADES, TRUST, grade, aggregate, national, top, norm };
 }

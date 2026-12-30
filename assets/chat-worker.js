@@ -342,7 +342,7 @@ const rowOf = (name, r, sub) => [{ x: name, s: sub }, cellP(r), P(r?.p, r?.py), 
 const EX = ["이번 주 후지 가격", "작년 추석 배 가격", "샤인머스캣 월별 추이", "이번 주 사과 반입량", "가장 많이 오른 품목", "어제 안동 최저기온"];
 const LINKS = {
   auction: { t: "경매 결과 보기", h: "index.html#auction" }, data: { t: "자료 내려받기", h: "index.html#data" }, about: { t: "계산 방법 보기", h: "index.html#about" },
-  color: { t: "착색률 지도 보기", h: "color.html" }, fore: { t: "가격 예측 화면", h: "forecast.html" }, hol: { t: "명절 비교 화면", h: "index.html#holiday" }, weather: { t: "기상 화면에서 보기", h: "weather.html" },
+  color: { t: "사과 실측 분석 보기", h: "color.html" }, fore: { t: "가격 전망 모형 화면", h: "forecast.html" }, hol: { t: "명절 비교 화면", h: "index.html#holiday" }, weather: { t: "기상 화면에서 보기", h: "weather.html" },
 };
 
 function helpAnswer(q, o) {
@@ -356,7 +356,7 @@ function helpAnswer(q, o) {
   if (/년산/.test(q) && ask.test(q) && !o.items.length && !o.years.length) return { t: "년산", p: `새로 딴 과일이 나오기 시작하는 달부터 이듬해 그 전달까지를 한 해로 묶은 것입니다. 시작 달은 ${IDS.map(id => `${NAME[id]} ${CROP[id].all}월`).join(", ")}이고, 후지·신고는 9월처럼 품종마다 다르기도 합니다.`, go: [LINKS.about] };
   if (/(자료|데이터|시세|업데이트|갱신|수집).*(언제|몇\s*시|며칠|최신|까지\s*(있|야))|언제.*(갱신|업데이트|수집)/.test(q) && !o.items.length && !o.years.length) return { t: "자료 상태", p: `가격과 반입량은 ${ymd(lastDay())}까지 있습니다. 마지막 수집은 ${(meta.collected_at || meta.fetched_at).replace("T", " ").slice(0, 16)}이고, 자료는 ${meta.fruits.map(f => f.first).sort()[0].slice(0, 4)}년부터입니다.`, go: [LINKS.about] };
   if (bare && (o.price || o.vol) && ask.test(q) && !o.move && !o.ext && !/얼마|어때/.test(q)) return { t: o.vol ? "반입량 기준" : "가격 기준", p: o.vol ? "모든 등급과 무게 단위를 합친 가락시장 경매 물량입니다." : "서울시농수산식품공사가 발표하는 등급별 평균가입니다. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다.", go: [LINKS.about] };
-  if (/착색률|착색도|착색\s*지도/.test(q)) return { p: "착색률은 지도 화면에 있습니다.", go: [LINKS.color] };
+  if (/착색률|착색도|착색\s*지도|종경|횡경|과중|실측/.test(q)) return { p: "사과 착색률과 종경·횡경·과중은 사과 실측 분석 화면에서 지역을 골라 볼 수 있습니다.", go: [LINKS.color] };
   if (/엑셀|csv|다운로드|내려\s*받/i.test(q)) return { p: "가격과 반입량은 자료 화면에서 품목과 기간을 골라 엑셀용 파일로 받을 수 있습니다.", go: [LINKS.data] };
   if (/산지|법인|출하자|원산지/.test(q)) return { p: "산지별·법인별 경락가는 여기서 찾지 못합니다. 경매 결과 화면에서 한 건씩 볼 수 있습니다.", go: [LINKS.auction] };
   return null;
@@ -380,7 +380,7 @@ async function answer(text, ctx) {
   const h = helpAnswer(text, o); if (h) return { a: h, ctx };
   if (/뉴스|기사|소식/.test(text)) return { a: await newsAnswer(o), ctx };
   if (/예측|전망|예상|예보|내일|모레|다음\s*(?:주|달)|내년|내후년|앞으로|향후|(?:오를|내릴|떨어질|올라갈|내려갈|비싸질|싸질)\s*(?:까|것|거|수)/.test(text))
-    return { a: { p: `앞날의 ${wx ? "날씨는" : "가격은"} 답하지 않습니다. 저장된 실제 자료만 찾아 드립니다.${wx ? "" : " 가격 예측 화면은 준비 중입니다."}`, ask: o.items.length ? [`이번 주 ${sayName(o.items[0])} 가격`, `${sayName(o.items[0])} 최근 추이`] : EX.slice(0, 3) }, ctx };
+    return { a: { p: `앞날의 ${wx ? "날씨는" : "가격은"} 답하지 않습니다. 저장된 실제 자료만 찾아 드립니다.${wx ? "" : " 가격 전망 모형 화면은 준비 중입니다."}`, ask: o.items.length ? [`이번 주 ${sayName(o.items[0])} 가격`, `${sayName(o.items[0])} 최근 추이`] : EX.slice(0, 3) }, ctx };
   if (wx || (ctx?.wx && !o.items.length && !o.price && !o.vol && (o.timed || o.unknown.length))) return weather(text, ctx, T);
 
   // 품목 파일에만 있는 이름(가격표에 없는 품종)까지 알아보려고 한 번 더 읽음

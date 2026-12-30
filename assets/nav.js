@@ -23,9 +23,9 @@
   ];
   // AI 분석 탭 안의 화면들. 하나를 더하려면 여기에 적으면 됩니다(각 화면 위에 메뉴로 나옴)
   const AI = [
-    { file: "color.html", label: "착색률 지도" },
-    { file: "forecast.html", label: "가격 예측" },
-    { file: "apps.html", label: "앱 내려받기" },
+    { file: "color.html", label: "사과 실측 분석" },
+    { file: "forecast.html", label: "가격 전망 모형" },
+    { file: "apps.html", label: "AI-ACES 설치" },
   ];
   const file = location.pathname.split("/").pop(), ai = AI.find(a => a.file === file);
   const page = ai ? "ai" : file === "weather.html" ? "weather" : "index";

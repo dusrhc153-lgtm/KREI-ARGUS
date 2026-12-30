@@ -176,6 +176,7 @@ summary::-webkit-details-marker{display:none}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .inp{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .inp input{font-size:16px;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 10px;color:var(--ink)}
+.inp[hidden]{display:none}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
 .steps{margin:0;padding-left:20px;line-height:1.65;color:var(--ink2)}
@@ -572,13 +573,29 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div id="adPush"><p class="eyebrow">연결하면 보입니다</p></div>
   <label class="inp" style="margin-top:8px"><span>다른 휴대폰의 알림 코드 붙여넣기</span><textarea id="adPushCode" rows="2" placeholder="KREIPUSH1.…" style="font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px"></textarea></label>
   <div class="btns"><button class="btn primary" id="adPushReady" type="button" disabled>알림 준비</button><button class="btn" id="adPushAdd" type="button" disabled>코드로 기기 추가</button><button class="btn" id="adPushTest" type="button" disabled>지금 알림 보내기</button></div></div>
- <div class="card"><div class="eyebrow">착색률 지도</div><h3 class="h3">분석 결과 올리기</h3>
-  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">착색률 지도</a>가 바뀝니다. 지도는 누구나 볼 수 있고, 지역별 평균과 사진 수만 올라갑니다.</p>
+ <div class="card"><div class="eyebrow">사과 실측 분석</div><h3 class="h3">착색률 결과 올리기</h3>
+  <p class="eyebrow" style="margin:0 0 8px">AI-ACES 결과 폴더의 <b>착색률_결과.xlsx</b>를 고르면 <a href="color.html">사과 실측 분석</a>의 지도가 바뀝니다. 지도는 누구나 볼 수 있고, 지역별 평균과 사진 수만 올라갑니다.</p>
   <label class="inp"><span>AI-ACES 엑셀 (xlsx)</span><input type="file" id="cmFile" accept=".xlsx"></label>
+  <div class="two"><label class="inp"><span>품종</span><select class="sel" id="cmVar"></select></label><label class="inp"><span>연도</span><input type="number" id="cmYear" min="2020" max="2100" inputmode="numeric"></label></div>
+  <label class="inp" id="cmNewBox" hidden><span>새 품종 이름</span><input id="cmNew" maxlength="12" autocomplete="off" placeholder="예: 감홍"></label>
   <div id="cmPreview" role="status"></div>
   <div class="btns"><button class="btn primary" id="cmGo" type="button" disabled>지도에 올리기</button><span class="eyebrow" id="cmMsg" role="status"></span></div></div>
+ <div class="card"><div class="eyebrow">사과 실측 분석</div><h3 class="h3">크기·무게 올리기</h3>
+  <p class="eyebrow" style="margin:0 0 8px">첫 줄이 <b>필지주소, 종경(mm), 횡경(mm), 과중(g)</b>인 평균표 엑셀을 품종과 연도를 정해 올리면 <a href="color.html">사과 실측 분석</a>에 나옵니다. 주소는 이 기기에서만 읽고, 시·군·구 평균과 필지 수만 올라갑니다.</p>
+  <div class="btns" style="margin-bottom:10px"><button class="btn" id="szForm" type="button">엑셀 양식 내려받기</button></div>
+  <div class="two"><label class="inp"><span>품종</span><select class="sel" id="szVar"></select></label><label class="inp"><span>조사 연도</span><input type="number" id="szYear" min="2025" max="2100" inputmode="numeric"></label></div>
+  <label class="inp" id="szNewBox" hidden><span>새 품종 이름</span><input id="szNew" maxlength="12" autocomplete="off" placeholder="예: 감홍"></label>
+  <div><label class="inp"><span>주소마다 잰 개수 (합계 표이고 모두 같을 때만)</span><input type="number" id="szEach" min="1" inputmode="numeric" placeholder="평균 표면 비워 두세요"></label></div>
+  <label class="inp"><span>크기·무게 엑셀 (xlsx, xls, csv)</span><input type="file" id="szFile" accept=".xlsx,.xls,.csv"></label>
+  <label class="chk"><input type="checkbox" id="szAll"> 이 품종·연도의 이전 자료를 모두 지우고 새로 넣기 (끄면 같은 시·군·구만 바뀝니다)</label>
+  <div id="szPreview" role="status"></div>
+  <div class="btns"><button class="btn primary" id="szGo" type="button" disabled>크기·무게 올리기</button><span class="eyebrow" id="szMsg" role="status"></span></div></div>
+ <div class="card"><div class="eyebrow">사과 실측 분석</div><h3 class="h3">품종과 올린 자료 고치기</h3>
+  <p class="eyebrow" style="margin:0 0 8px">품종 이름이나 연도를 잘못 넣었을 때 고칩니다. 착색률과 크기·무게는 품종 이름과 연도가 같아야 함께 나옵니다.</p>
+  <div id="stList"></div>
+  <div class="btns"><button class="btn primary" id="stSave" type="button" disabled>바꾼 내용 저장</button><span class="eyebrow" id="stMsg" role="status"></span></div></div>
  <div class="card"><div class="eyebrow">앱 배포</div><h3 class="h3">새 버전 올리기</h3>
-  <p class="eyebrow" style="margin:0 0 8px">비밀번호로 잠가 올리며, 1~2분 뒤 <a href="apps.html">앱 내려받기</a>에 나옵니다. 50MB까지.</p>
+  <p class="eyebrow" style="margin:0 0 8px">비밀번호로 잠가 올리며, 1~2분 뒤 <a href="apps.html">AI-ACES 설치</a>에 나옵니다. 50MB까지.</p>
   <div class="two"><label class="inp"><span>앱</span><select class="sel" id="arApp"></select></label><label class="inp"><span>버전</span><input id="arVer" placeholder="예: 1.0.0" autocomplete="off"></label></div>
   <label class="inp"><span>바뀐 점 (내려받기 페이지에 그대로 나옵니다)</span><textarea id="arNotes" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px"></textarea></label>
   <label class="inp"><span>파일 (zip, apk 등)</span><input type="file" id="arFile"></label>

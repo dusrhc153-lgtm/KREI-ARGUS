@@ -327,13 +327,14 @@
   /* 착색률 지도: 엑셀은 이 기기에서만 읽고 시·도, 시·군 집계만 data/color/map.json에 커밋합니다 */
   let colorMap = null;
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("필요한 파일을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요")); document.head.append(s); });
-  async function readColor(file) {
+  async function readSheets(file) {
     if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
     if (!window.FDColor) await script("assets/colormap.js");
     let wb;
     try { wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" }); } catch (e) { throw new Error("엑셀 파일을 읽지 못했습니다. 엑셀에서 열어 둔 파일이면 닫고 다시 골라 주세요"); }
-    return window.FDColor.aggregate(wb.SheetNames.map(n => [n, window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "" })]));
+    return wb.SheetNames.map(n => [n, window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "" })]);
   }
+  const readColor = async file => { const s = await readSheets(file); return window.FDColor.aggregate(s); };
   function renderColor() {
     $("cmGo").disabled = !colorMap || !connected() || !canWrite();
     if (!colorMap) { $("cmPreview").innerHTML = ""; return; }
@@ -347,15 +348,116 @@
     const file = $("cmFile").files[0]; colorMap = null; renderColor();
     if (!file) { $("cmMsg").textContent = ""; return; }
     $("cmMsg").textContent = "읽는 중…";
-    try { const m = await readColor(file); if ($("cmFile").files[0] !== file) return; colorMap = m; renderColor(); }
+    try { const m = await readColor(file); if ($("cmFile").files[0] !== file) return; colorMap = m; setVariety("cm", m.variety); $("cmYear").value = (m.to || "").slice(0, 4) || $("cmYear").value; renderColor(); }
     catch (e) { if ($("cmFile").files[0] === file) $("cmMsg").textContent = e.message; }
   }
   async function uploadColor() {
-    const m = { ...colorMap, updated: new Date().toLocaleDateString("sv-SE") };
+    const { variety, year } = whichSet("cm", 2020), { v, ...rest } = colorMap, m = { ...rest, variety, year, updated: today() };
     $("cmMsg").textContent = "올리는 중…";
-    await commitFiles("착색률 지도 자료 올리기", async () => [{ path: "data/color/map.json", text: json(m) }]);
+    await commitFiles(`착색률 자료 올리기: ${variety} ${year}년`, async read => [{ path: COLOR, text: json(window.FDColor.putSet(await readOr(read, COLOR), m)) }]);
     colorMap = null; $("cmFile").value = ""; renderColor();
-    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 착색률 지도에 나옵니다."; toast("착색률 지도를 올렸습니다");
+    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("착색률 결과를 올렸습니다"); loadSets();
+  }
+  /* 사과 실측 분석의 품종·연도: 착색률과 크기·무게가 같은 이름표를 씁니다 */
+  const COLOR = "data/color/map.json", SIZE = "data/size/apple.json", NEW = "\u0001new";
+  const today = () => new Date().toLocaleDateString("sv-SE");
+  // 첫 자료이면 파일이나 폴더가 아직 없습니다. 다른 까닭으로 못 읽으면 이전 자료를 덮어쓰지 않도록 멈춥니다
+  const readOr = (read, path) => read(path).catch(e => { if (/^404|저장소에 파일이 없습니다/.test(e.message)) return null; throw e; });
+  let sets = [];
+  function setVariety(k, name) {
+    const list = [...new Set([...sets.map(s => s.variety), "홍로", "후지", name].filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+    $(k + "Var").innerHTML = list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("") + `<option value="${NEW}">+ 새 품종 추가</option>`;
+    $(k + "Var").value = name || (list.includes("홍로") ? "홍로" : list[0]); $(k + "NewBox").hidden = true;
+  }
+  function whichSet(k, first) {
+    const now = new Date().getFullYear(), year = +$(k + "Year").value, pick = $(k + "Var").value;
+    const variety = window.FDColor.cleanVariety(pick === NEW ? $(k + "New").value : pick);
+    if (!variety) throw new Error("품종 이름을 한글, 영문, 숫자로 12자까지 넣어 주세요");
+    if (!Number.isInteger(year) || year < first || year > now) throw new Error(`연도를 ${first}~${now} 사이로 넣어 주세요`);
+    return { variety, year };
+  }
+  async function loadSets() {
+    try {
+      if (!window.FDColor) await script("assets/colormap.js");
+      const load = async p => { if (connected()) return readFile(p); const r = await fetch(p, { cache: "no-cache" }); if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); };
+      const [c, s] = await Promise.all([load(COLOR), load(SIZE)]);
+      sets = [...window.FDColor.sets(c).map(x => ({ path: COLOR, kind: "착색률", variety: x.variety, year: x.year, info: `사진 ${x.photos}장` })),
+        ...window.FDColor.sets(s).map(x => ({ path: SIZE, kind: "크기·무게", variety: x.variety, year: x.year, note: x.note, info: `필지 ${x.places.reduce((n, p) => n + p.sites, 0)}곳` }))];
+      $("stMsg").textContent = "";
+    } catch (e) { $("stMsg").textContent = "올린 자료를 읽지 못했습니다. 새로고침해 주세요."; }
+    for (const k of ["cm", "sz"]) if ($(k + "Var").value !== NEW) setVariety(k, $(k + "Var").value);
+    renderSets();
+  }
+  async function readFile(path) {
+    try { return JSON.parse(u64((await gh(`/repos/${repo}/contents/${path}`)).content)); } catch (e) { if (/^404/.test(e.message)) return null; throw e; }
+  }
+  function renderSets() {
+    $("stSave").disabled = !sets.length || !connected() || !canWrite();
+    $("stList").innerHTML = sets.map((s, i) => `<div class="sec" data-set="${i}"><div class="h"><span><b>${esc(s.kind)}</b> <span class="eyebrow">${esc([s.info, s.note].filter(Boolean).join(" · "))}</span></span><label class="chk"><input type="checkbox" data-del> 지우기</label></div>
+      <div class="two"><label class="inp"><span>품종</span><input data-v maxlength="12" value="${esc(s.variety)}"></label><label class="inp"><span>연도</span><input data-y type="number" min="2020" max="2100" value="${s.year}"></label></div></div>`).join("") || '<p class="eyebrow">아직 올린 자료가 없습니다</p>';
+  }
+  async function saveSets() {
+    const now = new Date().getFullYear(), C = window.FDColor;
+    const next = sets.map((s, i) => { const b = document.querySelector(`[data-set="${i}"]`); return { ...s, del: b.querySelector("[data-del]").checked, nv: C.cleanVariety(b.querySelector("[data-v]").value), ny: +b.querySelector("[data-y]").value }; });
+    const left = next.filter(s => !s.del), changed = next.filter(s => s.del || s.nv !== s.variety || s.ny !== s.year);
+    if (left.some(s => !s.nv || !Number.isInteger(s.ny) || s.ny < 2020 || s.ny > now)) throw new Error(`품종 이름(12자까지)과 연도(2020~${now})를 확인해 주세요`);
+    if (new Set(left.map(s => [s.path, s.nv, s.ny].join())).size < left.length) throw new Error("같은 자료에 품종과 연도가 같은 것이 둘 있습니다");
+    if (!changed.length) { $("stMsg").textContent = "바뀐 내용이 없습니다."; return; }
+    if (changed.some(s => s.del) && !confirm("고른 자료를 사이트에서 지울까요?")) return;
+    $("stMsg").textContent = "저장하는 중…";
+    await commitFiles("사과 실측 분석 품종·연도 고치기", async read => {
+      const out = [];
+      for (const path of new Set(changed.map(s => s.path))) {
+        const mine = changed.filter(s => s.path === path), cur = C.sets(await readOr(read, path));
+        const moved = cur.flatMap(x => { const c = mine.find(s => s.variety === x.variety && s.year === x.year); if (!c) return [x]; if (c.del) return []; const { note, ...rest } = x; return [{ ...rest, variety: c.nv, year: c.ny }]; });
+        // 화면을 연 뒤 다른 곳에서 올린 자료와 겹치면 어느 쪽도 덮어쓰지 않습니다
+        if (new Set(moved.map(x => x.variety + "|" + x.year)).size < moved.length) throw new Error("다른 곳에서 올린 자료와 품종·연도가 겹칩니다. 새로고침한 뒤 다시 해 주세요");
+        out.push({ path, text: json(moved.reduce((d, x) => C.putSet(d, x), { v: 2, sets: [] })) });
+      }
+      return out;
+    });
+    await loadSets(); $("stMsg").textContent = "저장했습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("저장했습니다");
+  }
+  async function sizeForm() {
+    if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
+    const X = window.XLSX, wb = X.utils.book_new(), a = X.utils.aoa_to_sheet([["필지주소", "종경(mm)", "횡경(mm)", "과중(g)"]]);
+    a["!cols"] = [{ wch: 46 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+    const b = X.utils.aoa_to_sheet([["'입력' 시트에 필지마다 한 줄씩, 사과 한 개의 평균값을 넣어 주세요."], ["주소는 '경상남도 거창군 거창읍 …'처럼 시·도와 시·군·구부터 적습니다."], ["재지 못한 값은 비워 둡니다. 0을 넣지 않아도 됩니다."], ["품종과 연도는 파일이 아니라 올리는 화면에서 고릅니다."], ["주소는 올라가지 않고, 시·군·구 평균과 필지 수만 올라갑니다."]]);
+    b["!cols"] = [{ wch: 80 }];
+    X.utils.book_append_sheet(wb, a, "입력"); X.utils.book_append_sheet(wb, b, "작성 방법");
+    X.writeFile(wb, "사과_크기무게_양식.xlsx");
+  }
+
+  /* 크기·무게: 주소가 든 엑셀은 이 기기에서만 읽고 시·군·구 평균만 커밋합니다 */
+  let sizeSet = null, sizeTurn = 0;
+  function renderSize() {
+    $("szGo").disabled = !sizeSet || !connected() || !canWrite();
+    if (!sizeSet) { $("szPreview").innerHTML = ""; return; }
+    const { places, unknown, blank, part, same, divided } = sizeSet, lines = a => a.slice(0, 10).join(", ") + (a.length > 10 ? " …" : ""), F = window.FDSize.FIELDS, sites = places.reduce((s, p) => s + p.sites, 0);
+    $("szPreview").innerHTML = `<div class="scroll"><table><thead><tr><th>시·군·구</th><th>필지</th>${F.map(f => `<th>${f.name}(${f.unit})</th>`).join("")}</tr></thead><tbody>${places.map(p => `<tr><td>${esc(p.name)}</td><td>${p.sites}</td>${F.map(f => `<td>${p[f.k] == null ? "–" : p[f.k].toFixed(f.digits)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="eyebrow">필지 ${sites}곳을 ${divided ? "잰 개수로 나눈 뒤 " : ""}시·군·구 ${places.length}곳으로 묶었습니다.${unknown.length ? ` 주소를 읽지 못해 뺀 줄: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? " …" : ""}번째` : ""}${blank.length ? ` 세 값이 모두 비어 뺀 줄 ${blank.length}개: ${lines(blank)}번째.` : ""}${part.length ? ` 일부 값이 비거나 오류여서 그 값만 뺀 줄 ${part.length}개: ${lines(part)}번째.` : ""}${same.length ? ` 세 값이 똑같은 줄: ${lines(same)}번째. 두 번 넣은 것이 아닌지 확인해 주세요.` : ""}</p>`;
+    $("szMsg").textContent = !connected() ? "올리려면 먼저 위에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다." : "";
+  }
+  async function pickSize() {
+    const turn = ++sizeTurn, file = $("szFile").files[0]; sizeSet = null; renderSize();
+    if (!file) { $("szMsg").textContent = ""; return; }
+    $("szMsg").textContent = "읽는 중…";
+    try {
+      const sheets = await readSheets(file);
+      if (!window.FDSize) await script("assets/applesize.js");
+      const s = window.FDSize.aggregate(sheets, +$("szEach").value || 0);
+      if (turn === sizeTurn) { sizeSet = s; renderSize(); }
+    } catch (e) { if (turn === sizeTurn) $("szMsg").textContent = e.message; }
+  }
+  async function uploadSize() {
+    const S = window.FDSize, { variety, year } = whichSet("sz", S.FIRST);
+    const { places } = sizeSet, all = $("szAll").checked;
+    $("szMsg").textContent = "올리는 중…";
+    await commitFiles(`사과 크기·무게 자료 올리기: ${variety} ${year}년`, async read => {
+      return [{ path: SIZE, text: json(S.merge(await readOr(read, SIZE), variety, year, places, all, today())) }];
+    });
+    sizeSet = null; $("szFile").value = ""; $("szAll").checked = false; renderSize();
+    $("szMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("크기·무게를 올렸습니다"); loadSets();
   }
   function readForm() {
     if (!cfg) return;
@@ -399,7 +501,7 @@
     $("adKeep").value = cfg?.news?.keep_days || 30; $("adRecent").value = cfg?.garak_official?.recent_days || 7;
     $("adKeep").disabled = $("adRecent").disabled = ro;
     renderPush(); renderLock(); renderColor(); renderYear();
-    $("arGo").disabled = ro; loadApps();
+    $("arGo").disabled = ro; loadApps(); loadSets();
   }
 
   /* 이벤트 */
@@ -467,6 +569,12 @@
   $("arGo").onclick = async e => { e.target.disabled = true; try { await release(); } catch (err) { $("arMsg").textContent = ""; toast("올리기 실패: " + err.message); } e.target.disabled = false; };
   $("cmFile").onchange = pickColor;
   $("cmGo").onclick = async () => { $("cmGo").disabled = true; try { await uploadColor(); } catch (err) { renderColor(); $("cmMsg").textContent = "올리기 실패: " + err.message; } };
+  $("szYear").value = $("cmYear").value = new Date().getFullYear();
+  for (const k of ["cm", "sz"]) { setVariety(k); $(k + "Var").onchange = e => { $(k + "NewBox").hidden = e.target.value !== NEW; }; }
+  $("szForm").onclick = () => sizeForm().catch(e => toast(e.message));
+  $("stSave").onclick = async () => { $("stSave").disabled = true; try { await saveSets(); } catch (e) { $("stMsg").textContent = "저장 실패: " + e.message; } $("stSave").disabled = !sets.length || !connected() || !canWrite(); };
+  $("szFile").onchange = $("szEach").onchange = pickSize;
+  $("szGo").onclick = async () => { $("szGo").disabled = true; try { await uploadSize(); } catch (err) { renderSize(); $("szMsg").textContent = "올리기 실패: " + err.message; } };
   addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); } });
 
   window.FDAdmin = {
