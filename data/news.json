@@ -1,8 +1,16 @@
 {
- "fetched_at": "2026-12-30T11:29+09:00",
+ "fetched_at": "2026-12-30T21:48+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "경북 청송군, 서울 온기마켓서 청송사과 위상 입증",
+    "d": "",
+    "u": "https://www.aflnews.co.kr/news/articleView.html?idxno=334653",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5XQ0dzLUcwY3JEZnhmcDFFZnVmbkRseWtUaHB5aV9BV2Nrem95eGtJQUxieUtZeWFGcmt6V1pla0RVMnItQmt3Z0NrUXM0aDVFRW8wVk1yblNiQk1meXNNZ0pUVk84MHA2dElRYg?oc=5",
+    "s": "농수축산신문",
+    "at": "2026-12-30T16:59+09:00"
+   },
    {
     "t": "강광석 의원, “구제역 사고는 공공기관, 피해는 축산농가”…특별시 사과·보상 촉구",
     "d": "",
@@ -28,20 +36,20 @@
     "at": "2026-12-29T10:30+09:00"
    },
    {
+    "t": "사과 주산지 안동, 150억 규모 유통센터 유치",
+    "d": "",
+    "u": "https://www.ksmnews.co.kr/news/view.php?idx=635055",
+    "n": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5XTE5WTVJBWXBTWlBfRXpla092Z1B5VHFjVmF5NmtJTzNEVi1OLUM5Z0pEOERXdk53VUZKd1lIZ3k4dHNGXzNFbndadktocFU5OEJjdU9kVC1uXzA3ZzJ3?oc=5",
+    "s": "경상매일신문",
+    "at": "2026-12-28T19:36+09:00"
+   },
+   {
     "t": "기후변화에 빨간 사과가 사라진다… 거창사과 생존전략은",
     "d": "",
     "u": "http://www.seobunews.com/news/articleView.html?idxno=12486",
     "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE4yUTh4NTlFTmoxdVBJdzc3ZHlYeEtEMGh2Z0F4cFZoSXVtWGdxUFEzM0NOT1lwc0luR2laMGY1QmN2aDJiSjh6TkZQTG5WQ1Z5V1NoRkpfREFhQkQzVFU4bktGbEE5cHg2b1E?oc=5",
     "s": "서부경남신문",
     "at": "2026-12-28T15:29+09:00"
-   },
-   {
-    "t": "안동 사과, 수확 이후가 경쟁력… 150억원 들여 첫 과수거점 유통센터 건축",
-    "d": "",
-    "u": "https://www.imaeil.com/page/view/2026122722243126972",
-    "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9RaWJPeFJxUEtVSENJTnlNZVFHU0lEUVhxVi1jZUY0SVd6TFZReXFEbUF2ZjAxSHU3X0tTZ1pEdklSVGtQcF83X3dZUnp5SWxMdEFOU1hOMGRBMEwxQXNtRlV3?oc=5",
-    "s": "매일신문",
-    "at": "2026-12-28T14:55+09:00"
    },
    {
     "t": "2026년산 사과·배 생산량 전년 대비 9.8% 증가",
@@ -66,14 +74,6 @@
     "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE53Mi13bnVJby05RW9RNmt2ZmFub3lDTjA0dTNOUGFMYmpDdnVESG90MHFPX2ZkZ3lrclR6T18wekZBd2lPTU9EVzNrMUtJSXFfLWxXWG9IRlZadUFvWmNRQjRR?oc=5",
     "s": "충북일보",
     "at": "2026-12-27T14:55+09:00"
-   },
-   {
-    "t": "사과 주산지 안동에 첫 AI 유통거점 조성",
-    "d": "",
-    "u": "https://www.newsclaim.co.kr/news/articleView.html?idxno=3088623",
-    "n": "https://news.google.com/rss/articles/CBMicEFVX3lxTFB3N0M1OFJWZ3ZSLTJmamJraGtYNGRtZmR1LXdIR192VmUxZUNqRGxCR2lDU2NRLWptcXBGMWpKcEFzVlZ4dEFlTHJtZTA5QXBxM251NUFUVVllS29icUpNYkhCMFUzeEY3NTNMNWgyckbSAXRBVV95cUxQY3FqTkdNTndsSmdkR012eUltdDBXcTRkcHprSVQ4R1VJYTZ3a0Y5UjdfOFNYcGctc21EOTRMSThMTGxlZHB5a1RHRzNINlRReXAxU1J0cG1sb1p0Smt3V1VsUTYzNUIwNUhxenZod2J6Yk40RA?oc=5",
-    "s": "뉴스클레임",
-    "at": "2026-12-27T12:00+09:00"
    },
    {
     "t": "문경사과축제, 감홍사과 196.7톤 판매…23억 6000만원 실적",
@@ -101,6 +101,14 @@
    }
   ],
   "pear": [
+   {
+    "t": "과일 곰팡이, 도려내 먹어도 될까…무르면 버리고 사과·배는 2.5㎝ 도려낸다",
+    "d": "",
+    "u": "https://www.enewko.com/archives/40642/",
+    "n": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBUYmpOd2FWRDloVkl2NThGb3ZYY1hfV08wNVJMald5LUxoREk2b2VpUVFBSGdWRWNZSUhQUlVhbmd2M24zSEphbXZjcm9ySzg?oc=5",
+    "s": "이뉴스코리아",
+    "at": "2026-12-30T13:02+09:00"
+   },
    {
     "t": "안동시농업기술센터, 사과·배 농가에 과수화상병 예방교육",
     "d": "",
@@ -187,14 +195,6 @@
     "u": "http://www.foodnews.co.kr/news/articleView.html?idxno=121559",
     "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9nZjRkV2xXU0lQOHp3WUtuVWVpYmZDbVV2ZXRvclFpc1dfdlV6STFybnF5Z2ZvV2dTNnhCQmhDQ1k1emg1SFdRMWNydXotcGFabm5EeVp4am5xY3BMa2V3SlJNR1hHOFY1cWxOag?oc=5",
     "s": "식품저널 foodnews",
-    "at": "2026-12-23T12:00+09:00"
-   },
-   {
-    "t": "올해 가을배추 26%·무 16% 증가…사과·배·콩도 늘어",
-    "d": "",
-    "u": "https://stock.mk.co.kr/news/view/1222668",
-    "n": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QVlMySGp1S3F3eDI0WWYxbFlXNHpXTHpxb1N5QU1BZzM1WUxyd3A3UXlaWDZUWmhFVl9POFpnYlRRWGtSMVBKVXdHRUNOWmNwU0E?oc=5",
-    "s": "매일경제 마켓",
     "at": "2026-12-23T12:00+09:00"
    }
   ],
@@ -298,6 +298,14 @@
   ],
   "peach": [
    {
+    "t": "충주농업기술센터, 복숭아 정지전정 현장교육 추진",
+    "d": "",
+    "u": "https://www.ggilbo.com/news/articleView.html?idxno=1202512",
+    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1NeDlDV3JvVHducFJqbjM0a1MwQVJaT3Q0cHNFb2dzOHJkeWtRMDM2b295Q0ZralBLT2ZYckdyRENseTVXc0xKTDh3ZkVXLWNuOXNTVS1GeTMzczdsa01pTW9tLUxyUkw5RkE?oc=5",
+    "s": "금강일보",
+    "at": "2026-12-30T13:25+09:00"
+   },
+   {
     "t": "떤 복숭아 재배 농가, 설날 농사철 집중 관리에 돌입",
     "d": "",
     "u": "https://ko.laodong.vn/video-xa-hoi/nguoi-trong-dao-nhat-tan-buoc-vao-cao-diem-cham-soc-vu-tet-1822857.ldo",
@@ -388,12 +396,44 @@
   ],
   "mandarin": [
    {
-    "t": "26년산 노지감귤 40% 미출하...우박·겨울장마 피해에 가공용 ‘처리난’ 우려",
+    "t": "제주 노지감귤 우박·겨울비에 수급 점검…가공용 수매 대응",
     "d": "",
-    "u": "https://www.newsjeju.net/news/articleView.html?idxno=430516",
-    "n": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBOdlRsb3VmZm1qWDZTazdVUUtSWGxWR3FJNUtySF9kZzVENFdicEJFUGgyNHpDM0ZucjczQWQ2SkVtbjRXa1RULVNDckpvSzJXdi1UUV9aRGRraVZfUThmUHI3Z0hFeHBSY3VZ?oc=5",
-    "s": "뉴스제주",
-    "at": "2026-12-30T11:20+09:00"
+    "u": "https://www.jejutwn.com/news/article.html?no=466208",
+    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE4yWWczZ2ZNX3p4STlqUDlzaWR3Y3VDZEQwTU5odGJzSHBYYmlUbXh2cTV3TFZtZzVZek55dUZFU2tyN0UyRFpVVXZQdU8zZDdSQnJaeVNSX1dSeUNQWTNFMg?oc=5",
+    "s": "제주교통복지신문",
+    "at": "2026-12-30T18:08+09:00"
+   },
+   {
+    "t": "노지감귤 26만톤 출하…예산 생산량 60%",
+    "d": "",
+    "u": "https://www.jemin.com/news/articleView.html?idxno=856338",
+    "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBtZWNFOU5QdHA2LXlWWG9vbTRydGdGc3dyYmcwdGR3TXhZdGhmamhMN1hOX3pyMmRyMzRCUmYtMWVyLXh5M0RDNjdCMUVmLTdLU1J4RHFIZVhPdEFKYkZLQWNreTU2OEU?oc=5",
+    "s": "제민일보",
+    "at": "2026-12-30T16:24+09:00"
+   },
+   {
+    "t": "12월 대목에 값 20% 뚝… 제주 노지감귤 도외 출하도 9% 줄어",
+    "d": "",
+    "u": "https://www.fnnews.com/news/202612301406438927",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBJRndUMlZwTzNRbXRPQ3pLU2pha2J0MThCNFhPTEFqVUtUdkZSR2lVRmE2dm9DX21uTlBsWVBLUUZLMmJrYzF5OXpKVVdfMWFieGxMYWZJVDJzQQ?oc=5",
+    "s": "파이낸셜뉴스",
+    "at": "2026-12-30T14:09+09:00"
+   },
+   {
+    "t": "\"가락시장 덮친 ‘가짜 2L’ 극성… 손 놓은 행정과 감귤출하연합회, 농민들만 피눈물\"",
+    "d": "",
+    "u": "http://www.seogwipo.tv/news/articleView.html?idxno=15346",
+    "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFAyR3hCOU9lMUU2Y2xsemQtNmpVclJhNkdpTTdLV0R5azF6NG1IQ1N3a1p2bGlvN3c2aG9TREFVdnhXa3A1R1lhNWpOajc1bFhONVhUR0gxcmF2c1NkMTl2ZzNjem9Rc0E?oc=5",
+    "s": "서귀포방송",
+    "at": "2026-12-30T13:23+09:00"
+   },
+   {
+    "t": "제주 감귤 어찌하나…상품용 감소 농민 ‘시름’",
+    "d": "",
+    "u": "https://www.jejudomin.co.kr/news/articleView.html?idxno=403842",
+    "n": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9WNjNGZjB6NjN1VmUxd1ZpUFRaNnpqdV9kWnYtTXc3d1QySG9sYWJxc1drMjB1Zkd1dXBqbVQ3ejYxQWxZZXhzRU9wTTVGTzh0WGY5VVVQeTJPQjJDZWMtY01mYjhJTzhUSEFwSHhPNA?oc=5",
+    "s": "제주도민일보",
+    "at": "2026-12-30T12:48+09:00"
    },
    {
     "t": "정읍 달하미는 제주로, 서귀포 감귤은 정읍으로…농산물 직거래 상생",
@@ -450,38 +490,6 @@
     "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5jQ09GenEtTXNPblRmbXVaVkxwdlhacVU2TVVoREVOb2ZDbGxlejBYeXRmbnJkOVJHUEl3SVMzOXlLVk1DOU9FcnB5Z0Y1R0s3SHVpZXpyRWVwRjN6aW92UlBrMHkweUFwV0HSAW5BVV95cUxQREF0WFFyQ2g2RjMwZkEtR01TdHVnaUtKT2Z2ckQ1QlVSTGh3ZUFNYlNrWVpWOGdENE9oWU1UWm9Kb25pMklWTmVtVzlUQnZVVVNXVzJzSXJFOUx4Yjl1dTloYy1VNFVWRTAxeTktdw?oc=5",
     "s": "제주뉴스",
     "at": "2026-12-27T19:12+09:00"
-   },
-   {
-    "t": "\"똑같은 귤인데 4000원 vs 4만3000원\"…가격 10배 차이의 비밀 [프라이스&]",
-    "d": "",
-    "u": "https://www.hankyung.com/article/202612241595i",
-    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5aelFpQlpOblB4TlAzQ0JlalVBMUJxWW9PVzZLc2lZOExGQjdhUDExRG9fWDNMMGVDVzR3OUhyY2xreWtzZTZNSUtvSE53d2prLTkyWmtjZi1FUQ?oc=5",
-    "s": "한국경제",
-    "at": "2026-12-27T10:00+09:00"
-   },
-   {
-    "t": "맥류 파종 지연·일조 부족·감귤 피해…농식품부, 품목별 긴급 지원",
-    "d": "",
-    "u": "https://www.youngnong.co.kr/news/articleView.html?idxno=73179",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1KekllRVVUN0lsYkRqY2JmSUFjNDVfZTlqT2xqZF9DajBpS1Z2c2RiamJnMmUyeUcwMm5JYTdVd0UzNHdHWEt2SmZLTnpxZG53b01IY1c5c25Ub3p5LUtiQ1BNX0tUa3NuY3d3dWd3?oc=5",
-    "s": "한국영농신문",
-    "at": "2026-12-25T21:06+09:00"
-   },
-   {
-    "t": "[12. 24] “마트가면 꼭 담으세요” 딸기 · 감귤 풍년, 가격도 착해졌다",
-    "d": "",
-    "u": "https://www.ledesk.co.kr/view.php?uid=17021",
-    "n": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBKZnJzX2hwcFNpNXRCRUt3clJMam9HRUFodFdOMHkxR240U0xyWFdvTFZsZ2lQWkRab1NQdHEzbVVRMEpEdWVadFNqTC1ObzFmbEtlOHBR?oc=5",
-    "s": "르데스크",
-    "at": "2026-12-24T12:14+09:00"
-   },
-   {
-    "t": "제주 노지감귤 본격 출하 맞아 수급 안정·유통관리 강화",
-    "d": "",
-    "u": "https://www.ilganjeju.com/news/articleView.html?idxno=150959",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9wTVNlT2g5bGJ0WUJlUFhpcFVadEVwdTNka21jZU5SeW5kTk5wbXdWRGhoNlBPTHI0RTlNZHNCNW83OGE0RWdCb1Q1QUhjNHFucVV6WlRiUEx0SjFJRl9yRGRtSXBNVnlZR1NvYg?oc=5",
-    "s": "일간제주",
-    "at": "2026-12-24T11:26+09:00"
    }
   ],
   "sweetpers": [
