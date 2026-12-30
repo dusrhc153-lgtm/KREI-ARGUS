@@ -167,6 +167,7 @@ summary::-webkit-details-marker{display:none}
 .fchip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .fchip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.skipbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}.skipbar[hidden]{display:none}.skipbar .eyebrow{word-break:keep-all}.skipbar .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .inp{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -322,6 +323,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    </div>
    <div class="chart"><svg id="chP" role="img" aria-label="가격 추이"></svg><div class="tip" id="tipP"></div></div>
    <div class="legend" id="lgP"></div>
+   <div class="skipbar" id="skipBar" hidden><button type="button" class="btn sm" id="skipBtn">빈 날짜 빼기</button><span class="eyebrow" id="skipTxt"></span></div>
   </div>
   <div class="card">
    <div class="eyebrow" id="volTitle">거래량</div>
@@ -404,7 +406,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div data-ms="p" class="scroll" style="margin-top:16px"><table id="yvTblp"></table></div>
    <div data-ms="v" class="scroll" style="margin-top:16px"><table id="yvTblv"></table></div>
    <div class="btns"><button class="btn primary" id="yvCsv" type="button">엑셀용 CSV</button></div>
-   <p class="foot" style="margin:0">평균은 거래일 평균가의 평균입니다. 그래프의 거래량은 자료를 다 받은 기간만 나옵니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
+   <p class="foot" style="margin:0">평균은 거래일 평균가의 평균입니다. 그래프는 고른 연도 모두 값이 없는 기간을 빼고 붙여 그립니다. 그래프의 거래량은 자료를 다 받은 기간만 나옵니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
   </details>
   </div>
   <div data-k="many" hidden>
@@ -897,6 +899,15 @@ function drawChart(svgId,tipId,lgId,bs,kind,u=st.unit){
  hit.onpointermove=show;hit.onpointerdown=show;hit.onpointerleave=()=>{tip.style.display="none";cx.setAttribute("opacity","0");cd.setAttribute("opacity","0")};
 }
 let cur=[],curP=[];
+/* 가격 그래프에서 빼는 칸: 올해 값은 있지만 전년이나 평년 값이 중간에 비어 선이 끊기는 날·주·달(주로 철이 끝날 무렵).
+   맨 앞과 맨 끝의 빈 칸은 그대로 둠. 그래프에서만 빼고 표·엑셀·증감률은 그대로 */
+st.skip??=true;
+function cutOf(bs){const cut=new Set();for(const k of ["py","pn"]){let l=-1;bs.forEach((b,i)=>{if(b[k]==null)return;if(l>=0)for(let j=l+1;j<i;j++)cut.add(j);l=i})}return cut}
+function drawPrice(){const u=st.unit,cut=cutOf(curP),n=cut.size,w={day:"일을",week:"주를",month:"개월을"}[u];
+ $("skipBar").hidden=!n;$("skipBtn").setAttribute("aria-pressed",st.skip);
+ $("skipTxt").textContent=st.skip?`전년이나 평년 값이 없는 ${n}${w} 뺀 그래프입니다`:`전년이나 평년 값이 없는 ${n}${w} 함께 보여 줍니다`;
+ drawChart("chP","tipP","lgP",st.skip&&n?curP.filter((b,i)=>!cut.has(i)):curP,"p")}
+$("skipBtn").onclick=()=>{st.skip=!st.skip;save();drawPrice()};
 const toBox=(bs,box)=>bs.map(b=>({...b,p:b.p!=null?b.p*box:null,py:b.py!=null?b.py*box:null,pn:b.pn!=null?b.pn*box:null}));
 const BASIS_=()=>`서울 가락시장 공사 가격표 ${gradeTxt()} 기준`;
 /* ── 가락시장 공사 자료 (법인별 경락가) ── */
@@ -1006,7 +1017,7 @@ function render(){
   $("volNum").innerHTML=b.v!=null?`${fmt(b.v/1000,1)}<small>톤</small>`:b.vd?`–<small>${b.vd}일치만 받음</small>`:"–";
   $("volPills").innerHTML=(prev&&!b.partial?pill(`전${unitWord}`,pct(b.v,prev.v)):"")+vyPill(b)+pill("평년",pct(b.v,b.vn))+(b.hvy!=null?pill("추석 맞춤 전년",b.hvy):"")+(b.vx&&b.v!=null?`<p class="eyebrow" style="flex-basis:100%;margin:6px 0 0">${NYTXT}</p>`:"");
  }
- curP=toBox(cur,box);drawChart("chP","tipP","lgP",curP,"p");drawChart("chV","tipV","lgV",cur,"v");
+ curP=toBox(cur,box);drawPrice();drawChart("chV","tipV","lgV",cur,"v");
  // 품종
  let vh="";
  if(b){const agg={};for(const r of rowsOf(id,st.variety)){const n=dn(r[0]);if(n<b.s||n>b.e)continue;for(const [k,v] of Object.entries(r[3]||{})){agg[k]??=[0,0];agg[k][0]+=v[0];agg[k][1]+=v[1]}}
@@ -1053,7 +1064,7 @@ $("gradeBar").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.gse
 $("unitBar").onclick=e=>{const b=e.target.closest("button");if(!b)return;setUnit(st.fruit,st.variety||"",b.dataset.u);save();render()};
 $("varBar").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.vsel[st.fruit]=b.dataset.v;render();renderNews()};
 $("fruitBar").onclick=e=>{const b=e.target.closest("button");if(b)location.hash="fruit-"+b.dataset.f};
-const roChart=new ResizeObserver(()=>{if(cur.length){drawChart("chP","tipP","lgP",curP,"p");drawChart("chV","tipV","lgV",cur,"v")}});
+const roChart=new ResizeObserver(()=>{if(cur.length){drawPrice();drawChart("chV","tipV","lgV",cur,"v")}});
 roChart.observe($("chP"));
 const nextStart=(s,u)=>u==="month"?bucketEnd(s,u)+1:s+(u==="week"?7:1);
 
@@ -1167,20 +1178,19 @@ function drawOver(o){
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">자료 없음</text>`;return}
  let mn=o.zero?0:Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.06||1,step=niceStep((mx-mn+(o.zero?1:2)*pad)/4);mn=Math.max(0,Math.floor((mn-(o.zero?0:pad))/step)*step);mx=Math.ceil((mx+pad)/step)*step;
- const l=58,R=10,T=20,Bt=24,pw=W-l-R,ph=H-T-Bt,N=hi-lo||1,x=k=>l+(k-lo)/N*pw,y=p=>T+ph-(p-mn)/(mx-mn)*ph;
+ const l=58,R=10,T=20,Bt=24,pw=W-l-R,ph=H-T-Bt,K=o.pack,ix=K&&new Map(K.map((k,i)=>[k,i])),at=k=>K?ix.get(k):k-lo,N=(K?K.length-1:hi-lo)||1,x=k=>l+at(k)/N*pw,y=p=>T+ph-(p-mn)/(mx-mn)*ph;
  let g="";for(let t=mn;t<=mx+1e-9;t+=step)g+=`<line x1="${l}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="${t===mn?"":"2 4"}"/><text x="${l-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(t,step<1?1:0)}</text>`;
  for(const [k,t] of o.ticks(pw))g+=`<text x="${x(k)}" y="${H-6}" text-anchor="${x(k)>W-24?"end":"middle"}" font-size="11" fill="var(--mute)">${t}</text>`;
  if(o.mark)g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T-6}" y2="${T+ph}" stroke="var(--mute)"/><text x="${x(0)}" y="${T-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink2)">${o.mark}</text>`;
  // 빈 기간이 o.gap칸보다 길면 선을 끊음 (제철이 아닌 때)
- for(const q of o.lines){const seg=[];q.pts.forEach((p,i)=>{if(!i||p[0]-q.pts[i-1][0]>o.gap)seg.push([]);seg.at(-1).push(p)});
+ for(const q of o.lines){const seg=[];q.pts.forEach((p,i)=>{if(!i||at(p[0])-at(q.pts[i-1][0])>o.gap)seg.push([]);seg.at(-1).push(p)});
   for(const s of seg)g+=s.length>1?`<path d="${s.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" style="stroke:${q.c}" stroke-width="${q.w}"${q.dash?` stroke-dasharray="${q.dash}" class="fade"`:' pathLength="1" class="draw"'} stroke-linejoin="round" stroke-linecap="${q.dash?"butt":"round"}"/>`:`<circle cx="${x(s[0][0])}" cy="${y(s[0][1])}" r="${q.w+1}" class="fade" style="fill:${q.c}"/>`}
  // 가장 최근 해의 마지막 값에 점 (시세 그래프와 같음)
  const top=o.lines.at(-1),lp=top.pts.at(-1);if(lp)g+=`<circle class="fade dot" cx="${x(lp[0])}" cy="${y(lp[1])}" r="4.5" style="fill:${top.c}" stroke="var(--card)" stroke-width="2"/>`;
  g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" opacity="0"/>${o.lines.map(q=>`<circle class="cd" r="${q.norm?3.5:5}" style="fill:${q.c}" stroke="var(--card)" stroke-width="2" opacity="0"/>`).join("")}<rect class="hit" x="${l}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
  svg.innerHTML=g;
- const xs=o.snap?[...new Set(o.lines.flatMap(q=>q.pts.map(p=>p[0])))].sort((a,b)=>a-b):null; // 장이 서지 않은 날은 건너뛰고 가까운 날을 보여 줌
  const hit=svg.querySelector(".hit"),cx=svg.querySelector(".cx"),cds=[...svg.querySelectorAll(".cd")];
- hit.onpointermove=hit.onpointerdown=ev=>{const q=svg.getBoundingClientRect(),kr=((ev.clientX-q.left)*W/q.width-l)/pw*N+lo,k=xs?xs.reduce((a,b)=>Math.abs(b-kr)<Math.abs(a-kr)?b:a):Math.max(lo,Math.min(hi,Math.round(kr)));
+ hit.onpointermove=hit.onpointerdown=ev=>{const q=svg.getBoundingClientRect(),kr=((ev.clientX-q.left)*W/q.width-l)/pw*N+(K?0:lo),k=K?K[Math.max(0,Math.min(N,Math.round(kr)))]??K[0]:Math.max(lo,Math.min(hi,Math.round(kr)));
   cx.setAttribute("x1",x(k));cx.setAttribute("x2",x(k));cx.setAttribute("opacity",".5");
   o.lines.forEach((z,i)=>{const p=z.pts.find(p=>p[0]===k);if(p){cds[i].setAttribute("cx",x(k));cds[i].setAttribute("cy",y(p[1]))}cds[i].setAttribute("opacity",p?"1":"0")});
   tip.innerHTML=`<b>${o.title(k)}</b>`+o.legend.map((z,i)=>{const p=z.pts.find(p=>p[0]===k),t=`${swatch(z)}${esc(z.name)}${z.sub?` (${z.sub(k)})`:""} ${p?o.val(p[1]):z.none?z.none(k):"–"}`;return i?t:`<strong>${t}</strong>`}).join("<br>");
@@ -1289,12 +1299,10 @@ const cropOf=(id,v)=>st.crop?cropM(id,v):1,sfxOf=()=>st.crop?"산":"";
 const cropSpan=(y,sm)=>sm===1?`${y}년 1월 ~ 12월`:`${y}년 ${sm}월 ~ ${y+1}년 ${sm-1}월`;
 const spanTxt=([a,b])=>{const [x,y]=[ds(a),ds(b)],k=(d,yr)=>`${yr?d.slice(0,4)+"년 ":""}${+d.slice(5,7)}월 ${+d.slice(8)}일`;return`${k(x,1)} ~ ${k(y,x.slice(0,4)!==y.slice(0,4))}`};
 const DOW=n=>"일월화수목금토"[new Date(n*DAY).getUTCDay()];
-// 그래프 아래 글자: 넉 달이 넘으면 달 이름, 짧으면 날짜. at(칸)이 그 칸의 첫날
-function axTicks(u,at,lo,hi,pw){const a=at(lo),step=u==="day"?1:7,out=[];
- if(u==="month")for(let k=lo;k<=hi;k++)out.push([k,`${+ds(at(k)).slice(5,7)}월`]);
- else if((hi-lo)*step>120)for(let n=bucketStart(a,"month");n<=at(hi);n=bucketEnd(n,"month")+1){const k=lo+((u==="week"?bucketStart(n+3,"week"):n)-a)/step;if(k>=lo&&k<=hi)out.push([k,`${+ds(n).slice(5,7)}월`])}
- else for(let k=lo;k<=hi;k++)out.push([k,md(ds(at(k)))]);
- const e=Math.ceil(out.length/Math.max(2,Math.floor(pw/48)));return out.filter((x,i)=>i%e===0)}
+/* 비교 그래프의 가로축: 고른 것 모두 값이 없는 칸(장이 없는 날, 출하가 없는 철)은 빼고 붙임. 거래량은 다른 무게 상자까지 합쳐 더 오래 나오므로 가격과 따로 셈 */
+const packOf=S=>S.rows.map(r=>r[0]);
+function packTicks(u,at,K,pw){const mon=k=>ds(at(k)+(u==="week"?3:0)).slice(0,7),long=u==="month"||new Set(K.map(mon)).size>4,out=[],w=pw/(K.length-1||1);let last=-1e9;
+ K.forEach((k,i)=>{if(long&&i&&mon(k)===mon(K[i-1])||(i-last)*w<48)return;last=i;out.push([k,long?`${+mon(k).slice(5)}월`:md(ds(at(k)))])});return out}
 const slotName=(u,n)=>u==="month"?`${+ds(n).slice(5,7)}월`:u==="week"?`${md(ds(n))}~`:`${md(ds(n))}(${DOW(n)})`;
 function renderYears(){
  drawCbar();const C=st.cmp,u=C.u,L=lastDay(),ms=MS();
@@ -1331,7 +1339,7 @@ function renderYears(){
  drawYears();for(const m of ms)playInView($("chY"+m));
 }
 function drawYears(){if(!yvS)return;const {M,at,u,x}=yvS,ms=Object.keys(M);
- for(const m of ms)drawOver({svg:"chY"+m,tip:"tipY"+m,lg:m===ms[0]?"lgY":null,x,gap:{day:10,week:3,month:1}[u],snap:u==="day",zero:m==="v",title:k=>u==="day"?md(ds(at(k))):slotName(u,at(k)),val:z=>m==="p"?fmt(z)+"원":fmt(z,1)+"톤",...M[m].set,ticks:pw=>axTicks(u,at,...x,pw)})}
+ for(const m of ms){const pack=packOf(M[m]);drawOver({svg:"chY"+m,tip:"tipY"+m,lg:m===ms[0]?"lgY":null,x,pack,gap:m==="p"?1e9:{day:10,week:3,month:1}[u],zero:m==="v",title:k=>u==="day"?md(ds(at(k))):slotName(u,at(k)),val:z=>m==="p"?fmt(z)+"원":fmt(z,1)+"톤",...M[m].set,ticks:pw=>packTicks(u,at,pack,pw)})}}
 // 여러 묶음(가격·거래량)의 [칸, 값들]을 한 표로 합침. parts: [[열 이름들, 행들, 값 다듬기]]
 function joinRows(parts){const ks=[...new Set(parts.flatMap(p=>p[1].map(r=>r[0])))].sort((a,b)=>a-b),ms=parts.map(p=>new Map(p[1]));
  return{head:parts.flatMap(p=>p[0]),rows:ks.map(k=>[k,parts.flatMap((p,i)=>(ms[i].get(k)||p[0].map(()=>null)).map(x=>x==null?"":p[2](x)))])}}
@@ -1385,9 +1393,9 @@ function putMix(M,K,P,head,ut,idx){for(const m of Object.keys(M)){const S=M[m];
   $(P+"Sum"+m).innerHTML=S.lines.length?mixSum(S,head+(m==="p"?` (${ut})`:"")):"";$(P+"Tbl"+m).innerHTML=!S.lines.length?"":mixTbl(S,m==="p"?idx?"평년=100":ut:"톤")}
  drawMix(M,K,idx);for(const m of Object.keys(M))playInView($("ch"+K+m))}
 const mixLg=M=>M.v&&(!M.p||M.v.lines.length>M.p.lines.length)?"v":Object.keys(M)[0]; // 범례는 선이 더 많은 쪽 기준
-function drawMix(M,K,idx){const ms=Object.keys(M),lg=mixLg(M);for(const m of ms){const {u,lines,lo,hi,at,sy}=M[m];
- drawOver({svg:"ch"+K+m,tip:"tip"+K+m,lg:m===lg?"lg"+K:null,x:[lo,hi],gap:{day:10,week:3,month:1}[u],snap:u==="day",zero:m==="v",legend:lines,lines:lines.slice().reverse(),val:x=>m==="v"?fmt(x,1)+"톤":idx?fmt(x):fmt(x)+"원",
-  title:k=>sy.length?u==="day"?md(ds(at(k))):slotName(u,at(k)):`${ds(at(k)).slice(0,4)}년 ${slotName(u,at(k))}`,ticks:pw=>axTicks(u,at,lo,hi,pw)})}}
+function drawMix(M,K,idx){const ms=Object.keys(M),lg=mixLg(M);for(const m of ms){const {u,lines,lo,hi,at,sy}=M[m],pack=packOf(M[m]);
+ drawOver({svg:"ch"+K+m,tip:"tip"+K+m,lg:m===lg?"lg"+K:null,x:[lo,hi],pack,gap:{day:10,week:3,month:1}[u],zero:m==="v",legend:lines,lines:lines.slice().reverse(),val:x=>m==="v"?fmt(x,1)+"톤":idx?fmt(x):fmt(x)+"원",
+  title:k=>sy.length?u==="day"?md(ds(at(k))):slotName(u,at(k)):`${ds(at(k)).slice(0,4)}년 ${slotName(u,at(k))}`,ticks:pw=>packTicks(u,at,pack,pw)})}}
 const mixCsv=(M,ut,idx)=>joinRows(Object.values(M).map(S=>[S.lines.map(q=>`${q.name} ${S.m==="p"?`가격(${idx?"평년=100":ut})`:"거래량(톤)"}`),S.rows,S.m==="p"&&!idx?Math.round:r1]));
 const mixWhen=(M,r)=>{const S=Object.values(M)[0];return(S.w||S.sy.length?spanTxt(yrSpan(r,S.s0,S.w)(r)):`${r}년${sfxOf()}`)+(S.sy.length?` · ${S.sy.map(y=>`${y}년${sfxOf()}`).join("·")}의 같은 월·일과 비교`:"")};
 const mixClear=(K,P)=>{for(const m of ["p","v"]){for(const i of [P+"Sum",P+"Tbl","ch"+K])$(i+m).innerHTML="";$("cap"+K+m).textContent=""}$("lg"+K).innerHTML=""};
