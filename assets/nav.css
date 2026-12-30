@@ -27,9 +27,15 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 /* 상단 바 */
 .appbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);padding-top:env(safe-area-inset-top)}
 .appbar .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:var(--ink);text-decoration:none;margin-right:auto}
-.brand i{width:30px;height:30px;background:url("argus-mark.svg") center/contain no-repeat;display:inline-block}
-:root[data-color=red] .brand i{background-image:url("argus-mark-red.svg")}:root[data-color=green] .brand i{background-image:url("argus-mark-green.svg")}
+/* 로고: 눈(ARGUS) 위에 새싹. 색은 메인 색(--accent)을 따라가므로 색상을 더해도 그림을 새로 만들 필요가 없습니다.
+   새싹과 진회색은 한국농촌경제연구원 CI에서 참고했고, 공식 마크 자체는 쓰지 않습니다(임의 조합 금지). */
+.brand{--leaf:light-dark(#7cc242,#9bd85f);display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:.04em;white-space:nowrap;color:light-dark(#55595d,#d3d6da);text-decoration:none;margin-right:auto}
+:root[data-color=green] .brand{--leaf:light-dark(#8cc63f,#c0e36a)}
+.brand b{font-weight:inherit;color:var(--accent)}
+.brand i{width:34px;height:34px;position:relative;flex:none}
+.brand i::before,.brand i::after{content:"";position:absolute;inset:0;background:var(--accent);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.brand i::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill-rule='evenodd' d='M2 39.500Q32 6 62 39.500Q32 73 2 39.500ZM10.500 39.500Q32 62 53.500 39.500Q32 17 10.500 39.500Z'/%3E%3Ccircle cx='32' cy='39.500' r='9.200'/%3E%3C/svg%3E")}
+.brand i::after{background:var(--leaf);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.500 19.500C32 8 38 1 51 .5 51.500 12 45 19.500 32.500 19.500Z'/%3E%3Cpath d='M30.500 19.500C31 10.500 26 5 15.500 4.500 15.500 14 20.500 19.500 30.500 19.500Z'/%3E%3C/svg%3E")}
 .upd{font-size:12px;color:var(--mute);white-space:nowrap}
 #tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:light-dark(#e5e8eb,#3b3e45)}
 #tabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
