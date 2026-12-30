@@ -171,7 +171,7 @@ summary::-webkit-details-marker{display:none}
 .tset .chiprow button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .trk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.trk .dts{display:inline-flex;align-items:center;gap:6px;font-weight:600}.trk .dts[hidden]{display:none}.trk input{min-height:42px;min-width:0;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
 #boxLine{margin-top:12px;line-height:1.5;word-break:keep-all}.trnote{margin-top:8px;word-break:keep-all}.trnote:empty{display:none}.trtbl{max-height:440px;overflow:auto}.trtbl th{position:sticky;top:0;background:var(--card);z-index:1}
-@media(max-width:600px){.tset .prow{column-gap:8px}.trk .dts{width:100%}.trk input{flex:1;padding:0 6px}.trtbl th,.trtbl td{padding:9px 2px;font-size:12px;letter-spacing:-.02em}}
+@media(max-width:600px){.tset .prow{column-gap:8px}.trk .dts{width:100%}.trk input{flex:1;padding:0 6px}.trtbl th,.trtbl td{padding:9px 2px;font-size:12px;letter-spacing:-.02em}.trtbl td:first-child{white-space:normal}}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .inp{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -749,7 +749,7 @@ const longLabel=(b,u)=>{const d=ds(b.s),e=ds(b.e);
 
 // 표의 기간: 휴대폰에서도 여섯 열이 다 보이게 짧게
 const rowLabel=(b,u)=>{const d=n=>ds(n).slice(2).replaceAll("-","."),e=ds(b.e).slice(5).replace("-",".");
- return(u==="day"?d(b.s):u==="month"&&!b.cut?d(b.s).slice(0,5):`${d(b.s)}~${e}`)+(b.partial&&!isPast()&&u!=="day"?'<small class="vdays">진행 중</small>':"")};
+ return(u==="day"?d(b.s):u==="month"&&!b.cut?d(b.s).slice(0,5):`${d(b.s)}<wbr>~${e}`)+(b.partial&&!isPast()&&u!=="day"?'<small class="vdays">진행 중</small>':"")};
 
 /* ── 그리기 ── */
 function spark(ps,up){
