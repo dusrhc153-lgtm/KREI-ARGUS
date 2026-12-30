@@ -170,8 +170,8 @@ function holVolPts(id,v,d,before,after){const out=[];for(let k=-before;k<=after;
 function holVolNorm(id,v,n,y,before,after){const out=[],ds5=[1,2,3,4,5].map(k=>HOL[n].find(d=>+d.slice(0,4)===y-k)).filter(Boolean).map(dn);
  for(let k=-before;k<=after;k++){const x=norm3(ds5.map(d=>{const q=volOf(id,v,d+k-3,d+k+3);return q.full?q.kg/q.days:null}));if(x!=null)out.push([k,x])}return out}
 function shift(a,b,u,k){ // k년 전 같은 구간
- if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth();
-  const s=Math.round(Date.UTC(y,m,1)/DAY),z=bucketEnd(s,u);return[s,b===bucketEnd(a,u)?z:Math.min(s+(b-a),z)];} // 다 찬 달은 그 해 그 달의 끝까지(2월 29일)
+ if(u==="month"){const d=new Date(a*DAY),y=d.getUTCFullYear()-k,m=d.getUTCMonth(),o=d.getUTCDate()-1; // o: 달 중간부터 고른 기간이면 지난 해도 같은 날부터
+  const s=Math.round(Date.UTC(y,m,1)/DAY),z=bucketEnd(s,u);return[Math.min(s+o,z),b===bucketEnd(a-o,u)?z:Math.min(s+o+(b-a),z)];} // 다 찬 달은 그 해 그 달의 끝까지(2월 29일)
  const o=back(a,u,k);return u==="day"?[a-o-3,b-o+3]:[a-o,b-o];
 }
 function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 평균)
@@ -180,22 +180,21 @@ function val(S,u,daywin){ // 가격, 거래량(일별 비교 구간은 하루 �
 }
 function normal(xs){xs=xs.filter(x=>x!=null&&isFinite(x));if(!xs.length)return null;
  if(xs.length>=5){xs.sort((a,b)=>a-b);xs=xs.slice(1,-1)}return xs.reduce((a,b)=>a+b,0)/xs.length}
+// 기간 하나(s~e)의 가격·반입량과 전년·평년. 거래가 없으면 null. V: 가격을 모르는 날의 물량도 볼 때만
+function rowAt(D,V,s,e,u){
+ const id=D.id,variety=D.vv,cur=sum(D,s,e);if(!(cur.kg>0||V&&sum(V,s,e).kg>0))return null;
+ const c=val(cur,u,false),prevYears=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,e,u,k);const S=sum(D,a,b);return val(S,u,u==="day")});
+ const B={s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,ny:prevYears.filter(x=>x.p!=null).length};
+ B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
+ if(variety&&cur.ph>=cur.kg-.01&&!(store[id].novol||[]).some(d=>d>=ds(s)&&d<=ds(e)))B.nt=true; // 거래가 없어 공사가 마지막 값을 이어 올린 기간
+ B.hol=holOf(s,u)?.n||null;B.hy=holYoY(D,B,u);return addVol(B,D,u)}
 function buckets(id,variety,u,count,all=false){
  const D=daily(id,variety,all);if(D.last==null)return[];
  // 거래량 화면(all)은 공사 가격표에 없는 품종만 거래된 끝물 기간도 보여 줌(가격은 비움)
  const V=all?volD(id,variety):null,last=V?volEnd(Math.max(D.last,V.n1)):D.last;
  const out=[];let s=bucketStart(last,u);
  while(out.length<count&&s>=D.n0-31){
-  const e=Math.min(bucketEnd(s,u),last),cur=sum(D,s,e);
-  if(cur.kg>0||V&&sum(V,s,e).kg>0){
-   const c=val(cur,u,false);
-   const prevYears=[1,2,3,4,5].map(k=>{const [a,b]=shift(s,e,u,k);const S=sum(D,a,b);return val(S,u,u==="day")});
-   out.push({s,e,partial:bucketEnd(s,u)>lastDay(),p:c.p,v:c.v,py:prevYears[0].p,vy:prevYears[0].v,
-    ny:prevYears.filter(x=>x.p!=null).length});
-   const B=out.at(-1);B.pn=B.ny>=3?normal(prevYears.map(x=>x.p)):null;B.vn=prevYears.filter(x=>x.v!=null).length>=3?normal(prevYears.map(x=>x.v)):null; // 평년은 지난 3년 이상 자료가 있을 때만
-   if(variety&&cur.ph>=cur.kg-.01&&!(store[id].novol||[]).some(d=>d>=ds(s)&&d<=ds(e)))B.nt=true; // 거래가 없어 공사가 마지막 값을 이어 올린 기간
-   B.hol=holOf(s,u)?.n||null;B.hy=holYoY(D,B,u);addVol(B,D,u);
-  }
+  const B=rowAt(D,V,s,Math.min(bucketEnd(s,u),last),u);if(B)out.push(B);
   s=u==="month"?bucketStart(s-1,u):s-(u==="week"?7:1);
  }
  return out.reverse();
@@ -269,6 +268,52 @@ function normLine(id,v,u,y,m,sm=1,w=null){const L=lastDay(),out=[],day=u==="day"
 // 자료가 시작되기 전에 출하가 시작된 년산(앞부분이 없음)은 다른 해와 견줄 수 없어 뺌
 const cropFull=(id,y,sm)=>sm===1||dn(`${y}-${p2(sm)}-01`)>=daily(id,"",true).n0-10;
 const yearsWith=(id,v,sm=1)=>{const D=daily(id,v),out=[];if(D.last!=null)for(let y=cropY(D.n0,sm);y<=cropY(D.last,sm);y++)if(cropFull(id,y,sm)&&sum(D,dn(`${y}-${p2(sm)}-01`),dn(`${y+1}-${p2(sm)}-01`)-1).kg)out.push(y);return out};
+
+/* ── 가격동향·반입량 화면: 고른 기간(년산이나 날짜)에서 물량이 나오는 달만 ── */
+// 물량이 나오는 달(1~12). 최근 5년 물량의 0.4%가 안 되는 달은 없는 달로 봄(온주는 10~3월). 물량을 모르면 모든 달
+function seasonOf(id,v){const k=id+"|*season|"+v;if(VC[k])return VC[k];const t=Array(13).fill(0),from=ds(lastDay()-5*365);let s=0;
+ for(const r of store[id]?.vol||[]){if(r[0]<from)continue;const x=v?r[2]?.[v]||0:r[1];t[+r[0].slice(5,7)]+=x;s+=x}
+ return VC[k]=new Set([1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>!s||t[m]>=s*.004))}
+const monOf=n=>+ds(n).slice(5,7);
+// "10~3월"처럼. 열두 달 모두면 ""
+function seasonTxt(S){if(S.size>11)return"";const pv=m=>m===1?12:m-1,nx=m=>m===12?1:m+1,out=[];
+ for(const m of S)if(!S.has(pv(m))){let e=m;while(S.has(nx(e)))e=nx(e);out.push(e===m?`${m}월`:`${m}~${e}월`)}
+ return out.sort((a,b)=>parseInt(a)-parseInt(b)).join(", ")}
+// a~b에서 물량이 나오는 달만 이어 붙인 [첫날, 끝날]들
+function seasonSegs(id,v,a,b){const S=seasonOf(id,v),out=[];
+ for(let s=a;s<=b;){const e=Math.min(bucketEnd(bucketStart(s,"month"),"month"),b);if(S.has(monOf(s))){const q=out.at(-1);if(q&&q[1]===s-1)q[1]=e;else out.push([s,e])}s=e+1}
+ return out}
+/* 고른 기간 a~b의 일·주·월 값. 물량이 없는 달은 뺌(주는 목요일이 있는 달로 판단).
+   아직 오지 않은 기간은 f:true로 전년·평년만 넣음. br: 앞 칸과의 사이에 뺀 달이 있음. vol: 반입량 화면(가격을 모르는 날도 물량을 셈) */
+function trendRows(id,v,u,a,b,vol){
+ const D=daily(id,v,vol);if(D.last==null)return[];
+ const V=vol?volD(id,v):null,L=lastDay(),last=V?volEnd(Math.max(D.last,V.n1)):D.last,S=seasonOf(id,v),out=[];let br=false;
+ for(let q=bucketStart(a,u);q<=b;q=bucketEnd(q,u)+1){
+  const s=Math.max(q,a),z=Math.min(bucketEnd(q,u),b);if(!S.has(monOf(u==="week"?q+3:q))){br=out.length>0;continue}
+  let B=null;
+  if(s>L){if(u!=="day"||new Date(s*DAY).getUTCDay())B=ahead(D,s,z,u,vol)}
+  else if(s<=last){B=rowAt(D,V,s,Math.min(z,last),u);if(B&&z<=L)B.partial=false;if(B&&(s>q||z<bucketEnd(q,u)))B.cut=true} // cut: 고른 날짜에서 잘린 주·달
+  if(B){if(br)B.br=true;br=false;out.push(B)}}
+ return out}
+// 아직 오지 않은 기간: 지난 해들의 같은 기간 값
+function ahead(D,s,e,u,vol){const id=D.id,v=D.vv,K=[1,2,3,4,5].map(k=>{
+  if(!vol)return sum(D,...shift(s,e,u,k)).p;
+  if(u==="day")return volNear(id,v,s-back(s,u,k));const q=volOf(id,v,...shift(s,e,u,k));return q.full&&q.kg>0?q.kg:null}),n=norm3(K);
+ if(K[0]==null&&n==null)return null;return vol?{s,e,f:true,vy:K[0],vn:n}:{s,e,f:true,py:K[0],pn:n}}
+/* 고른 기간 전체의 평균 가격(원/kg)이나 반입량 합계(kg). 지난 해는 같은 월·일까지만, 자료가 그 기간을 다 덮는 해만 */
+function periodStat(id,v,a,b,vol){
+ const L=lastDay(),z=Math.min(b,vol?volEnd(L):L),G=seasonSegs(id,v,a,z);if(!G.length)return{z};
+ const D=daily(id,v),M=daily(id,"",true),A=volD(id,""),V=volD(id,v),Q=gapD(id);
+ const at=k=>{const g=G.map(([x,y])=>[sameEnd(x,-k),sameEnd(y,-k)]);if(g[0][0]<M.n0-10)return null;
+  const add=(X,f)=>X?g.reduce((t,[x,y])=>t+(f(sum(X,x,y))||0),0):0;
+  if(!vol){const n=add(D,s=>s.n);return n?add(D,s=>s.p*s.n)/n:null}
+  if(k&&g.length===1&&!evenVol(id,...G[0],...g[0]))return null;
+  const kg=add(V,s=>s.kg);return kg>0&&add(Q,s=>s.n)<=add(M,s=>s.n)*.2&&add(A,s=>s.n)?kg:null};
+ const K=[1,2,3,4,5].map(at);return{z,segs:G,x:at(0),y:K[0],n:norm3(K)}}
+// 고를 수 있는 년산: 물량이 나오는 달에 거래가 있고 앞부분이 잘리지 않은 해
+function trendYears(id,v,vol){const D=daily(id,v,vol),sm=cropM(id,v),out=[];if(D.last==null)return out;const n0=daily(id,"",true).n0;
+ for(let y=cropY(D.last,sm);y>=cropY(D.n0,sm);y--){const G=seasonSegs(id,v,dn(`${y}-${p2(sm)}-01`),dn(`${y+1}-${p2(sm)}-01`)-1);if(G.length&&G[0][0]>=n0-10&&G.some(g=>sum(D,...g).kg>0))out.push(y)}
+ return out}
 
 /* ── 여러 화면 공통: 기간 하나 계산 ── */
 function bucketAt(D,s,u,cap,all=false){

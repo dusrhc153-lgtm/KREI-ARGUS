@@ -13,8 +13,8 @@
   };
   const TABS = [
     { id: "home", href: "index.html#home", label: "홈" },
-    { id: "price", href: "index.html#price", label: "시세" },
-    { id: "volume", href: "index.html#volume", label: "거래량" },
+    { id: "price", href: "index.html#price", label: "가격동향" },
+    { id: "volume", href: "index.html#volume", label: "반입량" },
     { id: "compare", href: "index.html#compare", label: "비교" },
     { id: "data", href: "index.html#data", label: "자료" },
     { id: "ai", href: "color.html", label: "AI 분석" },
@@ -34,6 +34,7 @@
     if (!onIndex) return page;
     const h = location.hash.slice(1);
     if (h.startsWith("fruit-")) return "price";
+    if (h.startsWith("volume-")) return "volume";
     if (h === "auction") return "data";
     if (h === "holiday" || h === "variety" || h === "years") return "compare";
     if (h === "admin") return "about";
