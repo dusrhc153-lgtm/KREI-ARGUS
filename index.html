@@ -142,7 +142,7 @@ summary::-webkit-details-marker{display:none}
 .heat .nm button[aria-pressed=true] small{color:inherit}
 .heat .nm button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cropsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.cropnote{margin-top:6px;word-break:keep-all}.cropnote:empty{display:none}
-#vcVar,.pickm{flex-wrap:wrap;overflow:visible}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+#vcVar,#yvVar,#hoVar,.vmore .chiprow,.pickm{flex-wrap:wrap;overflow:visible}.chiprow .more{background:none;color:var(--accent);padding:0 10px}.vmore{margin-top:6px;padding:12px;border-radius:14px;background:light-dark(#f5f7f9,#2b2e34)}.vmore[hidden]{display:none}.vmore input{box-sizing:border-box;width:100%;max-width:320px;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}.vmore .chiprow button{background:light-dark(#e9ecef,#3b3e45)}.vmore .chiprow{max-height:240px;overflow-y:auto}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
 .fcvars{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.fcvars label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.fcvars i{width:14px;height:3px;border-radius:2px;background:var(--c)}.fcvars select{min-height:40px;max-width:150px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}#fcName{margin:0}#yvCard>[data-k]{margin-top:14px}#yvCard .yvtop{margin-bottom:8px}#hoNext{word-break:keep-all}
 .carry{display:block;color:var(--mute);font-size:12px;font-weight:500;white-space:normal;word-break:keep-all;text-align:left}
 .mixsum td:first-child{white-space:nowrap;font-weight:600}.mixsum td i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}@media(max-width:600px){.mixsum th,.mixsum td{padding:10px 3px;font-size:13px}.mixsum td i{width:10px;margin-right:5px}}
@@ -376,7 +376,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="eyebrow">품목 고르기 · 2개 이상이면 겹쳐 봅니다</div>
   <div class="chiprow pickm" id="fcFruit" role="group" aria-label="그래프로 볼 품목"></div>
   <div data-k="one"><div class="yvtop"><img id="yvImg" alt=""><h2 id="yvName"></h2><a id="yvGo">시세 보기</a></div>
-   <div class="chiprow" id="yvVar" role="group" aria-label="품종"></div></div>
+   <div class="chiprow" id="yvVar" role="group" aria-label="품종"></div><div class="vmore" id="yvMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div></div>
   <div data-k="many" hidden><h2 id="fcName">품목별 흐름</h2><div class="fcvars" id="fcVars"></div></div>
   <details class="opt" id="yvOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
 <div class="cbar" data-cbar="on unit range" id="yvBar"></div>
@@ -424,8 +424,8 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card">
   <h2>품종별 비교</h2>
   <div class="pick" style="margin:10px 0 0;padding:0;border:0"><div class="chiprow" id="vcFruit" role="group" aria-label="품목"></div>
-   <div class="eyebrow">비교할 품종 (여러 개 고를 수 있습니다)</div>
-   <div class="chiprow" id="vcVar" role="group" aria-label="비교할 품종"></div>
+   <div class="eyebrow">품종 · 여러 개 고를 수 있습니다</div>
+   <div class="chiprow" id="vcVar" role="group" aria-label="비교할 품종"></div><div class="vmore" id="vcMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div>
   </div>
   <div class="cbar" data-cbar="on unit"></div>
   <details class="opt" id="vcOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
@@ -451,7 +451,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="seg dtab cmptab" role="group" aria-label="비교 종류"><button type="button" data-t="compare" aria-pressed="false">품목별</button><button type="button" data-t="variety" aria-pressed="false">품종별</button><button type="button" data-t="holiday" aria-pressed="true">명절</button></div>
  <div class="card">
   <div class="cmphd"><div><h2>명절 비교</h2><div class="eyebrow" id="hoNext"></div></div><div class="seg" role="group" aria-label="명절" id="hoName"><button type="button" data-n="설">설</button><button type="button" data-n="추석">추석</button></div></div>
-  <div class="pick" style="margin:10px 0 0;padding:0;border:0"><div class="chiprow" id="hoFruit" role="group" aria-label="품목"></div><div class="chiprow" id="hoVar" role="group" aria-label="품종"></div></div>
+  <div class="pick" style="margin:10px 0 0;padding:0;border:0"><div class="chiprow" id="hoFruit" role="group" aria-label="품목"></div><div class="chiprow" id="hoVar" role="group" aria-label="품종"></div><div class="vmore" id="hoMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div></div>
   <div class="cbar" data-cbar="on"></div>
   <details class="opt" id="hoOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
 <div class="g"><b>기간</b><div class="hoset" id="hoSpan">
@@ -1240,10 +1240,26 @@ function drawHoliday(){if(!hoS)return;
  drawOver({svg:"chH"+m,tip:"tipH"+m,lg:m===ms[0]?"lgH":null,x:[-B,A],gap:99,zero:m==="v",mark:nm+" 당일",title:hoD,val:x=>m==="p"?fmt(x)+"원":fmt(x,1)+"톤",
   ticks:pw=>{const every=Math.max(1,Math.ceil((A+B)/Math.max(2,Math.floor(pw/64))/7))*7,o=[];for(let k=-Math.floor(B/every)*every;k<=A;k+=every)o.push([k,k?`${k<0?"−":"+"}${Math.abs(k)}일`:nm]);return o},
   ...overSet(sel,y=>{const x=list.find(q=>q.y===y);return{pts:sc(m==="p"?x.pts:vp.get(y)||[]),sub:k=>md(ds(x.d+k)),none:k=>x.d+k>lastDay()?"아직":"장 없음"}},sc(m==="p"?norm:hoS.vn))})}}
+/* 품종 고르는 줄 (비교 메뉴의 세 화면이 함께 씀): 앞의 VTOP개(물량이 많은 순)와 고른 품종만 보이고, 나머지는 '더보기'에서 이름으로 찾음.
+   o: {id, vars, all('전체' 단추), sel(고른 품종들), chip(품종 → 단추), multi(여러 개 고르기)} */
+const VTOP=3,VP={};
+function varPick(p,o){
+ const S=VP[p]??={open:false,q:""},M=$(p+"More"),I=M.querySelector("input");if(S.o&&S.o.id!==o.id){S.open=false;S.q=""}S.o=o;
+ let show=o.vars.filter((v,i)=>i<VTOP||o.sel.includes(v)),rest=o.vars.filter(v=>!show.includes(v));
+ if(rest.length<2){show=o.vars;rest=[]}if(!rest.length)S.open=false;
+ $(p+"Var").innerHTML=o.all+show.map(o.chip).join("")+(rest.length?`<button type="button" class="more" data-more aria-expanded="${S.open}" aria-controls="${p}More">${S.open?"접기":`더보기 ${rest.length}`}</button>`:"");
+ M.hidden=!S.open;if(I.value!==S.q)I.value=S.q;if(!S.open)return;
+ const k=S.q.replace(/\s/g,"").toLowerCase(),hit=rest.filter(v=>(vn(v)+v).replace(/\s/g,"").toLowerCase().includes(k));
+ M.querySelector(".chiprow").innerHTML=hit.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="false">${esc(vn(v))}</button>`).join("")||'<span class="eyebrow">찾는 품종이 없습니다</span>'}
+for(const p of ["yv","vc","ho"]){const M=$(p+"More"),I=M.querySelector("input");
+ $(p+"Var").addEventListener("click",e=>{if(!e.target.closest("[data-more]"))return;e.stopPropagation();const S=VP[p];S.open=!S.open;S.q="";varPick(p,S.o);$(p+"Var").querySelector("[data-more]")?.focus({preventScroll:true})},true);
+ I.oninput=()=>{VP[p].q=I.value;varPick(p,VP[p].o)};
+ M.onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const S=VP[p];S.q="";if(!S.o.multi)S.open=false;$(p+"Var").onclick(e)}}
 /* 품종·단위·등급 고르는 줄 (명절 비교 ho*, 품목·연도 비교 yv*). 품목 줄은 명절 비교에만 있음 */
 function pickChips(p,id,v,vars,units,cu){
  if($(p+"Fruit"))$(p+"Fruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
- $(p+"Var").innerHTML=["",...vars].map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===v}">${k?`<img src="${VIMG(id,k)}" alt="">${esc(vn(k))}`:"전체"}</button>`).join("");
+ const vchip=k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===v}">${k?`<img src="${VIMG(id,k)}" alt="">${esc(vn(k))}`:"전체"}</button>`;
+ varPick(p,{id,vars,all:vchip(""),sel:[v],chip:vchip});
  $(p+"Unit").hidden=units.length<2||!st.cmp.p;$(p+"Unit").innerHTML=units.map(t=>`<button type="button" data-u="${esc(t.u)}" aria-pressed="${t.u===cu}">${esc(t.u)}</button>`).join("");
  $(p+"Grade").hidden=!GMODE()||!st.cmp.p;$(p+"Grade").innerHTML=GMODE()?meta.grades.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${esc(g)}</button>`).join(""):"";
 }
@@ -1416,7 +1432,7 @@ function drawFruits(){if(fcS)drawMix(fcS.M,"F",fcS.idx)}
  $("fcCsv").onclick=()=>{const {r,u,idx,M}=fcS,J=mixCsv(M,"원/kg",idx),at=Object.values(M)[0].at;download(`가락_품목비교_${r}년${sfxOf()}_${UW[u]}_${today()}.csv`,[["등급(가격)",slotCol(u),...J.head],...J.rows.map(([k,c])=>[M.p&&GMODE()?st.gsel:"",slotVal(u,at(k)),...c])])};
  onSize("v-compare",["chFp","chFv"],drawFruits);}
 st.vc={f:"apple",v:{},y:null,...st.vc};
-let vcS=null,vcAll=false;
+let vcS=null;
 function renderVar(){
  drawCbar();const C=st.vc,u=st.cmp.u;if(!IDS.includes(C.f))C.f=IDS[0];
  if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
@@ -1426,8 +1442,7 @@ function renderVar(){
  let vs=vars.filter(v=>sv?.includes(v));if(!vs.length&&!(all&&sv?.length))vs=vars.slice(0,3);
  const col=v=>{const k=vars.indexOf(v);return{c:YCOL[k%8],dash:k>7?["7 3","2 3","9 3 2 3"][(k>>3)-1]||"4 2":""}};
  $("vcFruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
- const show=vcAll?vars:vars.filter((v,i)=>i<8||vs.includes(v)); // 품종이 많으면 물량이 많은 8개와 고른 것만 먼저
- $("vcVar").innerHTML=(st.cmp.v?`<button type="button" data-v="" aria-pressed="${all}" style="--c:var(--ink)"><img src="${IMG(id)}" alt="">전체 <small>거래량</small></button>`:"")+show.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("")+(vars.length>8?`<button type="button" data-more aria-expanded="${vcAll}">${vcAll?"접기":`더 보기 ${vars.length-show.length}개`}</button>`:"");
+ varPick("vc",{id,vars,multi:true,sel:vs,all:st.cmp.v?`<button type="button" data-v="" aria-pressed="${all}" style="--c:var(--ink)"><img src="${IMG(id)}" alt="">전체 <small>거래량</small></button>`:"",chip:v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`});
  // 고른 품종이 모두 거래된 무게 단위만. 모두 같은 단위면 상자 가격, 섞이면 1kg 가격
  const us=vs.map(v=>unitTxt(id,v)),same=us.every(x=>x===us[0]),common=unitsOf(id).map(t=>t.u).filter(x=>vs.every(v=>unitsWith(id,v).some(t=>t.u===x)));
  const box=same&&vs.length?boxOf(id,vs[0]):1,ut=same&&vs.length?us[0]||box+"kg":"kg";
@@ -1452,7 +1467,7 @@ function drawVar(){if(vcS)drawMix(vcS.M,"C",false)}
 {const on=(i,f)=>{$(i).onclick=e=>{const b=e.target.closest("button");if(b&&f(b)!==false){save();renderVar()}}};
  const cur=()=>[...$("vcVar").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);
  $("vcFruit").onclick=e=>{const b=e.target.closest("button");if(b){st.vc.f=b.dataset.f;save();route()}};
- on("vcVar",b=>{if("more" in b.dataset){vcAll=!vcAll;return}const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}const n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(!st.cmp.v&&(st.vc.v[st.vc.f]??[""]).includes(""))n.unshift("");st.vc.v[st.vc.f]=n});
+ on("vcVar",b=>{const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}const n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(!st.cmp.v&&(st.vc.v[st.vc.f]??[""]).includes(""))n.unshift("");st.vc.v[st.vc.f]=n});
  on("vcUnit",b=>{for(const v of cur())setUnit(st.vc.f,v,b.dataset.u)});
  on("vcGrade",b=>{st.gsel=b.dataset.g});on("vcYear",b=>{st.vc.y=+b.dataset.y});
  $("vcCrop").onchange=e=>{st.crop=e.target.checked;save();renderVar()};
@@ -1695,7 +1710,7 @@ function hsWrap(el){
  new MutationObserver(()=>{up();const on=el.querySelector('[aria-pressed="true"]');if(on&&on!==el.firstElementChild){const x=on.offsetLeft-el.offsetLeft,vw=el.clientWidth;if(x<el.scrollLeft||x+on.offsetWidth>el.scrollLeft+vw)el.scrollLeft=Math.max(0,x-vw/3)}}).observe(el,{childList:true});
  up();
 }
-["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","hoFruit","hoVar","hoUnit","hoGrade","vcFruit","vcUnit","vcGrade","vcYear","yvVar","yvUnit","yvGrade","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
+["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","hoFruit","hoUnit","hoGrade","vcFruit","vcUnit","vcGrade","vcYear","yvUnit","yvGrade","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
 
 
 load();
