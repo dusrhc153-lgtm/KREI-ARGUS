@@ -7,6 +7,10 @@ const URL = SITE + "data/widget.json";
 const UP = new Color("#f04452"), DOWN = new Color("#3182f6"), SUB = Color.dynamic(new Color("#6b7684"), new Color("#9aa4b2"));
 const TEXT = Color.dynamic(new Color("#191f28"), new Color("#f2f4f6")), BG = Color.dynamic(Color.white(), new Color("#17171c"));
 
+// 품목 색: 하나 보기 바탕(위, 아래), 목록 줄 바탕(밝을 때, 어두울 때)
+const COLORS = { apple: ["#E0344A", "#A80F2C", "#FFE9EC", "#3A1D22"], pear: ["#AD7420", "#7A4C0C", "#FBF1DC", "#352B18"], grape: ["#8450CF", "#4E2896", "#F0E9FC", "#2A2140"], peach: ["#DB516D", "#A92A49", "#FFEBEE", "#3B2027"], mandarin: ["#D66A08", "#A44400", "#FFF0DC", "#3A2814"], sweetpers: ["#CB5510", "#923304", "#FFEADF", "#3A2318"] };
+const WHITE = Color.white(), SOFT = new Color("#ffffff", .9);
+
 const fam = config.widgetFamily || "medium";
 const lock = fam.startsWith("accessory");
 const data = await load();
@@ -64,90 +68,94 @@ function lockWidget(fam, items, data) {
     w.addText(a ? `${a.short} ${fmt(won(a))}원 전년${arrow(a.py)}` : "과수 시세 자료 없음");
     return w;
   }
+  const put = (st, t, size, bold, dim) => { const x = st.addText(t); x.font = bold ? Font.boldSystemFont(size) : Font.semiboldSystemFont(size); x.lineLimit = 1; x.minimumScaleFactor = .6; if (dim) x.textOpacity = .75; return x; };
   if (fam === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    for (const [t, f] of [[a ? a.short.slice(0, 3) : "과수", 10], [a ? (won(a) / 10000).toFixed(1) + "만" : "–", 14], [a ? arrow(a.py) : "", 9]]) {
-      const r = s.addStack(); r.addSpacer(); const x = r.addText(t); x.font = Font.semiboldSystemFont(f); x.minimumScaleFactor = .6; r.addSpacer();
-    }
+    for (const [t, f] of [[a ? fruit(a) : "과수", 12], [a ? (won(a) / 10000).toFixed(1) + "만" : "–", 18], [a ? arrow(a.py) : "", 12]]) { const r = s.addStack(); r.addSpacer(); put(r, t, f, true); r.addSpacer(); }
     return w;
   }
-  // accessoryRectangular: 세 줄
-  const head = w.addText(`${data.sample ? "예시" : "가락 " + day(data.updated)} · 원 · 전년비`);
-  head.font = Font.mediumSystemFont(10); head.textOpacity = .7;
+  // 네모 칸. 잠금화면은 한 가지 색이라 크기와 굵기로 구분. 하나면 값을 가장 크게, 여럿이면 세 줄
+  if (items.length === 1) {
+    const h = w.addStack(); h.centerAlignContent(); put(h, clean(a), 15, true); h.addSpacer(); put(h, data.sample ? "예시" : day(data.updated), 12, false, true);
+    const p = w.addStack(); p.bottomAlignContent(); put(p, fmt(won(a)), 30, true); p.addSpacer(3); put(p, unit(a), 12, false, true); p.addSpacer();
+    const r = w.addStack(); put(r, "전년" + arrow(a.py), 14, true); r.addSpacer(8); put(r, "평년" + arrow(a.pn), 14, true); r.addSpacer();
+    return w;
+  }
   for (const x of items.slice(0, 3)) {
     const r = w.addStack(); r.centerAlignContent();
-    const n = r.addText(x.short); n.font = Font.mediumSystemFont(13); n.lineLimit = 1; n.minimumScaleFactor = .7;
-    r.addSpacer(4);
-    const p = r.addText(fmt(won(x))); p.font = Font.boldSystemFont(13);
-    r.addSpacer(4);
-    const c = r.addText(arrow(x.py)); c.font = Font.systemFont(11);
+    put(r, x.v ? x.short : fruit(x), 15, false); r.addSpacer(); put(r, fmt(won(x)), 17, true); r.addSpacer(5);
+    const c = r.addStack(); c.size = new Size(44, 0); c.addSpacer(); put(c, arrow(x.py), 14, true);
   }
   return w;
 }
+function fruit(x) { return ({ apple: "사과", pear: "배", grape: "포도", peach: "복숭아", mandarin: "감귤", sweetpers: "단감" })[x.id] || x.short; }
 
 // 품목 하나: 이름, 큰 값, 전년·평년, 최근 12주 그래프
 function oneWidget(fam, x, data) {
-  const w = new ListWidget(); w.backgroundColor = BG; w.setPadding(14, 14, 12, 14);
-  const small = fam === "small", large = fam === "large" || fam === "extraLarge";
-  const h = w.addStack(); h.centerAlignContent(); h.spacing = 6;
-  if (pics[x.id]) h.addImage(pics[x.id]).imageSize = new Size(small ? 22 : 28, small ? 22 : 28);
-  const n = h.addText(x.short); n.font = Font.boldSystemFont(small ? 14 : 17); n.textColor = TEXT; n.lineLimit = 1; n.minimumScaleFactor = .6;
+  const w = new ListWidget(), small = fam === "small", large = fam === "large" || fam === "extraLarge";
+  w.backgroundImage = back(x, small ? 158 : 338, large ? 354 : 158, large ? 170 : 44);
+  w.setPadding(small ? 12 : 14, 0, 0, 0);
+  const row = () => { const r = w.addStack(); r.setPadding(0, 14, 0, small ? 10 : 14); r.centerAlignContent(); return r; };
+  const put = (st, t, size, bold, color) => { const q = st.addText(t); q.font = bold ? Font.boldSystemFont(size) : Font.mediumSystemFont(size); q.textColor = color; q.lineLimit = 1; q.minimumScaleFactor = .6; return q; };
+  const h = row(), l = h.addStack(); l.layoutVertically();
+  put(l, clean(x), small ? 15 : 19, true, WHITE); put(l, `${x.nt ? "거래 없음" : unit(x)} · ${data.sample ? "예시" : day(data.updated)}${data.stale ? " 저장본" : ""}`, small ? 10 : 13, false, SOFT);
   h.addSpacer();
-  if (!small) sub(h, asof(data), 11);
-  w.addSpacer(small ? 4 : 6);
-  const b = w.addStack(); b.bottomAlignContent();
-  const p = b.addText(fmt(won(x))); p.font = Font.boldSystemFont(small ? 26 : large ? 44 : 34); p.textColor = TEXT; p.lineLimit = 1; p.minimumScaleFactor = .6;
-  b.addSpacer(3); sub(b, unit(x), small ? 10 : 13);
-  if (!small) { b.addSpacer(); rates(b, x, 13); }
-  w.addSpacer(small ? 2 : 6);
-  if (small) { rates(w.addStack(), x, 11); w.addSpacer(4); }
-  if (x.w && x.w.filter(v => v > 0).length > 1) {
-    const s = small ? [128, 32] : large ? [300, 190] : [300, 44], im = w.addImage(spark(x.w, tone(x.py), ...s, true));
-    im.imageSize = new Size(...s); im.centerAlignImage();
-  }
+  const f = small ? 38 : large ? 72 : 50; if (pics[x.id]) h.addImage(pics[x.id]).imageSize = new Size(f, f);
+  const b = row(); put(b, fmt(won(x)), small ? 30 : large ? 52 : 38, true, WHITE); b.addSpacer();
+  if (small || large) w.addSpacer(3);
+  const r = small || large ? row() : b, c = r.addStack();
+  c.backgroundColor = WHITE; c.cornerRadius = 8; c.setPadding(2, 7, 2, 7); put(c, "전년 " + arrow(x.py), small ? 11 : 14, true, tone(x.py));
+  r.addSpacer(6); put(r, "평년 " + arrow(x.pn), small ? 11 : 14, true, WHITE); if (r !== b) r.addSpacer();
   w.addSpacer();
-  if (small) sub(w, asof(data), 9);
   return w;
+}
+// 품목 색 바탕에 최근 12주 그래프를 바닥까지 그린 그림. 휴대폰마다 위젯 크기가 달라 바탕으로 깔아야 꽉 참
+function back(x, W, H, h) {
+  const c = new DrawContext(), k = COLORS[x.id] || COLORS.apple, n = 48, at = (s, i) => parseInt(s.slice(i, i + 2), 16);
+  c.size = new Size(W, H); c.opaque = true; c.respectScreenScale = true;
+  for (let i = 0; i < n; i++) {
+    c.setFillColor(new Color("#" + [1, 3, 5].map(j => Math.round(at(k[0], j) + (at(k[1], j) - at(k[0], j)) * i / (n - 1)).toString(16).padStart(2, "0")).join("")));
+    c.fillRect(new Rect(0, H * i / n, W, H - H * i / n));
+  }
+  if (x.w && x.w.filter(v => v > 0).length > 1) c.drawImageInRect(spark(x.w, WHITE, W, h, true), new Rect(0, H - h, W, h));
+  return c.getImage();
 }
 // 여러 품목: 한 줄에 하나씩
 function homeWidget(fam, items, data) {
-  const w = new ListWidget(); w.backgroundColor = BG; w.setPadding(12, 14, 12, 14);
+  const w = new ListWidget(); w.backgroundColor = BG; w.setPadding(12, 12, 10, 12);
   const large = fam === "large" || fam === "extraLarge", list = items.slice(0, 6);
   const h = w.addStack(); h.centerAlignContent();
   const t = h.addText("KREI ARGUS"); t.font = Font.boldSystemFont(13); t.textColor = TEXT;
-  h.addSpacer(); sub(h, asof(data), 10);
+  h.addSpacer(); sub(h, asof(data) + " · 전년비", 10);
   w.addSpacer(large ? 8 : 5);
-  if (large) { for (const x of list) { w.addSpacer(); line(w, x); } w.addSpacer(); return w; }
-  const g = w.addStack(); g.spacing = 16;
-  for (const c of [0, 1]) { const col = g.addStack(); col.layoutVertically(); col.spacing = 5; for (const x of list.filter((_, i) => i % 2 === c)) cell(col, x); }
-  w.addSpacer(); sub(w, "이번 주 평균 원 · 전년비", 9);
-  return w;
+  if (large) { for (const x of list) { line(w, x); w.addSpacer(5); } return w; }
+  const g = w.addStack(); g.spacing = 6;
+  for (const c of [0, 1]) { const col = g.addStack(); col.layoutVertically(); col.spacing = 4; for (const x of list.filter((_, i) => i % 2 === c)) cell(col, x); }
+  w.addSpacer();   return w;
 }
 function line(w, x) {
-  const r = w.addStack(); r.centerAlignContent(); r.spacing = 8; r.url = link(x);
-  if (pics[x.id]) r.addImage(pics[x.id]).imageSize = new Size(28, 28);
-  const a = r.addStack(); a.layoutVertically(); a.size = new Size(92, 0);
-  const n = a.addText(x.short); n.font = Font.semiboldSystemFont(14); n.textColor = TEXT; n.lineLimit = 1; n.minimumScaleFactor = .6;
-  sub(a, unit(x), 10);
+  const r = w.addStack(); r.centerAlignContent(); r.spacing = 8; r.url = link(x); tint(r, x, 14, 5);
+  if (pics[x.id]) r.addImage(pics[x.id]).imageSize = new Size(36, 36);
+  const a = r.addStack(); a.layoutVertically(); a.size = new Size(86, 0);
+  const n = a.addText(clean(x)); n.font = Font.semiboldSystemFont(14); n.textColor = TEXT; n.lineLimit = 1; n.minimumScaleFactor = .6;
+  sub(a, x.nt ? "거래 없음" : unit(x), 10);
   r.addSpacer();
   if (x.w && x.w.filter(v => v > 0).length > 1) r.addImage(spark(x.w, tone(x.py), 64, 26)).imageSize = new Size(64, 26);
-  const b = r.addStack(); b.layoutVertically(); b.size = new Size(84, 0);
+  const b = r.addStack(); b.layoutVertically(); b.size = new Size(72, 0);
   const p = b.addStack(); p.addSpacer(); const pt = p.addText(fmt(won(x))); pt.font = Font.boldSystemFont(17); pt.textColor = TEXT;
-  const y = b.addStack(); y.addSpacer(); const yt = y.addText("전년 " + arrow(x.py)); yt.font = Font.semiboldSystemFont(11); yt.textColor = tone(x.py);
+  const y = b.addStack(); y.addSpacer(); const c = y.addStack(); c.backgroundColor = x.py ? tone(x.py) : new Color("#6b7684"); c.cornerRadius = 7; c.setPadding(1, 6, 1, 6); const yt = c.addText(arrow(x.py)); yt.font = Font.boldSystemFont(12); yt.textColor = WHITE;
 }
 function cell(col, x) {
-  const r = col.addStack(); r.centerAlignContent(); r.spacing = 4; r.url = link(x);
-  if (pics[x.id]) r.addImage(pics[x.id]).imageSize = new Size(18, 18);
+  const r = col.addStack(); r.centerAlignContent(); r.spacing = 5; r.url = link(x); tint(r, x, 9, 2);
+  if (pics[x.id]) r.addImage(pics[x.id]).imageSize = new Size(26, 26);
   const l = r.addStack(); l.layoutVertically();
-  const a = l.addStack(), n = a.addText(x.short); n.font = Font.mediumSystemFont(11); n.textColor = SUB; n.lineLimit = 1; n.minimumScaleFactor = .6;
+  const a = l.addStack(), n = a.addText(clean(x)); n.font = Font.mediumSystemFont(11); n.textColor = SUB; n.lineLimit = 1; n.minimumScaleFactor = .6;
   const b = l.addStack(); b.centerAlignContent(); const p = b.addText(fmt(won(x))); p.font = Font.boldSystemFont(15); p.textColor = TEXT; p.lineLimit = 1; p.minimumScaleFactor = .7;
-  b.addSpacer(); const y = b.addText(arrow(x.py)); y.font = Font.semiboldSystemFont(11); y.textColor = tone(x.py); y.lineLimit = 1;
+  b.addSpacer(); const y = b.addText(x.nt ? "거래 없음" : arrow(x.py)); y.font = Font.semiboldSystemFont(11); y.textColor = tone(x.py); y.lineLimit = 1;
 }
-function rates(s, x, f) {
-  s.spacing = 6;
-  for (const [t, v] of [["전년 ", x.py], ["평년 ", x.pn]]) { const q = s.addText(t + arrow(v)); q.font = Font.semiboldSystemFont(f); q.textColor = tone(v); q.lineLimit = 1; q.minimumScaleFactor = .7; }
-}
+function clean(x) { return x.short.replace("·거래 없음", ""); }
+function tint(r, x, radius, pad) { const k = COLORS[x.id]; if (k) r.backgroundColor = Color.dynamic(new Color(k[2]), new Color(k[3])); r.cornerRadius = radius; r.setPadding(pad, 7, pad, 8); }
 function sub(s, t, f) { const q = s.addText(t); q.font = Font.systemFont(f); q.textColor = SUB; q.lineLimit = 1; return q; }
 function asof(d) { return d.sample ? "예시 숫자" : `${day(d.updated)}까지${d.stale ? " · 저장본" : ""}`; }
 function spark(v, color, W = 64, H = 26, area = false) {
@@ -155,12 +163,14 @@ function spark(v, color, W = 64, H = 26, area = false) {
   ctx.size = new Size(W, H); ctx.opaque = false; ctx.respectScreenScale = true;
   if (v.length < 2) return ctx.getImage();
   const lo = Math.min(...v), hi = Math.max(...v);
-  const pts = v.map((y, i) => new Point(i * (W - 8) / (v.length - 1) + 4, H - 5 - (hi > lo ? (y - lo) / (hi - lo) : .5) * (H - 10)));
-  if (area) { const f = new Path(); f.move(new Point(pts[0].x, H)); for (const p of pts) f.addLine(p); f.addLine(new Point(pts.at(-1).x, H)); f.closeSubpath();
-    ctx.addPath(f); ctx.setFillColor(new Color("#" + color.hex.replace("#", "").slice(0, 6), .14)); ctx.fillPath(); }
-  const path = new Path(); pts.forEach((p, i) => i ? path.addLine(p) : path.move(p));
-  ctx.addPath(path); ctx.setStrokeColor(color); ctx.setLineWidth(area ? 3 : 2); ctx.strokePath();
-  if (area) { const e = pts.at(-1); ctx.setFillColor(color); ctx.fillEllipse(new Rect(e.x - 4, e.y - 4, 8, 8)); }
+  // area: 왼쪽 끝부터 바닥까지 채우고 끝점을 표시
+  const l = area ? 0 : 4, e = area ? 16 : 4, pts = v.map((y, i) => new Point(i * (W - l - e) / (v.length - 1) + l, H - 5 - (hi > lo ? (y - lo) / (hi - lo) : .5) * (H - 12)));
+  const curve = (p) => pts.forEach((q, i) => { const o = pts[i - 1], m = o && (o.x + q.x) / 2; if (o) p.addCurve(q, new Point(m, o.y), new Point(m, q.y)); });
+  if (area) { const f = new Path(); f.move(new Point(pts[0].x, H)); f.addLine(pts[0]); curve(f); f.addLine(new Point(pts.at(-1).x, H)); f.closeSubpath();
+    ctx.addPath(f); ctx.setFillColor(new Color("#ffffff", .2)); ctx.fillPath(); }
+  const path = new Path(); path.move(pts[0]); curve(path);
+  ctx.addPath(path); ctx.setStrokeColor(color); ctx.setLineWidth(area ? 3 : 2.2); ctx.strokePath();
+  if (area) { const z = pts.at(-1); ctx.setFillColor(new Color("#ffffff", .35)); ctx.fillEllipse(new Rect(z.x - 7, z.y - 7, 14, 14)); ctx.setFillColor(color); ctx.fillEllipse(new Rect(z.x - 4, z.y - 4, 8, 8)); }
   return ctx.getImage();
 }
 function SAMPLE() {

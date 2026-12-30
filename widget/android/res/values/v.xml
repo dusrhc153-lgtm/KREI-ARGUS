@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="card">#FFFFFFFF</color><color name="ink">#FF191F28</color><color name="mute">#FF626C79</color><color name="soft">#FFF2F4F6</color>
+  <color name="link">#FF2A6FD6</color>
+  <color name="t_apple">#FFFFE9EC</color><color name="t_pear">#FFFBF1DC</color><color name="t_grape">#FFF0E9FC</color><color name="t_peach">#FFFFEBEE</color><color name="t_mandarin">#FFFFF0DC</color><color name="t_sweetpers">#FFFFEADF</color>
   <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar"><item name="android:windowBackground">@color/soft</item><item name="android:statusBarColor">@color/soft</item><item name="android:windowLightStatusBar">true</item></style>
 </resources>

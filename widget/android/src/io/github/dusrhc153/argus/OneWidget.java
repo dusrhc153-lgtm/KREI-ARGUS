@@ -16,7 +16,7 @@ public class OneWidget extends AppWidgetProvider {
     if (next != null) for (int id : ids) if (!p.contains("k" + id)) { p.edit().putString("k" + id, next).remove("next").commit(); break; }
     draw(c, m, ids, Data.saved(c));
     final BroadcastReceiver.PendingResult r = goAsync();
-    new Thread() { @Override public void run() { try { draw(c, m, ids, Data.load(c)); } finally { if (r != null) r.finish(); } } }.start();
+    new Thread() { @Override public void run() { try { JSONObject d = Data.load(c); draw(c, m, ids, d); Lock.show(c, d); } finally { if (r != null) r.finish(); } } }.start();
   }
 
   @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { draw(c, m, new int[] {id}, Data.saved(c)); }

@@ -228,7 +228,7 @@ summary::-webkit-details-marker{display:none}
 .lpclock{font-size:52px;font-weight:300;letter-spacing:-1px;line-height:1;margin-bottom:16px}
 .lpnote{text-align:left;background:rgb(255 255 255/.16);backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.5}
 .lpnote .lph{display:flex;gap:6px;align-items:center;font-size:12px;opacity:.85;margin-bottom:2px}.lpnote .lph img{width:16px;height:16px;border-radius:4px}.lpnote .lph span{margin-left:auto}
-.lpnote #lpBody{white-space:pre-line;opacity:.92}
+.lpnote>b{font-size:14px}.lpnote #lpBody{white-space:pre-line;font-size:15px;font-weight:600;line-height:1.55;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .lkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .lkrow>span{display:flex;flex-direction:column}.lkrow img{width:28px;height:28px;margin-right:8px}
 .lkfr{border-top:1px solid var(--line);padding:8px 0}.lkfr .lkrow{border:0;padding:4px 0}.lkfr .vchips{display:flex;flex-wrap:wrap;gap:6px;padding-left:36px}
@@ -300,7 +300,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 .ipk .chiprow{flex-wrap:wrap;overflow:visible}
 .ipk .chiprow button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .tile small.stale{display:block;color:var(--up);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
-.wgprev{display:flex;gap:12px;margin:4px 0 14px;padding:14px;border-radius:18px;background:var(--soft)}.wgprev img{height:180px;width:auto}
+.wgprev{display:flex;gap:12px;margin:4px 0 14px;padding:14px;border-radius:18px;background:var(--soft)}.wgprev img{height:180px;width:auto}.wgprev.lk{margin-top:-4px}.wgprev.lk img{height:auto;width:100%;max-width:340px}
 .dla{display:inline-flex;align-items:center;text-decoration:none}
 /* ── 휴대폰 화면 (640px까지). PC 화면에는 영향 없음 ── */
 #trOpt>summary{display:none}
@@ -555,9 +555,12 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="dhead"><span><h2>위젯</h2></span></div>
  <div class="card" data-os="android"><h3 class="h3">갤럭시</h3>
   <div class="wgprev"><img src="assets/widget/one.png" alt="품목 하나 위젯 예: 사과 부사 가격, 전년비, 그래프"><img src="assets/widget/all.png" alt="6개 품목 위젯 예"></div>
-  <ol class="steps"><li><b>위젯 앱 받기</b> → 받은 파일 열기 → 설치</li><li>앱 열기 → 품목 선택 → <b>추가</b></li><li>품목마다 반복 · 위젯을 길게 눌러 크기 조절</li></ol>
+  <div class="wgprev lk"><img src="assets/widget/lock.png" alt="잠금화면 시세 예: 6개 품목 가격과 전년비"></div>
+  <ol class="steps"><li><b>위젯 앱 받기</b> → 받은 파일 열기 → 설치</li><li>앱 열기 → 품목 선택 → <b>추가</b></li><li>품목마다 반복 · 위젯을 길게 눌러 크기 조절</li><li>잠금화면: 앱에서 <b>잠금화면에 시세 보기</b> 켜기</li></ol>
+  <p class="eyebrow" style="margin:8px 0 0">이전 앱은 지우지 말고 새로 받아 설치</p>
   <div class="btns" style="margin:10px 0 0"><a class="btn primary dla" href="downloads/widget/KREI-ARGUS-widget.apk" download>위젯 앱 받기</a></div>
   <details class="howto"><summary>설치가 막힐 때</summary><p class="eyebrow">스토어 앱이 아니라 막힐 수 있음<br>설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단 끄기 → 설치 → 다시 켜기</p></details>
+  <details class="howto"><summary>잠금화면에 안 보일 때</summary><p class="eyebrow">설정 → 알림 → 잠금화면 알림 → 카드로 보기 · 내용 표시</p></details>
  </div>
  <div class="card" data-os="ios"><h3 class="h3">아이폰</h3>
   <ol class="steps"><li>무료 앱 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a> 설치</li>
@@ -566,7 +569,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <li>위젯 길게 누르기 → 위젯 편집 → Script <b>과수 시세</b>, Parameter에 품목 이름</li></ol>
   <div class="btns" style="margin:10px 0"><button class="btn primary" type="button" id="wgScript">스크립트 복사</button></div>
   <div class="flabel">Parameter 복사</div><div class="chiprow" id="wgPick" style="flex-wrap:wrap"></div>
-  <p class="eyebrow" style="margin:8px 0 0">비우면 6개 품목 · 잠금화면은 시계 아래 칸에서 추가</p>
+  <p class="eyebrow" style="margin:8px 0 0">비우면 6개 품목 (잠금화면은 3개)<br>잠금화면: 길게 누르기 → 사용자화 → 시계 아래 칸 → Scriptable<br>스크립트를 새로 복사해 붙여 넣으면 새 모양</p>
  </div>
  <div class="dhead"><span><h2>잠금화면 알림</h2></span></div>
  <div class="card">
@@ -1623,14 +1626,16 @@ $("dCopy").onclick=async()=>{if(!await dAll())return;const [h,r]=dRows();try{awa
 
 /* ── 설정 화면 ── */
 /* ── 잠금화면 (알림·위젯 공통 설정) ── */
-st.lock??={on:false,items:null,times:[7],fields:{py:true,pn:true,vol:false}};
-const LK=st.lock;
+st.lock??={on:false,items:null,times:[7],fields:{py:true,pn:false,vol:false}};
+const LK=st.lock;if(!LK.n){LK.n=2;if(!LK.on)LK.fields.pn=false} // 한 줄에 들어가게 평년은 고를 때만
 if(!LK.items)LK.items=st.fav?.length?st.fav.slice(0,6):FRUITS.map(f=>keyOf(f[0],""));
 const lkVar=(id,v)=>v||mainVar(id); // 품목만 켠 것은 홈처럼 대표 품종 (widget.json과 같게)
 const nameOfKey=k=>{const [id,v]=parseKey(k),f=fruitOf(id);return f?f[1]+(v?" "+vn(v):""):""};
 const lkNames=()=>LK.items.map(nameOfKey).filter(Boolean);
-function lkLine(k){const [id,v]=parseKey(k),b=homeRec(id,lkVar(id,v)),nm=nameOfKey(keyOf(id,lkVar(id,v)));if(!b)return nm+" 자료 없음";if(b.nt)return`${nm} 거래 없음 · 마지막 값 ${fmt(b.p)}원`;
- const parts=[`${nm} ${fmt(b.p)}원`];if(LK.fields.py)parts.push("전년 "+pctTxt(pct(b.p,b.py)));if(LK.fields.pn)parts.push("평년 "+pctTxt(pct(b.p,b.pn)));if(LK.fields.vol&&b.v)parts.push(`${fmt(b.v/1000,0)}톤`);return parts.join(" · ")}
+const pctS=p=>p==null?"–":`${p>0?"▲":p<0?"▼":""}${fmt(Math.abs(p),Math.abs(p)<10?1:0)}%`;
+// 한 품목 한 줄. collect/push/send.py의 line과 같은 모양
+function lkLine(k){const [id,v]=parseKey(k),b=homeRec(id,lkVar(id,v)),nm=nameOfKey(keyOf(id,lkVar(id,v))).replace(/\(.*\)/,"");if(!b)return nm+" 자료 없음";const box=b.box||boxOf(id,lkVar(id,v)),won=`${fmt(b.p*box)}원/${b.u||box+"kg"}`;if(b.nt)return`${nm} ${won} 거래 없음`;
+ const parts=[`${nm} ${won}${LK.fields.py?" "+pctS(pct(b.p,b.py)):""}`];if(LK.fields.pn)parts.push("평년 "+pctS(pct(b.p,b.pn)));if(LK.fields.vol&&b.v)parts.push(`${fmt(b.v/1000,0)}톤`);return parts.join(" · ")}
 function renderLock(){
  $("lkOn").checked=!!LK.on&&!!localStorage.getItem("fd-push");
  $("lkOnSub").textContent=$("lkOn").checked?`켜짐 · ${LK.times.length?LK.times.map(t=>t+"시").join(", "):"보낼 시간 없음"}`:"꺼져 있음";
@@ -1638,7 +1643,7 @@ function renderLock(){
  document.querySelectorAll("#v-lock [data-field]").forEach(i=>{i.checked=!!LK.fields[i.dataset.field]});
  const last=homeRec(FRUITS[0][0],mainVar(FRUITS[0][0]));
  $("lpClock").textContent=(LK.times[0]||7)+":00";
- $("lpTitle").textContent=`가락시장 ${last?`${+ds(Math.min(last.e,lastDay())).slice(5,7)}.${+ds(Math.min(last.e,lastDay())).slice(8)}`:""} · ${isPast()?"마지막":"이번"} 주 평균(원/kg)${sample?" · 예시":""}`;
+ $("lpTitle").textContent=`가락시장 ${last?`${+ds(Math.min(last.e,lastDay())).slice(5,7)}.${+ds(Math.min(last.e,lastDay())).slice(8)}`:""} · ${isPast()?"마지막":"이번"} 주 평균${LK.fields.py?" · 전년비":""}${sample?" · 예시":""}`;
  $("lpBody").textContent=LK.items.length?LK.items.slice(0,6).map(lkLine).join("\n"):"선택 품목 없음";
  $("lkFill").innerHTML=[["fav","★ 즐겨찾기"],...st.groups.map((g,i)=>["g"+i,g.name]),["all","6개 품목"],["none","전체 해제"]].map(([k,t])=>`<button type="button" data-fill="${k}">${esc(t)}</button>`).join("");
  $("lkItems").innerHTML=FRUITS.map(([id,name])=>{const k=keyOf(id,""),i=LK.items.indexOf(k);
