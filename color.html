@@ -73,7 +73,7 @@ button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accen
   <section class="card" id="cmMapCard"><div class="maphead"><h2 id="cmWhere">전국</h2><button class="btn" id="cmBack" type="button" hidden>전국</button></div>
    <div id="cmMap"><svg viewBox="0 0 524 631" role="img" aria-label="전국 착색률 지도. 같은 값이 시·도별 목록에 있습니다"><g id="gRegion"></g><g id="gName"></g><g id="gPlace"></g></svg><div id="cmTip" hidden></div></div>
    <div class="legend" id="cmLegend"></div>
-   <p class="foot">자료: <b>사과생육 실측조사 사업</b><br>종경·횡경·과중: 직접 실측 · 착색률: 사진 분석 · 삼각형: 전체 평균 대비 비율<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0, 고침), 통계청 행정구역 경계(2013)</p></section>
+   <p class="foot">자료: <b>사과생육 실측조사 사업</b><br>종경·횡경·과중: 직접 실측 · 착색률: 사진 분석 · 삼각형: 조사 필지 평균을 100%, 중심을 0%로 둔 비율<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0, 고침), 통계청 행정구역 경계(2013)</p></section>
   <section class="card" id="cmSel" aria-label="고른 지역의 착색률과 크기·무게"><div class="selpick"><select class="sel" id="szRegion" aria-label="시·도"></select><select class="sel" id="szCity" aria-label="시·군·구" hidden></select><button class="btn" id="lkBtn" type="button" title="시·군·구 (관리자)" hidden>UNLOCK</button><button class="btn primary pc-only" id="upBtn" type="button" hidden>올리기</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv" multiple hidden></div>
    <form id="lkForm" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="lkPw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" required><button class="btn primary" type="submit">UNLOCK</button></form><form id="upForm" class="pc-only" hidden><input id="upToken" type="password" autocomplete="off" aria-label="GitHub 토큰" placeholder="GitHub 토큰 (github_pat_…)" required><button class="btn primary" type="submit">연결</button><label class="chk"><input type="checkbox" id="upKeep"> 토큰 기억 (개인 기기만)</label></form><p class="eyebrow" id="upMsg" role="status"></p><p class="eyebrow" id="lkMsg" role="status"></p><div id="cmSelBody" aria-live="polite"></div></section>
   <section class="card" id="cmTop"></section>
@@ -160,21 +160,22 @@ function sizeBody(){
  const foot=[...note,...few,!yoy?`${S.FIRST}년부터 조사 · 전년 비교 없음`:!prev?`${level==="city"?city+" ":level==="region"?rn+" ":""}${year-1}년 자료 없음 · 전년 비교 불가`:""].filter(Boolean);
  const miss=level==="region"&&city,go=miss?sized(zoom):[];
  return`${miss?`<div class="szno"><b>${esc(city)} 실측 자료 없음</b>아래 값: ${rn} 평균${go.length?`<div class="szgo">${go.map(p=>`<button type="button" data-r="${zoom}" data-c="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`:""}</div>`:`<p class="eyebrow szsrc">${esc(src)}</p>`}${F.every(f=>now[f.k]!=null)?triangle(now,prev&&F.every(f=>prev[f.k]!=null)?prev:null,base,!all):""}
- <div class="scroll"><table><thead><tr><th>항목</th><th>${year}년</th>${yoy?`<th>${year-1}년</th><th>전년비</th>`:""}${all?"":"<th>전체 평균</th>"}</tr></thead><tbody>${F.map(f=>`<tr><td>${f.name}(${f.unit})</td>${cells(`<b>${val(f,now)}</b>`,val(f,prev),gap(f),val(f,base))}</tr>`).join("")}<tr><td>필지(곳)</td>${cells(now.sites,prev?prev.sites:"–","",base.sites)}</tr></tbody></table></div>
+ <div class="scroll"><table><thead><tr><th>항목</th><th>${year}년</th>${yoy?`<th>${year-1}년</th><th>전년비</th>`:""}${all?"":"<th>조사 필지 평균</th>"}</tr></thead><tbody>${F.map(f=>`<tr><td>${f.name}(${f.unit})</td>${cells(`<b>${val(f,now)}</b>`,val(f,prev),gap(f),val(f,base))}</tr>`).join("")}<tr><td>필지(곳)</td>${cells(now.sites,prev?prev.sites:"–","",base.sites)}</tr></tbody></table></div>
  ${foot.map((t,i)=>`<p class="eyebrow"${i?"":' style="margin-top:8px"'}>${esc(t)}</p>`).join("")}`}
-/* 세 꼭짓점 그림. 단위가 달라 꼭짓점마다 그해 조사한 필지 전체 평균을 100%로 놓고 그립니다 */
+/* 세 꼭짓점 그림. 단위가 달라 꼭짓점마다 그해 조사한 필지 전체 평균을 100%로 놓고 그립니다.
+   중심은 0%입니다. 중심을 60%처럼 올려 잡으면 몇 % 차이도 몇 배로 벌어져 보이므로 바꾸지 마세요 */
 function triangle(now,prev,base,ring){
  const F=S.FIELDS,rel=o=>F.map(f=>o[f.k]/base[f.k]*100),all=[...rel(now),...(prev?rel(prev):[])];
- const lo=Math.min(60,Math.floor((Math.min(...all)-10)/10)*10),hi=Math.max(120,Math.ceil(Math.max(...all)/10)*10),RAD=122,cx=200,cy=162;
- const at=(i,p)=>{const a=(-90+120*i)*Math.PI/180,r=RAD*(p-lo)/(hi-lo);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=v=>v.map((p,i)=>at(i,p).map(n=>n.toFixed(1)).join()).join(" ");
- const dots=(o,y,c,r)=>rel(o).map((p,i)=>{const[x,Y]=at(i,p);return`<circle class="${c}" cx="${x.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r}"><title>${y}년 ${F[i].name} ${o[F[i].k].toFixed(F[i].digits)}${F[i].unit} (전체 평균의 ${p.toFixed(0)}%)</title></circle>`}).join("");
+ const hi=Math.max(120,Math.ceil(Math.max(...all)/10)*10),RAD=122,cx=200,cy=162;
+ const at=(i,p)=>{const a=(-90+120*i)*Math.PI/180,r=RAD*p/hi;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=v=>v.map((p,i)=>at(i,p).map(n=>n.toFixed(1)).join()).join(" ");
+ const dots=(o,y,c,r)=>rel(o).map((p,i)=>{const[x,Y]=at(i,p);return`<circle class="${c}" cx="${x.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r}"><title>${y}년 ${F[i].name} ${o[F[i].k].toFixed(F[i].digits)}${F[i].unit} (조사 필지 평균의 ${p.toFixed(0)}%)</title></circle>`}).join("");
  const pos=[[200,14,"middle"],[312,246,"middle"],[88,246,"middle"]];
  return`<svg class="tri" viewBox="0 0 400 272" role="img" aria-label="종경, 횡경, 과중 비교 그림. 같은 값이 아래 표에 있습니다">
  <polygon class="grid" points="${poly([hi,hi,hi])}"/>${[0,1,2].map(i=>{const[x,y]=at(i,hi);return`<line class="grid" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`}).join("")}
  ${ring?`<polygon class="base" points="${poly([100,100,100])}"/>`:""}
  <polygon class="now" points="${poly(rel(now))}"/>${prev?`<polygon class="prev" points="${poly(rel(prev))}"/>`:""}${prev?dots(prev,year-1,"dp",5):""}${dots(now,year,"dn",5)}
  ${F.map((f,i)=>`<text x="${pos[i][0]}" y="${pos[i][1]}" text-anchor="${pos[i][2]}">${f.name} <tspan class="v">${now[f.k].toFixed(f.digits)}${f.unit}</tspan></text>`).join("")}</svg>
- <div class="key"><span><i></i>${year}년</span>${prev?`<span><i class="kp"></i>${year-1}년</span>`:""}${ring?`<span><i class="kb"></i>${year}년 전체 평균</span>`:""}</div>`}
+ <div class="key"><span><i></i>${year}년</span>${prev?`<span><i class="kp"></i>${year-1}년</span>`:""}${ring?`<span><i class="kb"></i>${year}년 조사 필지 ${base.sites}곳 평균</span>`:""}</div>`}
 $("szRegion").onchange=e=>show(e.target.value||null);
 $("szCity").onchange=e=>pickCity(e.target.value);
 $("szV").onchange=e=>{variety=e.target.value;pickSet()};
