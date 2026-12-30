@@ -110,15 +110,23 @@ summary::-webkit-details-marker{display:none}
 .card .mh{font-size:16px;font-weight:700;margin:12px 0 6px}section[data-ms]:not([hidden])~section[data-ms]{margin-top:26px}.card .mh small{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}
 .same{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}.same .chiprow{flex-wrap:wrap;overflow:visible}.same .eyebrow{word-break:keep-all}.same .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
 .lgtop{margin:16px 0 0}
-.cbar{display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#f5f7f9,#2b2e34)}
-.cbar .g{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}.cbar .g>b{font-size:13px;font-weight:600;color:var(--mute)}
-.cbar .cropsw{gap:8px}.cbar .seg{background:light-dark(#e5e8eb,#3b3e45)}
+.cmphd{display:flex;align-items:center;justify-content:space-between;gap:8px 12px}.cmphd h2{margin:0;word-break:keep-all}.cmphd .cbar{margin:0}.cmphd .seg{flex:none}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cbar .g{min-width:0}.cbar .g>b{display:none}
+.opt{margin:10px 0 0;border-radius:14px;background:light-dark(#f5f7f9,#2b2e34)}
+.opt summary{justify-content:flex-start;gap:10px;padding:8px 14px;font-size:14px;font-weight:600;border-radius:14px}.opt summary b{flex:none;color:var(--mute);font-weight:600}.opt summary .now{flex:1;min-width:0;line-height:1.45;word-break:keep-all}.opt .now i{font-style:normal}.opt summary em{flex:none;font-style:normal;color:var(--accent)}.opt summary::after{flex:none;width:8px;height:8px;margin:0 2px 0 0}.opt[open] summary em{display:none}
+.opt summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt .in{padding:2px 14px 12px}.opt .cbar{display:block;margin:0}
+.opt .g{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.opt .g>b{display:block;font-size:13px;font-weight:600;color:var(--mute);line-height:40px}
+.opt .g[hidden],.opt .g:has(.chiprow[hidden]){display:none}.opt .rg .dts{grid-column:2}
+/* 조건 안의 선택은 모두 같은 모양의 단추로 */
+.opt .seg,.opt .chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;background:none;border-radius:0;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}.opt .hsb{display:none!important}
+.opt .seg button,.opt .chiprow button,.opt .btn.sm{min-height:40px;padding:0 13px;border-radius:999px;background:light-dark(#e9ecef,#3b3e45);color:var(--ink2);font-size:14px;font-weight:600;box-shadow:none}
+.opt .seg button[aria-pressed=true],.opt .chiprow button[aria-pressed=true],.opt .btn.sm[aria-pressed=true]{background:var(--accent);color:#fff}
+.hostep label,.opt .now span{white-space:nowrap}.opt .hoset{margin:0;gap:8px 20px}.opt .hostep button,.opt .hostep input{background:light-dark(#e9ecef,#3b3e45)}.opt .same{margin:0}.opt .cropsw{min-height:40px}
 .cbar .dts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:600}.cbar .dts[hidden]{display:none}
 .cbar input[type=date]{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;min-width:0}
-@media(max-width:600px){.cbar{gap:12px;padding:12px}.cbar .g{flex-basis:100%}.cbar .g>b{flex:0 0 32px}.cbar .g.rg>b{flex-basis:100%}.cbar .rg .seg{width:100%}.cbar .rg .seg button{flex:1;justify-content:center;padding:0 4px;white-space:nowrap}.cbar .dts{width:100%;flex-wrap:nowrap}.cbar .dts input{flex:1;padding:0 6px;font-size:16px}.cbar .dts em{display:none}}
-@media(max-width:380px){.cbar .rg .seg{padding:3px}.cbar .rg .seg button{padding:0 2px;font-size:13px;letter-spacing:-.04em}}
-@media(max-width:340px){.cbar .rg .seg{flex-wrap:wrap}.cbar .rg .seg button{flex:1 1 45%}}
 .cbar .dts em{font-style:normal;font-weight:500;color:var(--mute)}
+@media(max-width:600px){.cbar .seg button{padding:0 7px;font-size:13px}.opt .rg .dts{grid-column:1/-1}.opt summary{padding:8px 12px}.opt .in{padding:2px 12px 12px}.opt .g .seg button,.opt .g .chiprow button,.opt .g .btn.sm{padding:0 11px}.cbar .dts{flex-wrap:nowrap}.cbar .dts input{flex:1;padding:0 6px;font-size:16px}.cbar .dts em{display:none}}
 .cstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 24px;margin-top:8px}.cstats .big{margin-top:2px;font-size:clamp(30px,7vw,38px)}.cstats .eyebrow{word-break:keep-all}
 .heat th,.heat td{border:0;padding:0;text-align:center}
 .heat th{font-weight:500;color:var(--mute);padding:0 2px 4px}
@@ -133,11 +141,9 @@ summary::-webkit-details-marker{display:none}
 .heat .nm button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
 .heat .nm button[aria-pressed=true] small{color:inherit}
 .heat .nm button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.yvug{display:flex;flex-wrap:wrap;gap:8px 24px}.yvug>:has(>[hidden]){display:none}.yvug>*{min-width:0;max-width:100%}
-.yvyr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-start}.yvyr .ypick{min-width:0}
 .cropsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.cropnote{margin-top:6px;word-break:keep-all}.cropnote:empty{display:none}
-#vcVar,.pickm{flex-wrap:wrap;overflow:visible}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
-.fcvars{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.fcvars label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.fcvars i{width:14px;height:3px;border-radius:2px;background:var(--c)}.fcvars select{min-height:40px;max-width:150px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}#fcOne{margin-top:10px}#fcMany{margin-top:14px}#fcMany h2{margin:0}
+#vcVar,#yvVar,#hoVar,.vmore .chiprow,.pickm{flex-wrap:wrap;overflow:visible}.chiprow .more{background:none;color:var(--accent);padding:0 10px}.vmore{margin-top:6px;padding:12px;border-radius:14px;background:light-dark(#f5f7f9,#2b2e34)}.vmore[hidden]{display:none}.vmore input{box-sizing:border-box;width:100%;max-width:320px;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}.vmore .chiprow button{background:light-dark(#e9ecef,#3b3e45)}.vmore .chiprow{max-height:240px;overflow-y:auto}#vcVar button[aria-pressed=true],.pickm.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+.fcvars{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.fcvars label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.fcvars i{width:14px;height:3px;border-radius:2px;background:var(--c)}.fcvars select{min-height:40px;max-width:150px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}#fcName{margin:0}#yvCard>[data-k]{margin-top:14px}#yvCard .yvtop{margin-bottom:8px}#hoNext{word-break:keep-all}
 .carry{display:block;color:var(--mute);font-size:12px;font-weight:500;white-space:normal;word-break:keep-all;text-align:left}
 .mixsum td:first-child{white-space:nowrap;font-weight:600}.mixsum td i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}@media(max-width:600px){.mixsum th,.mixsum td{padding:10px 3px;font-size:13px}.mixsum td i{width:10px;margin-right:5px}}
 .yvtop{display:flex;align-items:center;gap:10px}.yvtop img{width:36px;height:36px;flex:none}.yvtop h2{margin:0;flex:1;min-width:0;word-break:keep-all}
@@ -150,7 +156,7 @@ summary::-webkit-details-marker{display:none}
 .hostep button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hostep input{width:56px;min-height:44px;border:0;border-radius:12px;background:var(--soft);text-align:center;font-size:16px;font-weight:700;appearance:textfield;-moz-appearance:textfield}
 .hostep input::-webkit-inner-spin-button{appearance:none;margin:0}
-#hoWhen{word-break:keep-all}#hoSpan .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+#hoWhen{word-break:keep-all}
 .ypick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ypick .chiprow{flex-basis:100%;flex-wrap:wrap;overflow:visible}.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}@media(max-width:600px){.hotbl th,.hotbl td{padding:10px 3px;font-size:13px}}.hotbl tr.on td,#yvSum tr.on td{background:var(--accent-soft)}.hotbl small,#yvSum small{display:block;color:var(--mute);font-size:12px}
 .field{margin:14px 0}
 .flabel{font-size:14px;font-weight:600;margin-bottom:6px}
@@ -359,8 +365,8 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page view stackv" id="v-compare" hidden>
  <div class="seg dtab cmptab" role="group" aria-label="비교 종류"><button type="button" data-t="compare" aria-pressed="true">품목별</button><button type="button" data-t="variety" aria-pressed="false">품종별</button><button type="button" data-t="holiday" aria-pressed="false">명절</button></div>
  <div class="card">
-  <h2>6개 품목 비교</h2>
-  <div class="cbar" data-cbar="on unit base"></div>
+  <div class="cmphd"><h2>6개 품목 비교</h2><div class="cbar" data-cbar="base"></div></div>
+  <div class="cbar" data-cbar="on unit"></div>
   <div class="eyebrow" id="heatWhen"></div>
   <section data-ms="p"><h3 class="mh">가격 <small id="heatCapP"></small></h3><div class="scroll heatbox"><table class="heat" id="heatP"></table></div></section>
   <section data-ms="v"><h3 class="mh">거래량 <small id="heatCapV"></small></h3><div class="scroll heatbox"><table class="heat" id="heatV"></table></div></section>
@@ -369,11 +375,23 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card" id="yvCard">
   <div class="eyebrow">품목 고르기 · 2개 이상이면 겹쳐 봅니다</div>
   <div class="chiprow pickm" id="fcFruit" role="group" aria-label="그래프로 볼 품목"></div>
-  <div class="cbar" data-cbar="on unit range" id="yvBar"></div>
-  <div id="fcOne">
-  <div class="yvtop"><img id="yvImg" alt=""><h2 id="yvName"></h2><a id="yvGo">시세 보기</a></div>
-  <div class="pick" style="margin:10px 0 14px;padding:0;border:0"><div class="chiprow" id="yvVar" role="group" aria-label="품종"></div><div class="yvug"><div class="chiprow" id="yvUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="yvGrade" role="group" aria-label="등급"></div></div></div>
-  <div class="yvyr"><div class="ypick" id="yvYear"></div><label class="cropsw"><span class="sw"><input type="checkbox" id="yvCrop"><span></span></span>년산으로 보기</label></div>
+  <div data-k="one"><div class="yvtop"><img id="yvImg" alt=""><h2 id="yvName"></h2><a id="yvGo">시세 보기</a></div>
+   <div class="chiprow" id="yvVar" role="group" aria-label="품종"></div><div class="vmore" id="yvMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div></div>
+  <div data-k="many" hidden><h2 id="fcName">품목별 흐름</h2><div class="fcvars" id="fcVars"></div></div>
+  <details class="opt" id="yvOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
+<div class="cbar" data-cbar="on unit range" id="yvBar"></div>
+<div class="rows" data-k="one"><div class="g"><b>무게</b><div class="chiprow" id="yvUnit" role="group" aria-label="무게 단위"></div></div>
+<div class="g"><b>등급</b><div class="chiprow" id="yvGrade" role="group" aria-label="등급"></div></div>
+<div class="g"><b>연도</b><div class="ypick" id="yvYear"></div></div>
+<div class="g"><b>년산</b><label class="cropsw"><span class="sw"><input type="checkbox" id="yvCrop"><span></span></span>년산으로 보기</label></div>
+</div>
+<div class="rows" data-k="many" hidden><div class="g"><b>등급</b><div class="chiprow" id="fcGrade" role="group" aria-label="등급"></div></div>
+<div class="g" data-ms="p"><b>값</b><div class="seg" role="group" aria-label="가격 비교 방법" id="fcM"><button type="button" data-m="kg">1kg 가격</button><button type="button" data-m="pn">평년을 100으로</button></div></div>
+<div class="g"><b>연도</b><div class="ypick"><div class="chiprow" id="fcYear" role="group" aria-label="연도"></div><div class="same" id="fcSame"></div></div></div>
+<div class="g"><b>년산</b><label class="cropsw"><span class="sw"><input type="checkbox" id="fcCrop"><span></span></span>년산으로 보기</label></div>
+</div>
+</div></details>
+  <div data-k="one">
   <div class="eyebrow cropnote" id="yvNote"></div>
   <div class="eyebrow" id="yvWhen" style="margin-top:12px"></div>
   <div class="cstats" id="yvStat"></div>
@@ -389,13 +407,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <p class="foot" style="margin:0">평균은 거래일 평균가의 평균입니다. 그래프의 거래량은 자료를 다 받은 기간만 나옵니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
   </details>
   </div>
-  <div id="fcMany" hidden>
-   <h2 id="fcName">품목별 흐름</h2>
-   <div class="fcvars" id="fcVars"></div>
-   <div class="chiprow" id="fcGrade" role="group" aria-label="등급"></div>
-   <div class="ctl" style="margin:10px 0 8px"><div class="seg" role="group" aria-label="가격 비교 방법" id="fcM" data-ms="p"><button type="button" data-m="kg">1kg 가격</button><button type="button" data-m="pn">평년을 100으로</button></div><label class="cropsw"><span class="sw"><input type="checkbox" id="fcCrop"><span></span></span>년산으로 보기</label></div>
-   <div class="chiprow" id="fcYear" role="group" aria-label="연도"></div>
-   <div class="same" id="fcSame"></div>
+  <div data-k="many" hidden>
    <div class="eyebrow cropnote" id="fcNote"></div>
    <div class="eyebrow" id="fcWhen" style="margin-top:12px"></div>
    <div class="legend lgtop" id="lgF"></div>
@@ -412,17 +424,21 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
  <div class="card">
   <h2>품종별 비교</h2>
   <div class="pick" style="margin:10px 0 0;padding:0;border:0"><div class="chiprow" id="vcFruit" role="group" aria-label="품목"></div>
-   <div class="eyebrow">비교할 품종 (여러 개 고를 수 있습니다)</div>
-   <div class="chiprow" id="vcVar" role="group" aria-label="비교할 품종"></div>
-   <div class="yvug"><div class="chiprow" id="vcUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="vcGrade" role="group" aria-label="등급"></div></div></div>
+   <div class="eyebrow">품종 · 여러 개 고를 수 있습니다</div>
+   <div class="chiprow" id="vcVar" role="group" aria-label="비교할 품종"></div><div class="vmore" id="vcMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div>
+  </div>
+  <div class="cbar" data-cbar="on unit"></div>
+  <details class="opt" id="vcOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
+<div class="cbar" data-cbar="range" id="vcBar"></div>
+<div class="g"><b>무게</b><div class="chiprow" id="vcUnit" role="group" aria-label="무게 단위"></div></div>
+<div class="g"><b>등급</b><div class="chiprow" id="vcGrade" role="group" aria-label="등급"></div></div>
+<div class="g"><b>연도</b><div class="ypick"><div class="chiprow" id="vcYear" role="group" aria-label="연도"></div><div class="same" id="vcSame"></div></div></div>
+<div class="g"><b>년산</b><label class="cropsw"><span class="sw"><input type="checkbox" id="vcCrop"><span></span></span>년산으로 보기</label></div>
+</div></details>
  </div>
  <div class="card">
-  <div class="cbar" data-cbar="on unit range" id="vcBar" style="margin-top:0"></div>
-  <div class="ctl" style="margin:0 0 8px"><label class="cropsw"><span class="sw"><input type="checkbox" id="vcCrop"><span></span></span>년산으로 보기</label></div>
-  <div class="chiprow" id="vcYear" role="group" aria-label="연도"></div>
-   <div class="same" id="vcSame"></div>
   <div class="eyebrow cropnote" id="vcNote"></div>
-  <div class="eyebrow" id="vcWhen" style="margin-top:12px"></div>
+  <div class="eyebrow" id="vcWhen"></div>
   <div class="legend lgtop" id="lgC"></div>
    <section data-ms="p"><h3 class="mh">가격 <small id="capCp"></small></h3><div class="chart"><svg id="chCp" role="img" aria-label="품종별로 겹친 가격 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipCp"></div></div><div class="scroll"><table class="mixsum" id="vcSump"></table></div></section>
    <section data-ms="v"><h3 class="mh">거래량 <small id="capCv"></small></h3><div class="chart"><svg id="chCv" role="img" aria-label="품종별로 겹친 거래량 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipCv"></div></div><div class="scroll"><table class="mixsum" id="vcSumv"></table></div></section>
@@ -434,20 +450,22 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page view stackv" id="v-holiday" hidden>
  <div class="seg dtab cmptab" role="group" aria-label="비교 종류"><button type="button" data-t="compare" aria-pressed="false">품목별</button><button type="button" data-t="variety" aria-pressed="false">품종별</button><button type="button" data-t="holiday" aria-pressed="true">명절</button></div>
  <div class="card">
-  <div class="eyebrow" id="hoNext"></div>
-  <h2>명절 비교</h2>
-  <div class="hoset" style="margin:10px 0 14px"><div class="seg" role="group" aria-label="명절" id="hoName"><button type="button" data-n="설">설</button><button type="button" data-n="추석">추석</button></div></div>
-  <div class="pick" style="margin:0;padding:0;border:0"><div class="chiprow" id="hoFruit" role="group" aria-label="품목"></div><div class="chiprow" id="hoVar" role="group" aria-label="품종"></div><div class="chiprow" id="hoUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="hoGrade" role="group" aria-label="등급"></div></div>
-  <div class="hoset" id="hoSpan">
+  <div class="cmphd"><div><h2>명절 비교</h2><div class="eyebrow" id="hoNext"></div></div><div class="seg" role="group" aria-label="명절" id="hoName"><button type="button" data-n="설">설</button><button type="button" data-n="추석">추석</button></div></div>
+  <div class="pick" style="margin:10px 0 0;padding:0;border:0"><div class="chiprow" id="hoFruit" role="group" aria-label="품목"></div><div class="chiprow" id="hoVar" role="group" aria-label="품종"></div><div class="vmore" id="hoMore" hidden><input type="search" placeholder="품종 이름 찾기" aria-label="품종 이름 찾기" autocomplete="off"><div class="chiprow" role="group" aria-label="다른 품종"></div></div></div>
+  <div class="cbar" data-cbar="on"></div>
+  <details class="opt" id="hoOpt"><summary><b>조건</b><span class="now"></span><em>바꾸기</em></summary><div class="in">
+<div class="g"><b>기간</b><div class="hoset" id="hoSpan">
    <span class="hostep"><label for="hoB">명절 앞</label><button type="button" data-k="b" data-d="-1" aria-label="앞 기간 하루 줄이기">−</button><input id="hoB" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-k="b" data-d="1" aria-label="앞 기간 하루 늘리기">+</button>일</span>
    <span class="hostep"><label for="hoA">명절 뒤</label><button type="button" data-k="a" data-d="-1" aria-label="뒤 기간 하루 줄이기">−</button><input id="hoA" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-k="a" data-d="1" aria-label="뒤 기간 하루 늘리기">+</button>일</span>
    <span class="quick" style="margin:0"><button type="button" class="btn sm" data-w="1">1주씩</button><button type="button" class="btn sm" data-w="2">2주씩</button><button type="button" class="btn sm" data-w="3">3주씩</button><button type="button" class="btn sm" data-w="4">4주씩</button></span>
-  </div>
+  </div></div>
+<div class="g"><b>무게</b><div class="chiprow" id="hoUnit" role="group" aria-label="무게 단위"></div></div>
+<div class="g"><b>등급</b><div class="chiprow" id="hoGrade" role="group" aria-label="등급"></div></div>
+<div class="g"><b>연도</b><div class="ypick" id="hoYear"></div></div>
+</div></details>
  </div>
  <div class="card">
-  <div class="cbar" data-cbar="on" style="margin-top:0"></div>
-  <div class="ypick" id="hoYear"></div>
-  <div class="eyebrow" id="hoWhen" style="margin-top:8px"></div>
+  <div class="eyebrow" id="hoWhen"></div>
   <div class="cstats" id="hoStat"></div>
   <div class="legend lgtop" id="lgH"></div>
    <section data-ms="p"><h3 class="mh">가격 <small id="capHp"></small></h3><div class="chart"><svg id="chHp" role="img" aria-label="명절 앞뒤 가격 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipHp"></div></div></section>
@@ -1049,25 +1067,32 @@ function cmpFix(){const C=st.cmp??={};
 cmpFix();
 const MS=()=>["p","v"].filter(m=>st.cmp[m]),UW={day:"일별",week:"주별",month:"월별"};
 document.querySelectorAll("[data-cbar]").forEach(el=>{const has=k=>el.dataset.cbar.split(" ").includes(k),seg=(k,lab,xs)=>`<div class="seg" role="group" aria-label="${lab}">${xs.map(([x,t])=>`<button type="button" data-${k}="${x}">${t}</button>`).join("")}</div>`;
- el.innerHTML=(has("on")?`<div class="g" role="group" aria-label="볼 항목"><b>항목</b>${[["p","가격"],["v","거래량"]].map(([m,t])=>`<label class="cropsw"><span class="sw"><input type="checkbox" data-on="${m}"><span></span></span>${t}</label>`).join("")}</div>`:"")+
+ el.innerHTML=(has("on")?`<div class="g"><b>항목</b>${seg("cm","볼 항목",[["pv","가격·거래량"],["p","가격"],["v","거래량"]])}</div>`:"")+
   (has("unit")?`<div class="g"><b>단위</b>${seg("cu","기간 단위",Object.entries(UW))}</div>`:"")+
   (has("base")?`<div class="g"><b>비교</b>${seg("cb","견줄 값",[["py","전년비"],["pn","평년비"]])}</div>`:"")+
   (has("range")?`<div class="g rg"><b>기간</b>${seg("cr","볼 기간",[["all","한 해 전체"],["30","최근 30일"],["90","최근 90일"],["c","직접 선택"]])}<span class="dts" hidden><input type="date" data-cd="a" aria-label="시작일"> ~ <input type="date" data-cd="b" aria-label="끝일"><em></em></span></div>`:"");
  const redraw=()=>{save();drawCbar();if($("v-compare").contains(el))cmpNeed().some(id=>!store[id])&&!sample?cmpLoad():renderCompare(true);else if($("v-variety").contains(el))renderVar();else renderHoliday()};
- el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const C=st.cmp,{cu,cb,cr}=b.dataset;
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const C=st.cmp,{cu,cb,cr,cm}=b.dataset;
+  if(cm){C.p=cm!=="v";C.v=cm!=="p"}
   if(cb)C.b=cb;
   if(cu){C.u=cu;if(cu==="day"&&C.r.k==="all")C.r={k:"30",auto:true};else if(cu!=="day"&&C.r.auto)C.r={k:"all"}} // 일별로 한 해를 모두 보면 촘촘해 최근 30일부터 보임
   if(cr==="c"){const [a,z]=[...el.querySelectorAll("[data-cd]")].map(i=>i.value),L=lastDay();C.r={k:"c",a:(a||ds(L-29)).slice(5),b:(z||ds(L)).slice(5)}}else if(cr)C.r={k:cr};
   redraw()};
  el.onchange=e=>{const t=e.target,C=st.cmp;
-  if(t.dataset.on){const m=t.dataset.on;if(!t.checked&&!C[m==="p"?"v":"p"]){t.checked=true;return toast("가격과 거래량 중 하나는 켜 주세요")}C[m]=t.checked;return redraw()}
   if(t.dataset.cd){if(!t.value)return;const [a,z]=[...el.querySelectorAll("[data-cd]")];if(!a.value||!z.value)return;
    if(a.value>z.value)(t===a?z:a).value=t.value; // 시작일이 끝일보다 늦으면 하루로 맞춤
    C.r={k:"c",a:a.value.slice(5),b:z.value.slice(5)};redraw()}}});
 function drawCbar(){const C=cmpFix(),set=(k,x)=>document.querySelectorAll(`.cbar [data-${k}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[k]===x));
- set("cu",C.u);set("cb",C.b);set("cr",C.r.k);document.querySelectorAll(".cbar [data-on]").forEach(i=>i.checked=C[i.dataset.on]);
+ set("cu",C.u);set("cb",C.b);set("cr",C.r.k);set("cm",MS().join(""));
  document.querySelectorAll("[data-ms]").forEach(x=>x.hidden=!C[x.dataset.ms]);
  document.querySelectorAll(".cbar .dts").forEach(x=>x.hidden=C.r.k==="all")}
+/* 자주 바꾸지 않는 선택은 '조건' 한 줄로 접고, 지금 고른 값을 그 줄에 적음. 펼친 상태(st.opt)는 세 화면이 함께 씀 */
+const setOpt=(id,xs)=>{$(id).querySelector(".now").innerHTML=xs.filter(Boolean).map((x,i,a)=>`<${x.length>16?"i":"span"}>${esc(x)}${i<a.length-1?" ·":""}</${x.length>16?"i":"span"}>`).join(" ")};
+const optRange=()=>{const R=st.cmp.r,f=x=>`${+x.slice(0,2)}/${+x.slice(3)}`;return R.k==="all"?"한 해 전체":R.k==="c"?`${f(R.a)}~${f(R.b)}`:`최근 ${R.k}일`};
+const optYears=(sel,sfx="")=>st.yr.on?`${sel.ys.map(y=>y+"년"+sfx).join("·")}${sel.norm?"·평년":""}`:sel.ref?`${sel.ref}년${sfx}·전년·평년`:"";
+const optSame=(r,sy)=>r?`${r}년${sfxOf()}${sy.length?`(${sy.map(y=>y+"년").join("·")}과 동기 비교)`:""}`:"";
+const optGrade=()=>GMODE()&&st.cmp.p?st.gsel+" 등급":"";
+document.querySelectorAll(".opt").forEach(d=>{d.open=!!st.opt;d.addEventListener("toggle",()=>{if(!!st.opt===d.open)return;st.opt=d.open;save();document.querySelectorAll(".opt").forEach(x=>x.open=d.open)})});
 // 고른 기간을 기준 해 r의 날짜 {a,b}로 바꾸고 날짜 칸에 적음. 한 해 전체면 null
 function winSet(bar,r,sm){const R=st.cmp.r;if(R.k==="all")return null;
  const L=lastDay(),lm=ds(L).slice(5);let w=winOf(r,sm,R.a||lm,R.b||lm);if(R.k!=="c")w={a:w.b-R.k+1,b:w.b};
@@ -1190,7 +1215,7 @@ function renderHoliday(){
  const next=HOL[H.n].find(d=>dn(d)>=now);$("hoNext").textContent=next?`다음 ${H.n} ${hoFull(next)} · ${dn(next)-now}일 남음`:"";
  const list=holYears(id,v,H.n,H.b,H.a),sel=yearPick("hoYear",list.map(x=>x.y),renderHoliday),get=y=>list.find(x=>x.y===y);
  const r=get(sel.ref),box=boxOf(id,v),ut=cu||box+"kg",won=p=>p==null?"–":fmt(p*box);
- $("hoCsv").disabled=!r;hoS=null;
+ $("hoCsv").disabled=!r;hoS=null;setOpt("hoOpt",[`앞 ${H.b}일·뒤 ${H.a}일`,st.cmp.p&&ut,optGrade(),optYears(sel)]);
  if(!r){$("hoWhen").textContent=`${H.n} 앞 ${H.b}일 ~ 뒤 ${H.a}일`;$("hoStat").innerHTML=statBox("",null,"","",`이 기간에 ${esc(name)}${v?" "+esc(vn(v)):""} ${esc(ut)} 거래 자료가 없습니다`);for(const i of ["hoTblp","hoTblv","lgH","chHp","chHv"])$(i).innerHTML="";return}
  const c=holCmp(list,r,H.b),end=r.d+r.cap,rest=sel.ys.slice(1);
  $("hoWhen").textContent=`${name}${v?" "+vn(v):""} · ${H.n} ${hoFull(r.date)} · ${ds(r.d-H.b).slice(5).replace("-",".")}~${ds(end).slice(5).replace("-",".")}${r.partial?" 진행 중":""}`;{const t=st.cmp.p&&carryTxt(id,v,r.d-H.b,end);if(t)$("hoWhen").textContent+=` · ${t}`}
@@ -1216,10 +1241,26 @@ function drawHoliday(){if(!hoS)return;
  drawOver({svg:"chH"+m,tip:"tipH"+m,lg:m===ms[0]?"lgH":null,x:[-B,A],gap:99,zero:m==="v",mark:nm+" 당일",title:hoD,val:x=>m==="p"?fmt(x)+"원":fmt(x,1)+"톤",
   ticks:pw=>{const every=Math.max(1,Math.ceil((A+B)/Math.max(2,Math.floor(pw/64))/7))*7,o=[];for(let k=-Math.floor(B/every)*every;k<=A;k+=every)o.push([k,k?`${k<0?"−":"+"}${Math.abs(k)}일`:nm]);return o},
   ...overSet(sel,y=>{const x=list.find(q=>q.y===y);return{pts:sc(m==="p"?x.pts:vp.get(y)||[]),sub:k=>md(ds(x.d+k)),none:k=>x.d+k>lastDay()?"아직":"장 없음"}},sc(m==="p"?norm:hoS.vn))})}}
+/* 품종 고르는 줄 (비교 메뉴의 세 화면이 함께 씀): 앞의 VTOP개(물량이 많은 순)와 고른 품종만 보이고, 나머지는 '더보기'에서 이름으로 찾음.
+   o: {id, vars, all('전체' 단추), sel(고른 품종들), chip(품종 → 단추), multi(여러 개 고르기)} */
+const VTOP=3,VP={};
+function varPick(p,o){
+ const S=VP[p]??={open:false,q:""},M=$(p+"More"),I=M.querySelector("input");if(S.o&&S.o.id!==o.id){S.open=false;S.q=""}S.o=o;
+ let show=o.vars.filter((v,i)=>i<VTOP||o.sel.includes(v)),rest=o.vars.filter(v=>!show.includes(v));
+ if(rest.length<2){show=o.vars;rest=[]}if(!rest.length)S.open=false;
+ $(p+"Var").innerHTML=o.all+show.map(o.chip).join("")+(rest.length?`<button type="button" class="more" data-more aria-expanded="${S.open}" aria-controls="${p}More">${S.open?"접기":`더보기 ${rest.length}`}</button>`:"");
+ M.hidden=!S.open;if(I.value!==S.q)I.value=S.q;if(!S.open)return;
+ const k=S.q.replace(/\s/g,"").toLowerCase(),hit=rest.filter(v=>(vn(v)+v).replace(/\s/g,"").toLowerCase().includes(k));
+ M.querySelector(".chiprow").innerHTML=hit.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="false">${esc(vn(v))}</button>`).join("")||'<span class="eyebrow">찾는 품종이 없습니다</span>'}
+for(const p of ["yv","vc","ho"]){const M=$(p+"More"),I=M.querySelector("input");
+ $(p+"Var").addEventListener("click",e=>{if(!e.target.closest("[data-more]"))return;e.stopPropagation();const S=VP[p];S.open=!S.open;S.q="";varPick(p,S.o);$(p+"Var").querySelector("[data-more]")?.focus({preventScroll:true})},true);
+ I.oninput=()=>{VP[p].q=I.value;varPick(p,VP[p].o)};
+ M.onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const S=VP[p];S.q="";if(!S.o.multi)S.open=false;$(p+"Var").onclick(e)}}
 /* 품종·단위·등급 고르는 줄 (명절 비교 ho*, 품목·연도 비교 yv*). 품목 줄은 명절 비교에만 있음 */
 function pickChips(p,id,v,vars,units,cu){
  if($(p+"Fruit"))$(p+"Fruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
- $(p+"Var").innerHTML=["",...vars].map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===v}">${k?`<img src="${VIMG(id,k)}" alt="">${esc(vn(k))}`:"전체"}</button>`).join("");
+ const vchip=k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===v}">${k?`<img src="${VIMG(id,k)}" alt="">${esc(vn(k))}`:"전체"}</button>`;
+ varPick(p,{id,vars,all:vchip(""),sel:[v],chip:vchip});
  $(p+"Unit").hidden=units.length<2||!st.cmp.p;$(p+"Unit").innerHTML=units.map(t=>`<button type="button" data-u="${esc(t.u)}" aria-pressed="${t.u===cu}">${esc(t.u)}</button>`).join("");
  $(p+"Grade").hidden=!GMODE()||!st.cmp.p;$(p+"Grade").innerHTML=GMODE()?meta.grades.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===st.gsel}">${esc(g)}</button>`).join(""):"";
 }
@@ -1263,7 +1304,7 @@ function renderYears(){
  pickChips("yv",id,v,vars,unitsWith(id,v),cu);
  const sm=cropOf(id,v),sfx=sfxOf();$("yvCrop").checked=st.crop;$("yvNote").textContent="";
  $("yvImg").src=VIMG(id,v);$("yvName").textContent=`${name}${v?" "+vn(v):""} ${st.crop?"년산별":"연도별"} ${ms.map(m=>m==="p"?"가격":"거래량").join("·")}`;$("yvGo").href="#fruit-"+id;
- const sel=yearPick("yvYear",yearsWith(id,v,sm),renderYears,sfx,true),r=sel.ref;yvS=null;$("yvCsv").disabled=!r;
+ const sel=yearPick("yvYear",yearsWith(id,v,sm),renderYears,sfx,true),r=sel.ref;yvS=null;$("yvCsv").disabled=!r;setOpt("yvOpt",[UW[u],optRange(),C.p&&ut,optGrade(),optYears(sel,sfx)]);
  const none=t=>{$("yvStat").innerHTML=statBox("",null,"","",t);for(const i of ["yvSum","yvTblp","yvTblv","lgY","chYp","chYv"])$(i).innerHTML="";$("yvSumT").textContent=$("capYp").textContent=$("capYv").textContent="";$("yvCsv").disabled=true};
  if(!r){$("yvWhen").textContent=name;return none("거래 자료가 없습니다")}
  const w=winSet("yvBar",r,sm);
@@ -1360,7 +1401,7 @@ const fcVar=id=>{if(!st.cmp.p){const v=st.yv.vv?.[id]||"";return varsOf(id).incl
  const vs=fcVarsOf(id);return vs.includes(st.yv.v[id])?st.yv.v[id]:vs[0]||""};
 function renderFruits(){
  drawCbar();
- const ids=fcIds(),many=ids.length>1;$("fcOne").hidden=many;$("fcMany").hidden=!many;$("fcFruit").classList.toggle("many",many);
+ const ids=fcIds(),many=ids.length>1;document.querySelectorAll("#yvCard [data-k=one],#yvCard [data-k=many]").forEach(x=>x.hidden=(x.dataset.k==="many")!==many);$("fcFruit").classList.toggle("many",many);
  $("fcFruit").innerHTML=FRUITS.map(([f,n],i)=>`<button type="button" data-f="${f}" aria-pressed="${ids.includes(f)}" style="--c:${YCOL[i]}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
  if(!many){fcS=null;return renderYears()}
  yvS=null;if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
@@ -1370,10 +1411,11 @@ function renderFruits(){
  document.querySelectorAll("#fcM button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.m==="pn")===idx));$("fcCrop").checked=st.crop;
  const ys=[...new Set(items.flatMap(q=>yearsWith(q.id,q.v,q.sm)))].sort((a,b)=>b-a),r=ys.includes(st.yv.y)?st.yv.y:ys[0];
  $("fcYear").innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===r}">${y}년${sfx}</button>`).join("");
+ const sum=sy=>setOpt("yvOpt",[UW[u],optRange(),st.cmp.p&&(idx?"평년=100":"1kg 가격"),optGrade(),optSame(r,sy)]);sum([]);
  fcS=null;$("fcCsv").disabled=!r;$("fcNote").textContent="";
  if(!r){$("fcWhen").textContent="거래 자료가 없습니다";mixClear("F","fc");return}
  if(st.crop)$("fcNote").textContent=`${r}년산: ${items.map(q=>`${q.name} ${q.sm===1?`${r}년`:cropSpan(r,q.sm)}`).join(", ")} 출하분`;
- const sy=samePick("fcSame",ys,r,renderFruits),w=winSet("yvBar",r,Math.min(...items.map(q=>q.sm)));
+ const sy=samePick("fcSame",ys,r,renderFruits),w=winSet("yvBar",r,Math.min(...items.map(q=>q.sm)));sum(sy);
  if(w&&w.a>lastDay()){$("fcWhen").textContent=`${spanTxt([w.a,w.b])} · 아직 오지 않은 기간입니다`;$("fcCsv").disabled=true;mixClear("F","fc");return}
  $("fcFoot").textContent=(st.cmp.p?`품목마다 상자 무게가 달라 1kg 가격으로 맞췄습니다 (${items.map(q=>`${q.name} ${unitTxt(q.id,q.v)||boxOf(q.id,q.v)+"kg"}`).join(", ")} 상자의 평균가를 무게로 나눔). ${idx?"그래프의 100은 그 품목의 평년 같은 기간 가격이고, 평년은 3년 이상 자료가 있을 때만 나옵니다. ":""}표의 평균은 거래일 평균가의 평균입니다. `:"")+"전년비와 평년비는 같은 기간끼리 비교합니다.";
  fcS={M:mixAll(items,r,u,w,idx,sy),r,u,idx};$("fcWhen").textContent=`${mixWhen(fcS.M,r)} · ${UW[u]}`;
@@ -1391,7 +1433,7 @@ function drawFruits(){if(fcS)drawMix(fcS.M,"F",fcS.idx)}
  $("fcCsv").onclick=()=>{const {r,u,idx,M}=fcS,J=mixCsv(M,"원/kg",idx),at=Object.values(M)[0].at;download(`가락_품목비교_${r}년${sfxOf()}_${UW[u]}_${today()}.csv`,[["등급(가격)",slotCol(u),...J.head],...J.rows.map(([k,c])=>[M.p&&GMODE()?st.gsel:"",slotVal(u,at(k)),...c])])};
  onSize("v-compare",["chFp","chFv"],drawFruits);}
 st.vc={f:"apple",v:{},y:null,...st.vc};
-let vcS=null,vcAll=false;
+let vcS=null;
 function renderVar(){
  drawCbar();const C=st.vc,u=st.cmp.u;if(!IDS.includes(C.f))C.f=IDS[0];
  if(GMODE()&&!meta.grades.includes(st.gsel))st.gsel=meta.grade_default;
@@ -1401,8 +1443,7 @@ function renderVar(){
  let vs=vars.filter(v=>sv?.includes(v));if(!vs.length&&!(all&&sv?.length))vs=vars.slice(0,3);
  const col=v=>{const k=vars.indexOf(v);return{c:YCOL[k%8],dash:k>7?["7 3","2 3","9 3 2 3"][(k>>3)-1]||"4 2":""}};
  $("vcFruit").innerHTML=FRUITS.map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${f===id}"><img src="${IMG(f)}" alt="">${n}</button>`).join("");
- const show=vcAll?vars:vars.filter((v,i)=>i<8||vs.includes(v)); // 품종이 많으면 물량이 많은 8개와 고른 것만 먼저
- $("vcVar").innerHTML=(st.cmp.v?`<button type="button" data-v="" aria-pressed="${all}" style="--c:var(--ink)"><img src="${IMG(id)}" alt="">전체 <small>거래량</small></button>`:"")+show.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`).join("")+(vars.length>8?`<button type="button" data-more aria-expanded="${vcAll}">${vcAll?"접기":`더 보기 ${vars.length-show.length}개`}</button>`:"");
+ varPick("vc",{id,vars,multi:true,sel:vs,all:st.cmp.v?`<button type="button" data-v="" aria-pressed="${all}" style="--c:var(--ink)"><img src="${IMG(id)}" alt="">전체 <small>거래량</small></button>`:"",chip:v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${vs.includes(v)}" style="--c:${col(v).c}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}</button>`});
  // 고른 품종이 모두 거래된 무게 단위만. 모두 같은 단위면 상자 가격, 섞이면 1kg 가격
  const us=vs.map(v=>unitTxt(id,v)),same=us.every(x=>x===us[0]),common=unitsOf(id).map(t=>t.u).filter(x=>vs.every(v=>unitsWith(id,v).some(t=>t.u===x)));
  const box=same&&vs.length?boxOf(id,vs[0]):1,ut=same&&vs.length?us[0]||box+"kg":"kg";
@@ -1412,11 +1453,12 @@ function renderVar(){
  if(all)vs=["",...vs];
  const sms=vs.map(v=>cropOf(id,v)),ys=[...new Set(vs.flatMap((v,i)=>yearsWith(id,v,sms[i])))].sort((a,b)=>b-a),r=ys.includes(C.y)?C.y:ys[0];
  $("vcYear").innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===r}">${y}년${sfx}</button>`).join("");
+ const sum=sy=>setOpt("vcOpt",[optRange(),st.cmp.p&&vs.some(v=>v)&&(same?ut:"1kg 가격"),optGrade(),optSame(r,sy)]);sum([]);
  vcS=null;$("vcCsv").disabled=!r;$("vcNote").textContent="";
  if(!r){$("vcWhen").textContent="거래 자료가 없습니다";mixClear("C","vc");return}
  if(st.crop){const g={};vs.forEach((v,i)=>(g[sms[i]]??=[]).push(v?vn(v):"전체"));
   $("vcNote").textContent=sms.every(m=>m===1)?`${name}는 한 해 안에 출하가 끝나 년산과 연도가 같습니다.`:`${r}년산: `+Object.entries(g).map(([m,n])=>`${n.join("·")} ${cropSpan(r,+m)}`).join(", ")+" 출하분"}
- const sy=samePick("vcSame",ys,r,renderVar),w=winSet("vcBar",r,Math.min(...sms));
+ const sy=samePick("vcSame",ys,r,renderVar),w=winSet("vcBar",r,Math.min(...sms));sum(sy);
  if(w&&w.a>lastDay()){$("vcWhen").textContent=`${spanTxt([w.a,w.b])} · 아직 오지 않은 기간입니다`;$("vcCsv").disabled=true;mixClear("C","vc");return}
  vcS={name,ut,r,u,M:mixAll(vs.map((v,i)=>({id,v,name:v?vn(v):"전체",...(v?col(v):{c:"var(--ink)",dash:"",vo:true}),box,sm:sms[i]})),r,u,w,false,sy)};
  $("vcWhen").textContent=`${name} · ${mixWhen(vcS.M,r)} · ${UW[u]}`;
@@ -1426,7 +1468,7 @@ function drawVar(){if(vcS)drawMix(vcS.M,"C",false)}
 {const on=(i,f)=>{$(i).onclick=e=>{const b=e.target.closest("button");if(b&&f(b)!==false){save();renderVar()}}};
  const cur=()=>[...$("vcVar").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);
  $("vcFruit").onclick=e=>{const b=e.target.closest("button");if(b){st.vc.f=b.dataset.f;save();route()}};
- on("vcVar",b=>{if("more" in b.dataset){vcAll=!vcAll;return}const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}const n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(!st.cmp.v&&(st.vc.v[st.vc.f]??[""]).includes(""))n.unshift("");st.vc.v[st.vc.f]=n});
+ on("vcVar",b=>{const v=b.dataset.v,c=cur();if(c.includes(v)&&c.length<2){toast("품종을 하나는 남겨 주세요");return false}const n=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(!st.cmp.v&&(st.vc.v[st.vc.f]??[""]).includes(""))n.unshift("");st.vc.v[st.vc.f]=n});
  on("vcUnit",b=>{for(const v of cur())setUnit(st.vc.f,v,b.dataset.u)});
  on("vcGrade",b=>{st.gsel=b.dataset.g});on("vcYear",b=>{st.vc.y=+b.dataset.y});
  $("vcCrop").onchange=e=>{st.crop=e.target.checked;save();renderVar()};
@@ -1669,7 +1711,7 @@ function hsWrap(el){
  new MutationObserver(()=>{up();const on=el.querySelector('[aria-pressed="true"]');if(on&&on!==el.firstElementChild){const x=on.offsetLeft-el.offsetLeft,vw=el.clientWidth;if(x<el.scrollLeft||x+on.offsetWidth>el.scrollLeft+vw)el.scrollLeft=Math.max(0,x-vw/3)}}).observe(el,{childList:true});
  up();
 }
-["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","hoFruit","hoVar","hoUnit","hoGrade","vcFruit","vcUnit","vcGrade","vcYear","yvVar","yvUnit","yvGrade","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
+["fruitBar","unitBar","gradeBar","varBar","grpBar","gkDays","hoFruit","hoUnit","hoGrade","vcFruit","vcUnit","vcGrade","vcYear","yvUnit","yvGrade","axFruit","axDays","axVar","axUnit","axGrade","lkFill","dGrp"].forEach(i=>hsWrap($(i)));
 
 
 load();
