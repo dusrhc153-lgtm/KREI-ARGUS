@@ -39,8 +39,8 @@ button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accen
 .row b{min-width:56px;text-align:right}.row .sub{display:inline-block;font-size:13px;color:var(--mute)}.row .n{font-size:13px;color:var(--mute)}
 .rank{display:inline-block;width:24px;color:var(--mute);font-weight:600}
 #cmTop h2,#cmList h2{font-size:18px;margin-bottom:10px}#cmTop .eyebrow{margin:-6px 0 10px}
-.selpick [hidden]{display:none}#lkForm{display:flex;gap:8px;margin-top:8px}#lkForm[hidden],#lkMsg:empty{display:none}#lkMsg{margin:8px 0 0}
-#lkForm input[type=password]{flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+.selpick [hidden]{display:none}#lkForm,#upForm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#lkForm[hidden],#upForm[hidden],#lkMsg:empty,#upMsg:empty{display:none}#lkMsg,#upMsg{margin:8px 0 0}#upMsg{white-space:pre-line;color:var(--ink2)}#upForm .chk{flex-basis:100%;font-size:13px}
+#lkForm input[type=password],#upForm input[type=password]{min-width:0;flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
 #cmMapCard .foot{margin:14px 0 0}
 /* 고른 지역: 착색률 아래 크기·무게 */
 .selpick{display:flex;flex-wrap:wrap;gap:8px}.selpick .sel{flex:1 1 130px;min-height:44px}#setPick{margin-top:12px}
@@ -70,8 +70,8 @@ button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accen
    <div id="cmMap"><svg viewBox="0 0 524 631" role="img" aria-label="전국 착색률 지도. 같은 값이 시·도별 목록에 있습니다"><g id="gRegion"></g><g id="gName"></g><g id="gPlace"></g></svg><div id="cmTip" hidden></div></div>
    <div class="legend" id="cmLegend"></div>
    <p class="foot">자료: <b>사과생육 실측조사 사업</b><br>종경·횡경·과중: 직접 실측 · 착색률: 사진 분석 · 삼각형: 전체 평균 대비 비율<br>지도: <a href="https://www.npmjs.com/package/@svg-maps/south-korea" target="_blank" rel="noopener">@svg-maps/south-korea</a> (CC BY 4.0, 고침), 통계청 행정구역 경계(2013)</p></section>
-  <section class="card" id="cmSel" aria-label="고른 지역의 착색률과 크기·무게"><div class="selpick"><select class="sel" id="szRegion" aria-label="시·도"></select><select class="sel" id="szCity" aria-label="시·군·구" hidden></select><button class="btn" id="lkBtn" type="button" title="시·군·구 (관리자)" hidden>UNLOCK</button></div>
-   <form id="lkForm" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="lkPw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" required><button class="btn primary" type="submit">UNLOCK</button></form><p class="eyebrow" id="lkMsg" role="status"></p><div id="cmSelBody" aria-live="polite"></div></section>
+  <section class="card" id="cmSel" aria-label="고른 지역의 착색률과 크기·무게"><div class="selpick"><select class="sel" id="szRegion" aria-label="시·도"></select><select class="sel" id="szCity" aria-label="시·군·구" hidden></select><button class="btn" id="lkBtn" type="button" title="시·군·구 (관리자)" hidden>UNLOCK</button><button class="btn primary" id="upBtn" type="button" hidden>올리기</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv" multiple hidden></div>
+   <form id="lkForm" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="lkPw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" required><button class="btn primary" type="submit">UNLOCK</button></form><form id="upForm" hidden><input id="upToken" type="password" autocomplete="off" aria-label="GitHub 토큰" placeholder="GitHub 토큰 (github_pat_…)" required><button class="btn primary" type="submit">연결</button><label class="chk"><input type="checkbox" id="upKeep"> 토큰 기억 (개인 기기만)</label></form><p class="eyebrow" id="upMsg" role="status"></p><p class="eyebrow" id="lkMsg" role="status"></p><div id="cmSelBody" aria-live="polite"></div></section>
   <section class="card" id="cmTop"></section>
   <section class="card" id="cmList"></section>
  </div>
@@ -80,6 +80,7 @@ button.row{cursor:pointer}button.row:focus-visible{outline:2px solid var(--accen
 <script src="assets/lock.js"></script>
 <script src="assets/colormap.js"></script>
 <script src="assets/applesize.js"></script>
+<script src="assets/applesave.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),{REGIONS,GRADES,TRUST,grade,national,top,norm,sets,findSet}=window.FDColor;
@@ -174,10 +175,10 @@ $("szY").onchange=e=>{year=+e.target.value;pickSet()};
 /* 시·군·구 잠금. 열쇠는 관리자 메뉴와 같고 이 탭에만 남습니다 */
 const L=window.FDLock;
 async function openCities(){
- const c=await L.city();cities=c||{}; // 아직 올린 자료가 없어도 화면은 시·군·구까지 열어 둡니다
- $("lkMsg").innerHTML=c?"":'시·군·구 자료 없음 · <a href="index.html#admin">엑셀 올리기</a>';
+ cities=await L.city()||{}; // 아직 올린 자료가 없어도 화면은 시·군·구까지 열어 둡니다
+ $("lkMsg").textContent="";$("upBtn").hidden=false;
  $("lkForm").hidden=true;$("lkPw").value="";$("lkBtn").hidden=false;$("lkBtn").textContent="LOCK";if(map)pickSet()}
-function closeCities(){cities=null;city="";$("lkBtn").textContent="UNLOCK";$("lkMsg").textContent="";if(map)pickSet()}
+function closeCities(){cities=null;city="";$("lkBtn").textContent="UNLOCK";$("lkMsg").textContent=$("upMsg").textContent="";$("upBtn").hidden=$("upForm").hidden=true;if(map)pickSet()}
 // 관리자 메뉴나 다른 탭에서 로그인하거나 잠그면 이 화면도 맞춥니다(뒤로 가기로 돌아온 때 포함)
 async function syncLock(){if(!map)return;try{if(await L.resume()){if(!cities)await openCities()}else if(cities)closeCities()}catch(e){$("lkMsg").textContent=e.message}}
 addEventListener("fdlock",syncLock);addEventListener("pageshow",e=>{if(e.persisted)syncLock()});
@@ -187,6 +188,35 @@ $("lkBtn").onclick=()=>{
 $("lkForm").onsubmit=async e=>{e.preventDefault();const b=$("lkForm").querySelector("button");b.disabled=true;$("lkMsg").textContent="확인하는 중…";
  try{if(await L.unlock($("lkPw").value))await openCities();else $("lkMsg").textContent="비밀번호 오류"}
  catch(err){$("lkMsg").textContent=err.message}b.disabled=false};
+/* 올리기: 로그인했을 때만 단추가 나옵니다. 크기·무게 엑셀을 여러 개 고르면 파일 이름의 품종·연도로 나누어 커밋 하나로 저장합니다.
+   GitHub 연결은 관리자 메뉴와 같은 토큰을 쓰고, 없으면 여기서 한 번 넣습니다 */
+const V=window.FDSave,web=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||""}catch(e){return""}};
+const repo=()=>location.hostname.endsWith("github.io")?`${location.hostname.split(".")[0]}/${location.pathname.split("/").filter(Boolean)[0]||""}`:web("fd-admin-repo");
+const ghErr=e=>/^401/.test(e.message)?"토큰 만료 또는 오류 · 새 토큰 필요":/^40[34]/.test(e.message)?"토큰에 이 저장소의 Contents 쓰기 권한 필요":e instanceof TypeError?"GitHub 연결 실패 · 인터넷이나 기관 보안망 확인":e.message;
+function askToken(msg){$("upForm").hidden=false;$("upMsg").textContent=msg;$("upToken").focus()}
+async function connect(token){const gh=V.request(token),i=await gh(`/repos/${repo()}`);if(!(i.permissions?.push||i.permissions?.admin))throw new Error("403");return{gh,repo:repo(),branch:i.default_branch}}
+$("upBtn").onclick=()=>{if(web(V.TK))$("upFile").click();else if($("upForm").hidden)askToken("GitHub 연결 필요");else{$("upForm").hidden=true;$("upMsg").textContent=""}};
+$("upForm").onsubmit=async e=>{e.preventDefault();const b=$("upForm").querySelector("button"),t=$("upToken").value.replace(/[^\x21-\x7e]/g,"");b.disabled=true;$("upMsg").textContent="연결 중…";
+ try{await connect(t);try{sessionStorage.setItem(V.TK,t);if($("upKeep").checked)localStorage.setItem(V.TK,t)}catch(x){}$("upToken").value="";$("upForm").hidden=true;$("upMsg").textContent="연결됨 · 올리기를 눌러 엑셀 선택"}
+ catch(x){$("upMsg").textContent=ghErr(x)}b.disabled=false};
+$("upFile").onchange=async()=>{
+ const files=[...$("upFile").files];$("upFile").value="";if(!files.length)return;
+ const say=t=>$("upMsg").textContent=t,known=[...new Set([...[...sets(size),...sets(colors)].map(s=>s.variety),"홍로","후지"].filter(Boolean))],now=new Date().getFullYear(),list=[];
+ $("upBtn").disabled=true;say("읽는 중…");let step="";
+ try{
+  for(const f of files){step=f.name+": ";
+   const n=V.nameOf(f.name,known);if(!n.variety||!n.year)throw new Error("파일 이름에 품종과 연도 필요 (예: 홍로_2026.xlsx)");
+   if(n.year<S.FIRST||n.year>now)throw new Error(`연도 범위: ${S.FIRST}~${now}`);
+   if(list.some(x=>x.variety===n.variety&&x.year===n.year))throw new Error(`${n.variety} ${n.year}년 파일 중복`);
+   list.push({...n,...S.aggregate(await V.readSheets(f),0)})}
+  step="";say("올리는 중…");
+  const d=await V.commitApple(await connect(web(V.TK)),`사과 크기·무게 자료 올리기: ${list.map(x=>`${x.variety} ${x.year}년`).join(", ")}`,d=>list.forEach(x=>V.putSize(d,x)));
+  // 사이트 반영을 기다리지 않고 이 화면에는 바로 보여 줍니다
+  size=d.size;if(d.color)colors=d.color;if(L.key)cities=d.city;const last=[...list].sort((a,b)=>b.year-a.year)[0];variety=last.variety;year=last.year;pickSet();
+  const cut=x=>[[x.unknown,"주소 오류"],[x.blank,"빈 값"],[x.part,"일부 값 제외"],[x.same,"같은 값 반복, 확인 필요"]].filter(([a])=>a.length).map(([a,t])=>` · ${t} ${a.length}줄(${a.slice(0,5).join(", ")}${a.length>5?" …":""}번째)`).join("");
+  say(["올리기 완료 · 사이트 반영 1~2분",...list.map(x=>`${x.variety} ${x.year}년: 필지 ${x.places.reduce((s,p)=>s+p.sites,0)}곳, 시·군·구 ${x.places.length}곳${cut(x)}`)].join("\n"));
+ }catch(e){if(/^401/.test(e.message)){try{sessionStorage.removeItem(V.TK);localStorage.removeItem(V.TK)}catch(x){}askToken(ghErr(e))}else say("올리기 실패 · "+step+ghErr(e))}
+ $("upBtn").disabled=false};
 /* 품종과 연도는 착색률과 크기·무게에 함께 적용합니다. 한쪽에만 있으면 다른 쪽은 '자료 없음' */
 function pickSet(){
  const all=[...sets(size),...sets(colors)],vs=[...new Set(all.map(s=>s.variety))].sort((a,b)=>a.localeCompare(b,"ko")),newest=v=>Math.max(...all.filter(s=>s.variety===v).map(s=>s.year));
@@ -199,6 +229,8 @@ function pickSet(){
  const n=national(data);$("cmNat").textContent=n!=null?pct(n):"–";
  const span=data&&data.from?(data.from===data.to?data.from:`${data.from} ~ ${data.to}`)+" 촬영":"";
  $("cmInfo").textContent=data?["착색률",span,`사진 ${num(data.photos)}장`,`사과 ${num(data.apples)}개`,`${data.updated} 올림`].filter(Boolean).join(" · "):vs.length?`${variety||"품종 모름"} ${year}년 착색률 자료 없음`:"자료 없음";
+ // 로그인했는데 시·군·구 자료가 없으면 시·도 평균만 보이는 까닭을 알립니다
+ if(cities)$("lkMsg").textContent=findSet(size,variety,year)&&!findSet(cities.size,variety,year)?`${variety} ${year}년 시·군·구 자료 없음 · 도별 평균만 표시`:"";
  const c=city;drawKorea();show(zoom);if(c)pickCity(c)}
 
 /* 프로그램은 '수원시'처럼 시까지만 적기도 하고 지도는 구로 나뉘어 있어, 시 값을 그 시의 구 전체에 칠합니다.
