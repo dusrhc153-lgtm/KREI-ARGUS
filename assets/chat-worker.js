@@ -575,6 +575,7 @@ function holiday(items, o) {
   const n = [m0, auto, carry && (rows.length === 1 ? `${one.u} 거래가 없는 날에 공사가 이어 올린 마지막 값이 ${one.c}일 들어 있습니다.` : "거래가 없는 날에 공사가 이어 올린 마지막 값이 들어 있는 해가 있습니다.")].filter(Boolean);
   if (rows.length > 1) return { t: items.length > 1 ? `${o.hol} 가격 비교` : `${itemName(x0.id, x0.v)} ${o.hol} 가격`, s: `${win} 평균 · ${NOTE.unit()}`, rows: { h: HEAD(items.length > 1 ? "품목" : "명절"), r: rows }, n, go: [go] };
   const w = x => x == null ? "–" : fmt(x * one.box) + "원", tonnes = o.vol && !o.price;
+  if (tonnes && one.v0 === 0) return { t: `${itemName(one.id, one.v)} 반입량`, p: `${one.y}년 ${win}에는 거래가 없었습니다.`, go: [go] };
   if (tonnes && one.v0 == null) return { t: `${itemName(one.id, one.v)} 반입량`, p: `${one.y}년 ${win}의 반입량은 ${one.days ? one.days + "일치만 모여 있어" : "자료가 없어"} 답하지 않습니다.`, go: [go] };
   return { t: `${itemName(one.id, one.v)}${tonnes ? " 반입량" : " " + one.u}`, s: `${one.y}년 ${o.hol}(${md(one.r.d)}) · ${spanTxt(one.r.d + one.a, one.r.d + one.b)}`, big: tonnes ? [fmt(one.v0 / 1000, 1), "톤"] : [fmt(one.p * one.box), "원/" + one.u],
     pills: tonnes ? [[`전년 ${o.hol}`, pct(one.v0, one.vy)]] : [[`전년 ${o.hol}`, pct(one.p, one.py)], ["평년", pct(one.p, one.pn)]],
