@@ -1,10 +1,13 @@
 package io.github.dusrhc153.argus;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -12,6 +15,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONArray;
@@ -40,7 +44,8 @@ public class PickActivity extends Activity {
 
   void show(JSONObject d) {
     box.removeAllViews();
-    box.addView(text(id == 0 ? "위젯 추가" : "품목 선택", 24, R.color.ink, true));
+    if (id == 0 && d != null) lock(d);
+    box.addView(text(id == 0 ? "홈 화면 위젯" : "품목 선택", 24, R.color.ink, true));
     if (d == null) { TextView t = text("불러오는 중… 인터넷 연결 확인", 15, R.color.mute, false); t.setPadding(0, dp(12), 0, 0); box.addView(t); return; }
     if (id == 0) row(R.drawable.icon, "6개 품목 전체", "", "", true);
     JSONArray a = d.optJSONArray("items");
@@ -48,6 +53,55 @@ public class PickActivity extends Activity {
       JSONObject x = a.optJSONObject(i); boolean main = x.optString("v").isEmpty();
       row(Draw.icon(x.optString("id")), main ? x.optString("name") : x.optString("short"), Draw.won(x) + "원/" + x.optString("u"), Data.key(x), main);
     }
+  }
+
+  /** 잠금화면 시세 켜기와 품목 고르기 */
+  void lock(final JSONObject d) {
+    final String keys = Lock.keys(this); final boolean on = !keys.isEmpty();
+    box.addView(text("잠금화면", 24, R.color.ink, true));
+    LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(dp(14), dp(10), dp(14), dp(10)); r.setMinimumHeight(dp(60)); r.setBackgroundResource(R.drawable.bg);
+    LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL);
+    t.addView(text("잠금화면에 시세 보기", 18, R.color.ink, true));
+    StringBuilder n = new StringBuilder(); for (JSONObject x : Lock.items(d, on ? keys : Data.prefs(this).getString("lockLast", Lock.ALL))) n.append(n.length() == 0 ? "" : ", ").append(x.optString("v").isEmpty() ? x.optString("name") : x.optString("short"));
+    t.addView(text(n.toString(), 14, R.color.mute, false));
+    r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+    Switch w = new Switch(this); w.setChecked(on); w.setClickable(false); r.addView(w);
+    r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (on) { Lock.set(PickActivity.this, ""); show(d); } else ask(d); } });
+    LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(12); box.addView(r, l);
+    TextView c = text("품목 바꾸기", 16, R.color.link, true); c.setGravity(Gravity.CENTER); c.setMinHeight(dp(48));
+    c.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { choose(d); } });
+    l = new LinearLayout.LayoutParams(-1, -2); l.bottomMargin = dp(16); box.addView(c, l);
+  }
+
+  JSONObject waiting;
+
+  /** 안드로이드 13부터는 알림 허락을 받아야 잠금화면에 나옴 */
+  void ask(JSONObject d) {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) { waiting = d; requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1); return; }
+    if (Build.VERSION.SDK_INT >= 24 && !Lock.nm(this).areNotificationsEnabled()) { denied(); return; }
+    Lock.set(this, Data.prefs(this).getString("lockLast", Lock.ALL)); show(d);
+  }
+
+  void denied() { Toast.makeText(this, "휴대폰 설정 → 알림에서 KREI ARGUS 위젯을 켜 주세요", Toast.LENGTH_LONG).show(); }
+
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) {
+    if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED && waiting != null) ask(waiting); else denied();
+  }
+
+  void choose(final JSONObject d) {
+    final JSONArray a = d.optJSONArray("items"); final String[] names = new String[a.length()]; final boolean[] sel = new boolean[a.length()];
+    String now = "," + (Lock.keys(this).isEmpty() ? Data.prefs(this).getString("lockLast", Lock.ALL) : Lock.keys(this)) + ",";
+    for (int i = 0; i < a.length(); i++) { JSONObject x = a.optJSONObject(i); names[i] = x.optString("v").isEmpty() ? x.optString("name") : "    " + x.optString("short"); sel[i] = now.contains("," + Data.key(x) + ","); }
+    new AlertDialog.Builder(this).setTitle("6개까지 · 위 3개는 접힌 채로도 보임")
+      .setMultiChoiceItems(names, sel, new DialogInterface.OnMultiChoiceClickListener() { @Override public void onClick(DialogInterface g, int i, boolean on) { sel[i] = on; } })
+      .setNegativeButton("취소", null)
+      .setPositiveButton("확인", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface g, int q) {
+        StringBuilder k = new StringBuilder(); int n = 0;
+        for (int i = 0; i < sel.length && n < 6; i++) if (sel[i]) { k.append(n++ == 0 ? "" : ",").append(Data.key(a.optJSONObject(i))); }
+        if (n == 0) return;
+        Data.prefs(PickActivity.this).edit().putString("lockLast", k.toString()).commit();
+        if (Lock.keys(PickActivity.this).isEmpty()) ask(d); else { Lock.set(PickActivity.this, k.toString()); show(d); }
+      } }).show();
   }
 
   void row(int icon, String name, String sub, final String key, boolean main) {

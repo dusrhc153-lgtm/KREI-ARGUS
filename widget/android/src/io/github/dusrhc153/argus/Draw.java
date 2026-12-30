@@ -6,7 +6,9 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.LinearGradient;
 import android.graphics.Path;
+import android.graphics.Shader;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -43,6 +45,18 @@ final class Draw {
     }
   }
 
+  /** 품목 색: 0 하나 보기 바탕, 1 목록 줄 바탕 */
+  static int back(String id, int kind) {
+    switch (id) {
+      case "pear": return kind == 0 ? R.drawable.c_pear : R.drawable.r_pear;
+      case "grape": return kind == 0 ? R.drawable.c_grape : R.drawable.r_grape;
+      case "peach": return kind == 0 ? R.drawable.c_peach : R.drawable.r_peach;
+      case "mandarin": return kind == 0 ? R.drawable.c_mandarin : R.drawable.r_mandarin;
+      case "sweetpers": return kind == 0 ? R.drawable.c_sweetpers : R.drawable.r_sweetpers;
+      default: return kind == 0 ? R.drawable.c_apple : R.drawable.r_apple;
+    }
+  }
+
   static PendingIntent open(Context c, String id, int code) {
     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(Data.SITE + "index.html" + (id == null ? "" : "#fruit-" + id)));
     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -51,31 +65,29 @@ final class Draw {
 
   static RemoteViews one(Context c, JSONObject d, JSONObject x, int wDp, int hDp, int code) {
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.one);
-    boolean wide = wDp >= 200;
-    v.setImageViewResource(R.id.img, icon(x.optString("id")));
-    v.setTextViewText(R.id.name, x.optString("short"));
-    v.setTextViewText(R.id.day, Data.day(d) + "까지");
+    boolean wide = wDp >= 200, tall = hDp >= 150 && wDp >= 150;
+    int dp = android.util.TypedValue.COMPLEX_UNIT_DIP; String id = x.optString("id");
+    v.setInt(R.id.root, "setBackgroundResource", back(id, 0));
+    v.setImageViewResource(tall ? R.id.big : R.id.img, icon(id));
+    v.setViewVisibility(R.id.big, tall ? View.VISIBLE : View.GONE);
+    v.setViewVisibility(R.id.img, tall ? View.GONE : View.VISIBLE);
+    v.setTextViewText(R.id.name, x.optString("short").replace("·거래 없음", ""));
+    v.setTextViewText(R.id.sub, (x.optBoolean("nt") ? "거래 없음" : "원/" + x.optString("u")) + " · " + Data.day(d));
     v.setTextViewText(R.id.price, won(x));
-    v.setTextViewText(R.id.unit, "원/" + x.optString("u"));
-    // 좁은 위젯: 이름과 값이 잘리지 않게 단위·날짜를 아래 줄로, 아주 좁으면 전년만
-    v.setTextViewText(R.id.sub, "원/" + x.optString("u") + " · " + Data.day(d));
-    v.setViewVisibility(R.id.day, wide ? View.VISIBLE : View.GONE);
-    v.setViewVisibility(R.id.unit, wide ? View.VISIBLE : View.GONE);
-    v.setViewVisibility(R.id.sub, wide ? View.GONE : View.VISIBLE);
+    v.setTextViewTextSize(R.id.price, dp, wide ? 38 : 28);
+    v.setTextViewTextSize(R.id.name, dp, wide ? 19 : wDp >= 150 ? 16 : 14);
+    v.setTextViewTextSize(R.id.sub, dp, wide ? 13 : 11);
+    // 전년은 흰 알약에 오름 빨강·내림 파랑, 아주 좁으면 전년만
+    v.setTextViewText(R.id.py, "전년 " + rate(x, "py")); v.setTextColor(R.id.py, chip(x));
+    v.setTextViewText(R.id.pn, "평년 " + rate(x, "pn"));
     v.setViewVisibility(R.id.pn, wDp >= 160 ? View.VISIBLE : View.GONE);
-    int dp = android.util.TypedValue.COMPLEX_UNIT_DIP;
-    v.setTextViewTextSize(R.id.price, dp, wide ? 34 : 26);
-    v.setTextViewTextSize(R.id.name, dp, wide ? 17 : wDp >= 150 ? 14 : 13);
-    for (int[] q : new int[][] {{R.id.py, 0}, {R.id.pn, 1}}) {
-      String k = q[1] == 0 ? "py" : "pn";
-      v.setTextViewText(q[0], (q[1] == 0 ? "전년 " : "평년 ") + rate(x, k));
-      v.setTextColor(q[0], tone(x, k));
-      v.setTextViewTextSize(q[0], dp, wide ? 15 : 12);
-    }
-    v.setImageViewBitmap(R.id.chart, chart(c, x, Math.max(80, wDp - 24), Math.max(24, hDp - 108), true));
+    v.setTextViewTextSize(R.id.py, dp, wide ? 15 : 12); v.setTextViewTextSize(R.id.pn, dp, wide ? 15 : 12);
+    v.setImageViewBitmap(R.id.chart, chart(c, x, Math.max(80, wDp), Math.max(24, hDp - (tall ? 140 : 106)), true, 0xFFFFFFFF));
     v.setOnClickPendingIntent(R.id.root, open(c, x.optString("id"), code));
     return v;
   }
+
+  static int chip(JSONObject x) { int t = tone(x, "py"); return t == UP ? 0xFFD92C3C : t == DOWN ? 0xFF2A6FD6 : 0xFF6B7684; }
 
   static RemoteViews all(Context c, JSONObject d) {
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.all);
@@ -92,8 +104,10 @@ final class Draw {
       r.setTextViewText(R.id.unit, (kind.isEmpty() ? "원/" : kind + " ") + x.optString("u"));
       r.setTextViewText(R.id.price, won(x));
       r.setTextViewText(R.id.py, rate(x, "py"));
-      r.setTextColor(R.id.py, tone(x, "py"));
-      r.setImageViewBitmap(R.id.chart, chart(c, x, 48, 24, false));
+      int t = tone(x, "py");
+      r.setInt(R.id.py, "setBackgroundResource", t == UP ? R.drawable.chip_up : t == DOWN ? R.drawable.chip_down : R.drawable.chip_flat);
+      r.setInt(R.id.row, "setBackgroundResource", back(x.optString("id"), 1));
+      r.setImageViewBitmap(R.id.chart, chart(c, x, 44, 26, false, t));
       r.setOnClickPendingIntent(R.id.row, open(c, x.optString("id"), 1000 + n++));
       v.addView(R.id.rows, r);
     }
@@ -101,24 +115,25 @@ final class Draw {
     return v;
   }
 
-  /** 최근 12주 가격 선 */
-  static Bitmap chart(Context c, JSONObject x, int wDp, int hDp, boolean area) {
+  /** 최근 12주 가격 선. area면 양옆 여백 없이 바탕 아래에 채움 */
+  static Bitmap chart(Context c, JSONObject x, int wDp, int hDp, boolean area, int col) {
     float s = Math.min(3f, c.getResources().getDisplayMetrics().density);
     int W = Math.round(Math.min(wDp, 420) * s), H = Math.round(Math.min(hDp, 300) * s);
     Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
     JSONArray a = x.optJSONArray("w"); int n = 0; double lo = 1e18, hi = 0; double[] v = new double[a == null ? 0 : a.length()];
     for (int i = 0; i < v.length; i++) { double q = a.optDouble(i, 0); if (q > 0) { v[n++] = q; lo = Math.min(lo, q); hi = Math.max(hi, q); } }
     if (n < 2) return b;
-    Canvas g = new Canvas(b); float m = 5 * s, lx = 0, ly = 0; Path p = new Path();
+    Canvas g = new Canvas(b); float m = 5 * s, e = area ? 9 * s : m, lx = 0, ly = 0; Path p = new Path();
     for (int i = 0; i < n; i++) {
-      lx = m + i * (W - 2 * m) / (n - 1); ly = (float) (H - m - (hi > lo ? (v[i] - lo) / (hi - lo) : .5) * (H - 2 * m));
-      if (i == 0) p.moveTo(lx, ly); else p.lineTo(lx, ly);
+      float ox = lx, oy = ly;
+      lx = (area ? 0 : m) + i * (W - e - (area ? 0 : m)) / (n - 1); ly = (float) (H - m - (hi > lo ? (v[i] - lo) / (hi - lo) : .5) * (H - 2 * m));
+      if (i == 0) p.moveTo(lx, ly); else p.cubicTo((ox + lx) / 2, oy, (ox + lx) / 2, ly, lx, ly);
     }
-    int col = tone(x, "py"); Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(col);
-    if (area) { Path f = new Path(p); f.lineTo(lx, H); f.lineTo(m, H); f.close(); t.setAlpha(36); g.drawPath(f, t); t.setAlpha(255); }
-    t.setStyle(Paint.Style.STROKE); t.setStrokeWidth((area ? 2.5f : 1.8f) * s); t.setStrokeJoin(Paint.Join.ROUND); t.setStrokeCap(Paint.Cap.ROUND);
+    Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(col);
+    if (area) { Path f = new Path(p); f.lineTo(lx, H); f.lineTo(0, H); f.close(); t.setShader(new LinearGradient(0, 0, 0, H, col & 0x66FFFFFF, col & 0x0AFFFFFF, Shader.TileMode.CLAMP)); g.drawPath(f, t); t.setShader(null); }
+    t.setStyle(Paint.Style.STROKE); t.setStrokeWidth((area ? 3f : 2.2f) * s); t.setStrokeJoin(Paint.Join.ROUND); t.setStrokeCap(Paint.Cap.ROUND);
     g.drawPath(p, t);
-    if (area) { t.setStyle(Paint.Style.FILL); g.drawCircle(lx, ly, 4 * s, t); }
+    if (area) { t.setStyle(Paint.Style.FILL); t.setAlpha(90); g.drawCircle(lx, ly, 8 * s, t); t.setAlpha(255); g.drawCircle(lx, ly, 4.5f * s, t); }
     return b;
   }
 }

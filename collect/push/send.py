@@ -44,25 +44,25 @@ def arrow(v):
 
 
 def message(data, wanted, fields=None):
-    fields = {"py": True, "pn": True, "vol": False, **(fields or {})}
+    fields = {"py": True, "pn": False, "vol": False, **(fields or {})}
     if not data:
         return {"title": "KREI ARGUS (테스트)", "body": "알림이 잘 연결됐습니다. 가격 인증키를 넣으면 매일 아침 이 자리에 시세가 옵니다.", "url": SITE}
     rows = pick(data["items"], wanted)[:6]
     d = data["updated"]
     def line(x):
-        name = x.get("label") or x["name"]
+        # 잠금화면에서 한 품목이 한 줄에 들어가게 짧게. 값은 홈과 같은 상자 가격 (index.html의 lkLine과 같은 모양)
+        name = re.sub(r"\(.*\)", "", x.get("label") or x["name"])
+        won = f"{x.get('b') or round(x['p'] * x.get('box', 1)):,}원/{x.get('u') or str(x.get('box', 1)) + 'kg'}"
         if x.get("nt"):  # 공사가 이어 올린 마지막 값
-            return f"{name} 거래 없음 · 마지막 값 {x['p']:,}원"
-        parts = [f"{name} {x['p']:,}원"]
-        if fields["py"]:
-            parts.append(f"전년 {arrow(x['py'])}")
+            return f"{name} {won} 거래 없음"
+        parts = [f"{name} {won}" + (f" {arrow(x['py'])}" if fields["py"] else "")]
         if fields["pn"]:
             parts.append(f"평년 {arrow(x['pn'])}")
         if fields["vol"] and x.get("t") is not None:
             parts.append(f"{x['t']:,.0f}톤")
         return " · ".join(parts)
     body = "\n".join(line(x) for x in rows)
-    return {"title": f"가락시장 {int(d[5:7])}.{int(d[8:])} · 이번 주 평균(원/kg)", "body": body, "url": SITE}
+    return {"title": f"가락시장 {int(d[5:7])}.{int(d[8:])} · 이번 주 평균" + (" · 전년비" if fields["py"] else ""), "body": body, "url": SITE}
 
 
 def main():
