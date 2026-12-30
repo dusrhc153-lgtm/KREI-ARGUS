@@ -1,4 +1,4 @@
-"""아이폰 위젯(Scriptable)이 읽는 작은 요약 파일 data/widget.json 을 만듭니다.
+"""아이폰 위젯(Scriptable)과 갤럭시 위젯 앱(widget/android)이 읽는 작은 요약 파일 data/widget.json 을 만듭니다.
 
 홈 요약(data/price/_home-*.json)의 값을 그대로 써서 앱과 같은 숫자가 나옵니다.
 품목 이름만 적은 항목(v가 빈칸)은 홈처럼 대표 품종의 공사 가격입니다. 품종을 섞어 계산한 '전체' 가격은 쓰지 않습니다.
@@ -42,7 +42,7 @@ def from_home(meta):
             # short는 위젯에 보이는 이름. 품목 항목은 어떤 품종인지 함께 적음
             short = ALIAS.get(v, v) if v else re.sub(r"\(.*\)", "", full) + ("·거래 없음" if r.get("nt") else "")
             rows.append({"id": f["id"], "v": v, "name": full if v else f["name"], "short": short, "label": full, "nt": bool(r.get("nt")),
-                         "box": r["box"], "p": round(r["p"]), "py": pct(r["p"], r["py"]), "pn": pct(r["p"], r["pn"]),
+                         "box": r["box"], "u": r.get("u") or f"{r['box']}kg", "b": round(r["p"] * r["box"]), "p": round(r["p"]), "py": pct(r["p"], r["py"]), "pn": pct(r["p"], r["pn"]),
                          "t": round(r["v"] / 1000, 1) if r["v"] else None, "from": day(r["s"]), "to": day(r["e"]), "w": r["w"][-12:]})
         items += sorted(rows, key=lambda q: len(q["name"]))  # 위젯은 이름 일부로도 찾으므로 짧은 이름이 먼저 걸리게
     return items

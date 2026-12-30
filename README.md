@@ -12,7 +12,10 @@
 | `assets/calc.js` | 시세 계산(주·월 묶기, 전년·평년, 반입량). 화면과 홈 요약 만들기가 함께 씀 |
 | `assets/chat.js`, `assets/chat.css`, `assets/chat-worker.js` | 아르고스에게 물어보기(모든 화면 오른쪽 아래). 외부 AI·서버·인증키 없이 브라우저 안에서 저장된 자료만 찾아 답함. 가격 계산은 화면과 같은 `calc.js`를 씀. 탭을 새로 열고 처음 누르면 큰 아르고스가 튀어 와 창을 엶(`chat.js`의 `hop`). 알아듣는 다른 이름은 `chat-worker.js`의 `SAY`, 질문 읽기는 `parse` |
 | `config/view.json` | 기준 연도(화면의 올해). `"auto"`는 자료의 가장 최근 연도, `2025`처럼 적으면 그해 12월 31일까지의 자료로 전년·평년·그래프 연도 이름을 계산. 관리자 메뉴에서 바꾸면 `.github/workflows/view-year.yml`이 요약(`_home-*`, `_sum-*`)과 위젯을 다시 만듦 |
-| `assets/nav.js`, `assets/nav.css` | 공통 디자인(색·글꼴·카드)과 이동 메뉴(PC 위쪽 탭, 휴대폰 아래 탭 바) |
+| `assets/nav.js`, `assets/nav.css` | 공통 디자인(색·글꼴·카드)과 이동 메뉴(PC 위쪽 탭, 휴대폰 아래 탭 바: 홈·가격동향·반입량·비교·더보기). 휴대폰(640px까지)은 결과만 보는 화면이라, PC에서 하는 일(내려받기·올리기·모형·PC용 앱·관리자)은 `class="pc-only"`로 숨김 |
+| `widget/krei-widget.js` | 아이폰 위젯(Scriptable). Parameter에 품목 하나를 적으면 그 품목만 크게 |
+| `widget/android/`, `downloads/widget/` | 갤럭시 위젯 앱의 원본과 만든 파일(apk). 만드는 법은 `widget/android/build.sh`. 서명 열쇠는 저장소에 두지 않음 |
+| `data/widget.json` | 두 위젯이 읽는 요약. `collect/widget/summary.py`가 만듦 |
 | `assets/fruits/*.jpg` | 품목 사진 (Fruits-360, MIT) |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | 홈 화면 설치·오프라인 |
 | `collect/price/fetch.py`, `fruits.json` | 가락시장 시세 수집 (표준 라이브러리만) |

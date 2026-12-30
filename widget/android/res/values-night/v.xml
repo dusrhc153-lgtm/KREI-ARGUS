@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="card">#FF2E3036</color><color name="ink">#FFFFFFFF</color><color name="mute">#FFA9ADB6</color><color name="soft">#FF232428</color>
+  <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar"><item name="android:windowBackground">@color/soft</item><item name="android:statusBarColor">@color/soft</item></style>
+</resources>
