@@ -113,7 +113,25 @@ function selBody(){
  // 전년 착색률도 같은 품종의 같은 범위끼리만 견줍니다
  const pd=findSet(colors,variety,year-1),pv=own?pd?.places.find(p=>p.region===zoom&&p.name===city)?.avg:zoom?pd?.regions[zoom]?.avg:national(pd);
  const color=`<div class="szblock"><h3>착색률</h3>`+(cv==null?'<p class="eyebrow">자료 없음</p>':`<b class="big num">${pct(cv)}</b><p class="eyebrow">${city&&!own?`${city} 자료가 없어 ${R[zoom].name} 평균입니다. `:""}${cd?`사진 ${num(cd.n)}장`:"시·도 평균의 평균"}${pv==null?"":` · ${year-1}년 ${pct(pv)}`}</p>`)+"</div>";
- $("cmSelBody").innerHTML=`<h2>${esc(where)}</h2>${color}<div class="szblock"><h3>크기·무게</h3>${sizeBody()}</div>`}
+ $("cmSelBody").innerHTML=`<h2>${esc(where)}</h2>${color}<div class="szblock"><h3>크기·무게</h3>${sizeBody()}</div>`;moveTri()}
+/* 삼각형 그림을 지금 보이는 모양에서 새 값으로 부드럽게 옮깁니다. 처음이거나 앞 모양이 없으면 가운데에서 펼칩니다.
+   화면 밖에 있으면 보일 때 시작합니다 */
+let triNow={},triAnim=0,triSeen=null;
+function moveTri(){
+ cancelAnimationFrame(triAnim);triSeen?.disconnect();
+ const el=$("cmSelBody").querySelector(".tri");if(!el){triNow={};return}
+ const parts=["base","prev","now"].flatMap(k=>{const p=el.querySelector("polygon."+k);return p?[{k,p,dots:[...el.querySelectorAll(k==="now"?".dn":k==="prev"?".dp":".none")],to:p.getAttribute("points").split(/[ ,]/).map(Number)}]:[]});
+ const nums=[...el.querySelectorAll(".v")].map((n,i)=>({n,f:S.FIELDS[i],text:n.textContent,to:parseFloat(n.textContent)}));
+ const goal={num:nums.map(x=>x.to)};parts.forEach(x=>goal[x.k]=x.to);
+ if(still){triNow=goal;return}
+ const from=Object.fromEntries([...parts.map(x=>[x.k,triNow[x.k]||x.to.map((_,i)=>i%2?162:200)]),["num",triNow.num||nums.map(x=>x.to*.9)]]);
+ const draw=e=>{const at=k=>goal[k].map((v,i)=>from[k][i]+(v-from[k][i])*e);triNow={num:at("num")};
+  parts.forEach(({k,p,dots})=>{const v=triNow[k]=at(k);p.setAttribute("points",v.map(n=>n.toFixed(1)).join(" "));dots.forEach((d,i)=>{d.setAttribute("cx",v[i*2].toFixed(1));d.setAttribute("cy",v[i*2+1].toFixed(1))})});
+  nums.forEach(({n,f,text},i)=>{n.textContent=e<1?triNow.num[i].toFixed(f.digits)+f.unit:text})};
+ draw(0);
+ triSeen=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;triSeen.disconnect();const t0=performance.now();
+  (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/790));draw(1-(1-k)**3);if(k<1)triAnim=requestAnimationFrame(step)})(t0)},{threshold:.3});
+ triSeen.observe(el)}
 function sizeBody(){
  if(sizeErr)return'<p class="eyebrow">크기·무게 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
  if(!year)return'<p class="eyebrow">아직 올린 실측 자료가 없습니다</p>';
