@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.net.Uri;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.util.Locale;
 import org.json.JSONArray;
@@ -53,19 +54,25 @@ final class Draw {
     boolean wide = wDp >= 200;
     v.setImageViewResource(R.id.img, icon(x.optString("id")));
     v.setTextViewText(R.id.name, x.optString("short"));
-    v.setTextViewText(R.id.day, wide ? Data.day(d) + "까지" : Data.day(d));
+    v.setTextViewText(R.id.day, Data.day(d) + "까지");
     v.setTextViewText(R.id.price, won(x));
     v.setTextViewText(R.id.unit, "원/" + x.optString("u"));
+    // 좁은 위젯: 이름과 값이 잘리지 않게 단위·날짜를 아래 줄로, 아주 좁으면 전년만
+    v.setTextViewText(R.id.sub, "원/" + x.optString("u") + " · " + Data.day(d));
+    v.setViewVisibility(R.id.day, wide ? View.VISIBLE : View.GONE);
+    v.setViewVisibility(R.id.unit, wide ? View.VISIBLE : View.GONE);
+    v.setViewVisibility(R.id.sub, wide ? View.GONE : View.VISIBLE);
+    v.setViewVisibility(R.id.pn, wDp >= 160 ? View.VISIBLE : View.GONE);
     int dp = android.util.TypedValue.COMPLEX_UNIT_DIP;
     v.setTextViewTextSize(R.id.price, dp, wide ? 34 : 26);
-    v.setTextViewTextSize(R.id.name, dp, wide ? 17 : 14);
+    v.setTextViewTextSize(R.id.name, dp, wide ? 17 : wDp >= 150 ? 14 : 13);
     for (int[] q : new int[][] {{R.id.py, 0}, {R.id.pn, 1}}) {
       String k = q[1] == 0 ? "py" : "pn";
       v.setTextViewText(q[0], (q[1] == 0 ? "전년 " : "평년 ") + rate(x, k));
       v.setTextColor(q[0], tone(x, k));
       v.setTextViewTextSize(q[0], dp, wide ? 15 : 12);
     }
-    v.setImageViewBitmap(R.id.chart, chart(c, x, Math.max(80, wDp - 24), Math.max(24, hDp - (wide ? 108 : 92)), true));
+    v.setImageViewBitmap(R.id.chart, chart(c, x, Math.max(80, wDp - 24), Math.max(24, hDp - 108), true));
     v.setOnClickPendingIntent(R.id.root, open(c, x.optString("id"), code));
     return v;
   }
@@ -80,12 +87,13 @@ final class Draw {
       if (!x.optString("v").isEmpty()) continue;
       RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.row);
       r.setImageViewResource(R.id.img, icon(x.optString("id")));
-      r.setTextViewText(R.id.name, x.optString("short"));
-      r.setTextViewText(R.id.unit, "원/" + x.optString("u"));
+      String name = x.optString("name"), kind = x.optString("short").replaceFirst("^" + name + " ?", "");
+      r.setTextViewText(R.id.name, name);
+      r.setTextViewText(R.id.unit, (kind.isEmpty() ? "원/" : kind + " ") + x.optString("u"));
       r.setTextViewText(R.id.price, won(x));
       r.setTextViewText(R.id.py, rate(x, "py"));
       r.setTextColor(R.id.py, tone(x, "py"));
-      r.setImageViewBitmap(R.id.chart, chart(c, x, 56, 22, false));
+      r.setImageViewBitmap(R.id.chart, chart(c, x, 48, 24, false));
       r.setOnClickPendingIntent(R.id.row, open(c, x.optString("id"), 1000 + n++));
       v.addView(R.id.rows, r);
     }
