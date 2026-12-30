@@ -300,6 +300,32 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 .ipk .chiprow{flex-wrap:wrap;overflow:visible}
 .ipk .chiprow button[aria-pressed=true]{background:light-dark(color-mix(in srgb,var(--accent) 86%,#000),color-mix(in srgb,var(--accent) 70%,#000));color:#fff}
 .tile small.stale{display:block;color:var(--up);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all}
+.dla{display:inline-flex;align-items:center;text-decoration:none}
+/* ── 휴대폰 화면 (640px까지). PC 화면에는 영향 없음 ── */
+#trOpt>summary{display:none}
+@media(max-width:640px){
+.page{padding-left:12px;padding-right:12px}
+.chart svg{height:300px}.legend{font-size:14px;gap:8px 14px}.legend i{width:16px;height:4px}.tip{font-size:14px}
+/* 홈: 품목마다 한 줄 카드 */
+.side .dhead{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:4px 4px 0}.side .dhead>span:first-child{display:contents}.side .dhead .eyebrow{flex:1 0 100%;font-size:13px}.side .dhead h2{flex:1;font-size:20px}.side .dhead .btn{min-height:40px;padding:0 12px;font-size:14px;background:var(--card)}
+.tiles{grid-template-columns:minmax(0,1fr);gap:8px}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 16px}
+.tile .top img{width:44px;height:44px}.tile .top b{font-size:17px}.tile .top small{font-size:13px}
+.tile .p{margin:0;text-align:right;font-size:26px;line-height:1.1}.tile .p small{display:block;margin:2px 0 0;font-size:13px}
+.tile .pills{margin:0;gap:6px}.tile .pills{flex-wrap:nowrap}.tile .pill{font-size:13px;padding:3px 7px}
+.tile svg{grid-row:2;grid-column:2;width:112px;height:40px;margin:0}
+.tile .tv{grid-column:1/-1;margin:0;padding-top:8px;font-size:14px}.tile .tv .pill{background:none;padding:0}
+/* 가격동향·반입량: 품목 → 값 → 그래프 순서로 첫 화면에 */
+#detail{gap:10px}#detail>.dhead{padding-top:0}#detail>.dhead .eyebrow{display:none}#detail>.dhead h2{font-size:22px}
+.tset{padding:8px 12px}.tset .prow{padding:3px 0}.tset>.prow{grid-template-columns:minmax(0,1fr)}.tset>.prow>b{display:none}
+#trOpt>summary{display:flex;gap:10px;font-size:14px;font-weight:600;justify-content:flex-start}#trOpt>summary b{color:var(--mute);font-weight:600}#trOpt>summary .now{flex:1}#trOpt>summary em{font-style:normal;color:var(--accent)}#trOpt[open]>summary em{display:none}#trOpt>summary::after{width:8px;height:8px}
+#heroCard{display:flex;flex-direction:column}#heroCard>*{width:100%}#heroCard #boxLine{order:9;font-size:13px}
+#heroCard .hero-top{flex-wrap:nowrap}#heroCard .hero-top .t{flex:1}#heroCard .hero-top .t b{font-size:18px}#heroCard .hero-top .repbtn{order:0;margin:0}#heroCard .hero-top .back{display:none}
+#heroCard #period{display:none}#trStat{display:contents}#trStat>div{margin-top:10px}#trStat>div+div{order:8;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}#trStat .eyebrow{font-size:13px}#trStat .big{font-size:32px}#trStat>div+div .big{font-size:24px}#trStat .big small{font-size:14px}#trStat .pills{gap:4px;margin-top:6px}
+.trz:not([hidden]){display:flex;justify-content:space-between;gap:8px;margin-top:14px}.trz .seg button{padding:0 11px}#heroCard .lgtop{margin-top:10px}
+.trtbl th,.trtbl td{padding:11px 4px;font-size:15px;letter-spacing:0}.trtbl :is(th,td):is(:nth-child(3),:nth-child(5)){display:none}
+}
+@media(max-width:374px){.tile .pills{flex-wrap:wrap}.tile svg{width:84px}.tile .p{font-size:23px}#trStat .big{font-size:28px}.trz .seg button{padding:0 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -309,7 +335,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 <main class="page layout view" id="v-home">
  <div class="side">
   <div class="card watch" id="brief"><button class="eye" type="button" data-argus></button><div class="br-stage" id="brStage"></div></div>
-  <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>품목별 가격동향</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">잠금화면</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
+  <div class="dhead"><span><span class="eyebrow" id="listDate">가락시장 · 원/kg</span><h2>품목별 가격동향</h2></span><span style="display:flex;gap:6px;flex:none;white-space:nowrap"><button class="btn" id="lockGo" type="button">위젯</button><button class="btn" id="grpEdit" type="button">그룹 편집</button></span></div>
   <div class="seg dtab" role="group" aria-label="기간 단위" id="hUnit"><button type="button" data-u="day">일별</button><button type="button" data-u="week">주별</button><button type="button" data-u="month">월별</button></div>
   <div class="chiprow" id="grpBar" role="group" aria-label="그룹"></div>
   <div class="tiles" id="cards"></div>
@@ -323,17 +349,20 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="card tset">
    <div class="prow"><b>품목</b><div class="chiprow" id="fruitBar" role="group" aria-label="품목"></div></div>
    <div class="prow"><b>품종</b><div class="chiprow" id="varBar" role="group" aria-label="품종"></div></div>
+   <details id="trOpt" open><summary><b>조건</b><span class="now"></span><em>변경</em></summary>
    <div class="prow" data-tm="p"><b>무게</b><div class="chiprow" id="unitBar" role="group" aria-label="무게 단위"></div></div>
    <div class="prow" data-tm="p"><b>등급</b><div class="chiprow" id="gradeBar" role="group" aria-label="등급"></div></div>
    <div class="prow"><b>단위</b><div><div class="seg" role="group" aria-label="기간 단위" id="unit"><button type="button" data-u="day">일별</button><button type="button" data-u="week">주별</button><button type="button" data-u="month">월별</button></div></div></div>
    <div class="prow"><b>기간</b><div class="trk"><div class="seg" role="group" aria-label="기간 고르는 방법" id="trK"><button type="button" data-k="crop">연산</button><button type="button" data-k="date">날짜</button></div>
     <span class="dts" id="trD"><input type="date" id="trA" aria-label="시작일"> ~ <input type="date" id="trB" aria-label="종료일"></span></div></div>
    <div class="prow" id="trYr"><b></b><div class="chiprow" id="trY" role="group" aria-label="연산"></div></div>
+   </details>
   </div>
-  <div class="card">
+  <div class="card" id="heroCard">
    <div class="hero-top"><a class="back" href="#home" aria-label="홈으로">‹</a><img class="ava" id="heroImg" alt=""><div class="t"><b id="heroName">불러오는 중…</b><span class="eyebrow" id="period"></span></div><button class="repbtn" id="repBtn" type="button" aria-pressed="false" title="홈 화면 '전체 품목'에 이 품종을 대표로 보여줍니다">대표</button><button class="star" id="favBtn" type="button" aria-pressed="false" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg></button></div>
    <div class="cstats" id="trStat"></div>
    <div class="eyebrow" id="boxLine"></div>
+   <div class="trz" id="trZ" hidden><div id="trU"></div><div class="seg" role="group" aria-label="그래프 범위" id="trW"><button type="button" data-z="near">최근</button><button type="button" data-z="all">전체</button></div></div>
    <div class="legend lgtop" id="lgT"></div>
    <div class="chart"><svg id="chT" role="img" aria-label="추이 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipT"></div></div>
    <div class="eyebrow trnote" id="trNote"></div>
@@ -341,7 +370,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="card">
    <details id="tblBox" open><summary>기간별 표</summary>
     <div class="scroll trtbl"><table id="tbl"></table></div>
-    <div class="btns"><button class="btn primary" id="dlCsv" type="button">엑셀용 CSV</button><button class="btn" id="cpCsv" type="button">표 복사</button><button class="btn" id="dlAll" type="button">전 품목 일별 CSV</button></div>
+    <div class="btns pc-only"><button class="btn primary" id="dlCsv" type="button">엑셀용 CSV</button><button class="btn" id="cpCsv" type="button">표 복사</button><button class="btn" id="dlAll" type="button">전 품목 일별 CSV</button></div>
    </details>
   </div>
   <div class="card">
@@ -403,7 +432,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="scroll"><table id="yvSum"></table></div>
    <div data-ms="p" class="scroll" style="margin-top:16px"><table id="yvTblp"></table></div>
    <div data-ms="v" class="scroll" style="margin-top:16px"><table id="yvTblv"></table></div>
-   <div class="btns"><button class="btn primary" id="yvCsv" type="button">엑셀용 CSV</button></div>
+   <div class="btns pc-only"><button class="btn primary" id="yvCsv" type="button">엑셀용 CSV</button></div>
    <p class="foot" style="margin:0">평균은 거래일 평균가의 평균입니다. 그래프는 고른 연도 모두 값이 없는 기간을 빼고 붙여 그립니다. 그래프의 반입량은 자료를 다 받은 기간만 나옵니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
   </details>
   </div>
@@ -414,7 +443,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <section data-ms="p"><h3 class="mh">가격 <small id="capFp"></small></h3><div class="chart"><svg id="chFp" role="img" aria-label="품목별로 겹친 가격 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipFp"></div></div><div class="scroll"><table class="mixsum" id="fcSump"></table></div></section>
    <section data-ms="v"><h3 class="mh">반입량 <small id="capFv"></small></h3><div class="chart"><svg id="chFv" role="img" aria-label="품목별로 겹친 반입량 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipFv"></div></div><div class="scroll"><table class="mixsum" id="fcSumv"></table></div></section>
    <details style="margin-top:8px"><summary>기간별 표</summary><div data-ms="p" class="scroll"><table id="fcTblp"></table></div><div data-ms="v" class="scroll" style="margin-top:16px"><table id="fcTblv"></table></div>
-    <div class="btns"><button class="btn primary" id="fcCsv" type="button">엑셀용 CSV</button></div></details>
+    <div class="btns pc-only"><button class="btn primary" id="fcCsv" type="button">엑셀용 CSV</button></div></details>
    <p class="foot" id="fcFoot" style="margin:8px 0 0"></p>
   </div>
  </div>
@@ -443,7 +472,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <section data-ms="p"><h3 class="mh">가격 <small id="capCp"></small></h3><div class="chart"><svg id="chCp" role="img" aria-label="품종별로 겹친 가격 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipCp"></div></div><div class="scroll"><table class="mixsum" id="vcSump"></table></div></section>
    <section data-ms="v"><h3 class="mh">반입량 <small id="capCv"></small></h3><div class="chart"><svg id="chCv" role="img" aria-label="품종별로 겹친 반입량 그래프. 같은 값이 아래 표에 있습니다"></svg><div class="tip" id="tipCv"></div></div><div class="scroll"><table class="mixsum" id="vcSumv"></table></div></section>
   <details style="margin-top:8px"><summary>기간별 표</summary><div data-ms="p" class="scroll"><table id="vcTblp"></table></div><div data-ms="v" class="scroll" style="margin-top:16px"><table id="vcTblv"></table></div>
-   <div class="btns"><button class="btn primary" id="vcCsv" type="button">엑셀용 CSV</button></div></details>
+   <div class="btns pc-only"><button class="btn primary" id="vcCsv" type="button">엑셀용 CSV</button></div></details>
   <p class="foot" style="margin:8px 0 0">평균은 거래일 평균가의 평균입니다. 전년비와 평년비는 같은 기간끼리 비교합니다. 무게 단위가 다른 품종이 섞이면 1kg 가격으로 보여 줍니다. 반입량은 모든 등급과 무게 단위를 합친 물량입니다.</p>
  </div>
 </main>
@@ -475,12 +504,12 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <h3 class="h3">연도별</h3>
   <section data-ms="p"><h3 class="mh">가격 <small id="hoCapP"></small></h3><div class="scroll"><table class="hotbl" id="hoTblp"></table></div></section>
   <section data-ms="v"><h3 class="mh">반입량 <small>톤 · 모든 등급과 무게 합계</small></h3><div class="scroll"><table class="hotbl" id="hoTblv"></table></div></section>
-  <div class="btns"><button class="btn primary" id="hoCsv" type="button">엑셀용 CSV</button></div>
+  <div class="btns pc-only"><button class="btn primary" id="hoCsv" type="button">엑셀용 CSV</button></div>
   <p class="foot" style="margin:0">가격은 거래일 평균가의 평균입니다. 반입량은 모든 등급과 무게 단위를 합친 물량입니다. '전체'는 해마다 품종 구성이 달라, 품종을 골라야 더 정확합니다.</p>
  </div>
 </main>
 <main class="page view stackv" id="v-data" hidden>
- <div class="seg dtab" role="group" aria-label="자료 종류" id="dTab"><button type="button" data-t="data" aria-pressed="true">가격·반입량</button><button type="button" data-t="auction" aria-pressed="false">경매 결과</button></div>
+ <div class="seg dtab pc-only" role="group" aria-label="자료 종류" id="dTab"><button type="button" data-t="data" aria-pressed="true">가격·반입량</button><button type="button" data-t="auction" aria-pressed="false">경매 결과</button></div>
  <div class="stackv" id="dDown">
  <div class="card">
   <h2>내려받기</h2>
@@ -502,7 +531,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <h2>경매 결과 <small class="eyebrow" id="axCount"></small></h2>
   <div class="pick" style="margin:10px 0 12px"><div class="chiprow" id="axFruit" role="group" aria-label="품목"></div><div class="chiprow" id="axDays" role="group" aria-label="날짜"></div><div class="chiprow" id="axVar" role="group" aria-label="품종"></div><div class="chiprow" id="axUnit" role="group" aria-label="무게 단위"></div><div class="chiprow" id="axGrade" role="group" aria-label="등급"></div></div>
   <div class="scroll" style="max-height:560px;overflow:auto"><table class="ax" id="axTbl"></table></div>
-  <div class="btns" style="margin-top:10px"><button class="btn primary" id="axCsv" type="button">이 날 경매 결과 CSV</button></div>
+  <div class="btns pc-only" style="margin-top:10px"><button class="btn primary" id="axCsv" type="button">이 날 경매 결과 CSV</button></div>
   <p class="eyebrow" style="margin:8px 0 0">경락: 한 상자 값, 최근 두 달</p>
  </div>
 </main>
@@ -514,15 +543,29 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   <div class="seg" role="group" aria-label="바탕"><button type="button" data-mode="auto">기기 설정대로</button><button type="button" data-mode="light">밝게</button><button type="button" data-mode="dark">짙은 회색</button></div></div>
  <div class="card"><h3 class="h3">앱 설치</h3>
   <ol class="steps"><li><b>iPhone</b> 사파리 공유 버튼 → <b>홈 화면에 추가</b></li><li><b>Android</b> 크롬 ⋮ → <b>홈 화면에 추가</b></li></ol></div>
- <a class="card adminlink" href="#lock"><span><b>잠금화면 설정</b><span class="eyebrow">갤럭시 알림, 아이폰 위젯</span></span><span aria-hidden="true">›</span></a>
+ <a class="card adminlink" href="#lock"><span><b>위젯·알림</b><span class="eyebrow">갤럭시, 아이폰</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">계산 방법</h3>
   <ul class="steps"><li><b>가격</b> 공사가 발표하는 등급별 평균가. 주·월 값은 농업관측 월보처럼 거래일 가격을 단순 평균합니다. 공사 값은 빼거나 고치지 않으므로, 거래가 없는 날 공사가 다시 올린 마지막 값도 들어 있습니다. '전체' 품종 가격은 공사 값이 아니라 품종별 물량으로 가중해 계산한 값이며, 물량을 모르는 날은 비워 둡니다.</li><li><b>반입량</b> 모든 등급과 무게 단위를 합친 경매 물량. 아직 받지 않은 기간은 –, 오늘 것은 오후에 다 모인 뒤 들어가며, 포도는 수입도 들어 있습니다.</li><li><b>전년</b> 일별은 1년 전 앞뒤 3일 평균(반입량은 같은 요일 3주 평균), 주별은 52주 전 같은 주, 월별은 1년 전 같은 달. 진행 중이면 같은 날 수만큼만 비교합니다.</li><li><b>명절</b> 설 5주 전부터 2주 뒤까지의 일별·주별은 지난 설에 날짜를 맞춰 비교합니다. 추석 무렵에는 추석에 맞춘 전년비를 따로 보여 줍니다. <a href="#holiday">명절 비교</a>는 기준 연도의 명절 앞뒤를 전년, 평년과 비교합니다.</li><li><b>기준 연도</b> 화면의 올해입니다. 관리자 메뉴에서 바꾸면 전년과 평년도 그 연도에 맞춰 계산합니다.</li><li><b>평년</b> 지난 5년 중 가장 높은 해와 낮은 해를 뺀 평균. 5년이 안 되면 있는 해의 평균입니다.</li></ul></div>
- <a class="card adminlink" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">기준 연도, 인증키, 수집, 앱 배포</span></span><span aria-hidden="true">›</span></a>
+ <a class="card adminlink pc-only" href="#admin"><span><b>관리자 메뉴</b><span class="eyebrow">기준 연도, 인증키, 수집, 앱 배포</span></span><span aria-hidden="true">›</span></a>
  <div class="card"><h3 class="h3">자료 출처</h3>
   <ul class="steps"><li>가격·반입량: 서울시농수산식품공사 오픈데이터 (가락시장 6개 청과법인)</li><li>뉴스: 구글 뉴스, 네이버 뉴스</li><li>과일 아이콘: Microsoft Fluent Emoji(MIT 라이선스). 배·단감은 고쳐 씀</li></ul></div>
 </main>
 <main class="page view stackv" id="v-lock" hidden>
- <div class="card"><div class="eyebrow">갤럭시 · 아이폰</div><h2>잠금화면</h2>
+ <div class="dhead"><span><h2>위젯</h2></span></div>
+ <div class="card" data-os="android"><h3 class="h3">갤럭시</h3>
+  <p class="eyebrow" style="margin:0">준비 중</p>
+ </div>
+ <div class="card" data-os="ios"><h3 class="h3">아이폰</h3>
+  <ol class="steps"><li>무료 앱 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a> 설치</li>
+  <li><b>스크립트 복사</b> → Scriptable <b>+</b> → 붙여 넣기 → 이름 <b>과수 시세</b></li>
+  <li>홈 화면 길게 누르기 → 편집 → 위젯 추가 → Scriptable</li>
+  <li>위젯 길게 누르기 → 위젯 편집 → Script <b>과수 시세</b>, Parameter에 품목 이름</li></ol>
+  <div class="btns" style="margin:10px 0"><button class="btn primary" type="button" id="wgScript">스크립트 복사</button></div>
+  <div class="flabel">Parameter 복사</div><div class="chiprow" id="wgPick" style="flex-wrap:wrap"></div>
+  <p class="eyebrow" style="margin:8px 0 0">비우면 6개 품목 · 잠금화면은 시계 아래 칸에서 추가</p>
+ </div>
+ <div class="dhead"><span><h2>잠금화면 알림</h2></span></div>
+ <div class="card">
   <div class="lockprev" aria-label="잠금화면 미리보기"><div class="lpclock" id="lpClock">7:00</div><div class="lpnote"><div class="lph"><img src="assets/icon-192.png" alt=""><b>KREI ARGUS</b><span>지금</span></div><b id="lpTitle"></b><div id="lpBody"></div></div></div>
  </div>
  <div class="card"><h3 class="h3">알림 (이 휴대폰)</h3>
@@ -540,17 +583,9 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
    <div class="btns"><button class="btn" type="button" id="pushCopy">코드 복사</button></div></div>
  </div>
  <div class="card"><h3 class="h3">품목</h3>
-  <p class="eyebrow" style="margin:0 0 8px">켠 순서대로 위젯 3개, 알림 6개까지</p>
+  <p class="eyebrow" style="margin:0 0 8px">켠 순서대로 6개까지</p>
   <div class="chiprow" id="lkFill"></div>
   <div id="lkItems"></div>
- </div>
- <div class="card"><h3 class="h3">아이폰 위젯</h3>
-  <ol class="steps"><li>App Store에서 무료 앱 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a>을 설치합니다.</li>
-  <li><b>스크립트 복사</b> → Scriptable 열고 오른쪽 위 <b>+</b> → 붙여 넣기 → 제목을 <b>과수 시세</b>로 바꾸고 Done.</li>
-  <li>잠금화면을 길게 눌러 사용자화 → 시계 아래 칸 → <b>Scriptable</b>. 홈 화면도 길게 눌러 + → Scriptable.</li>
-  <li>위젯을 눌러 Script는 과수 시세, Parameter에는 <b>설정값 복사</b>한 값을 붙여 넣습니다. 품목을 바꾸면 다시 복사해 넣습니다.</li></ol>
-  <div class="btns" style="margin:10px 0"><button class="btn primary" type="button" id="wgScript">스크립트 복사</button><button class="btn" type="button" id="wgParam">설정값 복사</button></div>
-  <input id="wgOut" readonly style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:var(--soft);color:inherit" aria-label="위젯 설정값">
  </div>
  <p class="foot" style="padding:0 4px">갤럭시 잠금화면에 내용이 안 보이면 설정 → 잠금화면 → 알림 → 내용 표시를 켜 주세요.</p>
 </main>
@@ -863,6 +898,11 @@ $("grpImport").onclick=()=>{try{const c=$("grpCode").value.trim().replace(/^KREI
  for(const k of (j.fav||[]).filter(ok))if(!st.fav.includes(k))st.fav.push(k);
  for(const g of (j.groups||[])){if(!g||typeof g.name!=="string")continue;const items=(g.items||[]).filter(ok).slice(0,60),ex=st.groups.find(x=>x.name===g.name);if(ex){for(const k of items)if(!ex.items.includes(k))ex.items.push(k)}else st.groups.push({name:g.name.slice(0,20),items})}
  $("grpCode").value="";save();renderDlg();toast("가져왔습니다")}catch(e){toast("코드 오류")}};
+/* 휴대폰: 세로축을 "5만"처럼 짧게, 글씨와 선은 굵게. 그래프 높이는 CSS */
+const PH=matchMedia("(max-width:640px)");
+const axis=(v,step,mx)=>PH.matches&&mx>=2e4?v?(v/1e4).toLocaleString("ko-KR",{maximumFractionDigits:2})+"만":"0":fmt(v,step<1?1:0);
+const hideTip=e=>{if(!e.target.closest?.(".chart"))document.querySelectorAll(".chart .tip").forEach(t=>t.style.display="none")};
+addEventListener("pointerdown",hideTip);
 function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
 const calm=matchMedia("(prefers-reduced-motion: reduce)");
 function countTo(el,to,suf="원/kg",dg=0){const from=el._v??to*.9,t0=performance.now(),D=calm.matches?0:690;el._v=to;cancelAnimationFrame(el._raf);
@@ -870,9 +910,15 @@ function countTo(el,to,suf="원/kg",dg=0){const from=el._v??to*.9,t0=performance
 // 화면 아래쪽에 있는 그래프는 보일 때까지 멈춰 두었다가, 스크롤해서 보이면 움직이기 시작
 const ioPlay=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.remove("later");ioPlay.unobserve(e.target)}},{threshold:.35});
 function playInView(el){ioPlay.unobserve(el);el.classList.add("later");ioPlay.observe(el)}
+/* 휴대폰 그래프는 최근 반년과 앞으로 5주(전년·평년)만 먼저 보임. '전체'를 누르면 고른 기간 모두 */
+const nearCut=(rows,u)=>{const e=rows.findLast(b=>!b.f)?.s;return e==null?rows:rows.filter(b=>b.s>=e-182&&b.s<=e+35)};
+const canNear=(rows,u)=>PH.matches&&u!=="month"&&st.tr.k==="crop"&&nearCut(rows,u).length<rows.length;
+const nearOf=(rows,u)=>canNear(rows,u)&&st.tz!=="all"?nearCut(rows,u):null;
+$("trW").onclick=e=>{const b=e.target.closest("button");if(b){st.tz=b.dataset.z;save();drawChart()}};
 /* 가격동향·반입량 그래프. rows: trendRows()의 칸에 x(이번)·y(전년)·n(평년)을 넣은 것 */
 function drawChart(){
- const {rows:all,isV,u,names,f,unit}=TR,cut=isV?new Set():cutOf(all),bs=all.filter((b,i)=>!cut.has(i));
+ const {isV,u,names,f,unit}=TR,near=nearOf(TR.rows,u),all=near||TR.rows,cut=isV?new Set():cutOf(all),bs=all.filter((b,i)=>!cut.has(i)),P=PH.matches,FS=P?13:11;
+ $("trZ").hidden=!P;$("trW").hidden=!canNear(TR.rows,u);$("trW").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.z==="near")===!!near));
  const svg=$("chT"),tip=$("tipT"),W=svg.clientWidth||600,H=svg.clientHeight||230;
  $("lgT").innerHTML=`<span><i style="background:var(--s1)"></i>${names[0]}</span><span><i style="background:var(--s2)"></i>${names[1]}</span>`+NORML();
  $("trNote").textContent=[TR.season?`출하기 ${TR.season}만 표시`:"",cut.size?`전년·평년 값 없는 ${cut.size}${{day:"일",week:"주",month:"개월"}[u]}은 표에만 표시`:"",isV&&TR.part].filter(Boolean).join(" · ");
@@ -880,19 +926,19 @@ function drawChart(){
  if(!xs.length){svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">${TR.season?"출하 없는 기간":"자료 없음"}</text>`;return}
  let mn=isV?0:Math.min(...xs),mx=Math.max(...xs);const pad=(mx-mn)*.08||1;mn=isV?0:Math.max(0,mn-pad);mx+=pad;
  const step=niceStep((mx-mn)/4);mn=Math.floor(mn/step)*step;mx=Math.ceil(mx/step)*step;
- const L=54,R=8,T=10,B=24,pw=W-L-R,ph=H-T-B,n=bs.length,long=bs.at(-1).s-bs[0].s>400;
+ const L=P?46:54,R=8,T=10,B=P?28:24,pw=W-L-R,ph=H-T-B,n=bs.length,long=bs.at(-1).s-bs[0].s>400;
  const x=i=>L+(n===1?pw/2:(i+.5)*pw/n),y=v=>T+ph-(v-mn)/(mx-mn)*ph;
  let g=`<defs><linearGradient id="chTg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)" stop-opacity=".22"/><stop offset="1" stop-color="var(--s1)" stop-opacity="0"/></linearGradient></defs>`;
- for(let v=mn;v<=mx+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v===mn?"":"2 4"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v,step<1?1:0)}</text>`;
+ for(let v=mn;v<=mx+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v===mn?"":"2 4"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="${FS}" fill="var(--mute)">${axis(v,step,mx)}</text>`;
  const every=Math.ceil(n/Math.max(2,Math.floor(pw/70)));
- bs.forEach((b,i)=>{if((n-1-i)%every===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===n-1&&n>1?"end":"middle"}" font-size="11" fill="var(--mute)">${label(b,long?"month":u)}</text>`;
+ bs.forEach((b,i)=>{if((n-1-i)%every===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===n-1&&n>1?"end":"middle"}" font-size="${FS}" fill="var(--mute)">${label(b,long?"month":u)}</text>`;
   if(b.br)g+=`<line x1="${(x(i)+x(i-1))/2}" x2="${(x(i)+x(i-1))/2}" y1="${T}" y2="${T+ph}" stroke="var(--line)"/>`}); // 물량 없는 달을 뺀 자리
  // 빈 칸은 건너뛰어 앞뒤를 이음. 반입량의 이번 값만 끊어 둠(자료를 아직 다 받지 못한 기간이라)
  const path=key=>{let d="",on=false;bs.forEach((b,i)=>{const v=b[key];if(v==null){on&&=!(isV&&key==="x");return}d+=`${on?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;on=true});return d};
  const line=(key,color,dash,w)=>`<path d="${path(key)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash?' stroke-dasharray="4 4" class="fade"':' pathLength="1" class="draw"'}/>`;
  const i0=bs.findIndex(b=>b.x!=null),i1=bs.findLastIndex(b=>b.x!=null),d=path("x");
  if(i1>i0&&d.lastIndexOf("M")===0)g+=`<path class="fade" d="${d}L${x(i1)},${y(mn)}L${x(i0)},${y(mn)}Z" fill="url(#chTg)"/>`;
- g+=line("n","var(--norm)",1,1.6)+line("y","var(--s2)",0,1.6)+line("x","var(--s1)",0,2.4);
+ g+=line("n","var(--norm)",1,P?2:1.6)+line("y","var(--s2)",0,P?2.2:1.6)+line("x","var(--s1)",0,P?3.4:2.4);
  if(i1>=0)g+=`<circle class="fade dot" cx="${x(i1)}" cy="${y(bs[i1].x)}" r="4.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>`;
  g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" stroke-width="1" opacity="0"/><circle class="cd" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2" opacity="0"/><rect class="hit" x="${L}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
@@ -903,7 +949,7 @@ function drawChart(){
   const yr=yearOfB(b,u),nm=st.tr.k==="crop"?names:[yr+"년",yr-1+"년"],hy=isV?b.hvy:b.hy;
   tip.innerHTML=`<b>${esc(longLabel(b,u))}</b>${b.f?"":`${nm[0]} <strong>${w(b.x)}${isV&&b.x==null&&b.vd?` ${b.vd}일치만`:""}</strong><br>`}${nm[1]} ${w(b.y)}${b.f?"":" "+pctHtml(pct(b.x,b.y))}<br>평년 ${w(b.n)}${b.f?"":" "+pctHtml(pct(b.x,b.n))}${hy!=null?`<br>추석 맞춤 전년비 ${pctHtml(hy)}`:b.hol==="설"?"<br>설 날짜를 맞춘 비교":""}${b.nt&&!isV?"<br>거래 없음(마지막 값)":""}${isV&&b.vx?"<br>연초라 전년과 비교 안 함":""}`;
   tip.style.display="block";const tx=x(i)/W*r.width;tip.style.left=Math.min(r.width-tip.offsetWidth,Math.max(0,tx>r.width/2?tx-tip.offsetWidth-12:tx+12))+"px";tip.style.top="0px"};
- hit.onpointermove=show;hit.onpointerdown=show;hit.onpointerleave=()=>{tip.style.display="none";cx.setAttribute("opacity","0");cd.setAttribute("opacity","0")};
+ hit.onpointermove=show;hit.onpointerdown=show;hit.onpointerleave=e=>{if(e.pointerType==="touch")return;tip.style.display="none";cx.setAttribute("opacity","0");cd.setAttribute("opacity","0")};
 }
 /* 가격 그래프에서 빼는 칸: 올해 값은 있지만 전년이나 평년 값이 중간에 비어 선이 끊기는 날·주·달(주로 철이 끝날 무렵).
    맨 앞과 맨 끝의 빈 칸은 그대로 둠. 그래프에서만 빼고 표·엑셀·증감률은 그대로 */
@@ -973,7 +1019,7 @@ async function renderAx(){
  chips("axVar","v",uniq(r=>gvCanon(r[1],name)),"전체 품종",vn);chips("axUnit","u",uniq(r=>ulab(r[2])),"전체 단위");
  chips("axGrade","grade",uniq(g1).sort((a,b)=>"특상보5등9없".indexOf(a[0])-"특상보5등9없".indexOf(b[0])),"전체 등급");
  const rows=axRows(all);
- $("axWhen").textContent=axSt.day?`[일자] ${axSt.day} · 서울 가락시장`:"서울 가락시장";$("axCount").textContent=got?`${fmt(rows.length)}건${rows.length>600?" · 화면에는 600건까지, CSV에는 모두":""}`:"";$("axCsv").disabled=!rows.length;
+ $("axWhen").textContent=axSt.day?`[일자] ${axSt.day} · 서울 가락시장`:"서울 가락시장";$("axCount").textContent=got?`${fmt(rows.length)}건${rows.length>600?` · 화면에는 600건까지${PH.matches?"":", CSV에는 모두"}`:""}`:"";$("axCsv").disabled=!rows.length;
  $("axTbl").innerHTML=`<thead><tr><th>품종</th><th>경락</th><th>단위</th><th>등급</th><th>수량</th><th>법인</th><th>출하지</th><th>친환경구분</th></tr></thead><tbody>`+
   (rows.slice(0,600).map(r=>`<tr><td class="l">${esc(r[1])}</td><td class="r">${fmt(r[5])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="r">${fmt(r[4])}</td><td>${esc(CORPN(r[0]))}</td><td class="l">${esc(r[6])}</td><td>${esc(r[7])}</td></tr>`).join("")||`<tr><td colspan="8">${got?"경매 내역 없음":"불러오기 실패 · 품목 다시 선택"}</td></tr>`)+`</tbody>`;
 }
@@ -1032,6 +1078,7 @@ function render(){
  $("trStat").querySelectorAll(".big").forEach((el,i)=>{const x=stat[i]?.[1];if(x!=null)countTo(el,x,unit+(isV?"":" / "+esc(ut)),dg(x))});
  $("boxLine").textContent=!b?"":isV?`모든 등급과 무게 단위를 합친 경매 물량`:`${BASIS_()} · kg당 ${fmt(b.p)}원${std?` · 표준가격 ${fmt(std)}원`:""}`;
  if(isV&&b?.vx&&b.v!=null)$("boxLine").textContent+=" · "+NYTXT;
+ setOpt("trOpt",[!isV&&ut,!isV&&(GMODE()?`${st.gsel} 등급`:gradeTxt()),crop?R.y&&`${R.y}년산`:`${dot(R.a).slice(2)} ~ ${dot(R.b).slice(2)}`]);
  drawChart();
  // 표: 두 화면이 같은 열
  $("tbl").innerHTML=`<thead><tr><th>기간</th><th>${isV?"반입량":"가격"}<small class="vdays">${isV?"톤":"원/"+esc(ut)}</small></th><th>전년</th><th>전년비</th><th>평년</th><th>평년비</th></tr></thead><tbody>`+
@@ -1077,6 +1124,8 @@ $("cpCsv").onclick=async()=>{try{await navigator.clipboard.writeText(csvPeriods(
 // 홈과 가격동향·반입량은 같은 기간 단위를 씀 (한쪽에서 바꾸면 함께 바뀌어 가격이 늘 같음)
 $("hUnit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.unit=b.dataset.u;save();renderList()};
 $("unit").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.unit=b.dataset.u;render()};
+// 휴대폰에서는 조건을 접고 표도 접어 두며, 일·주·월 단추를 그래프 바로 위로 옮김
+{const seat=$("unit").parentElement,fit=()=>{const p=PH.matches;$("trOpt").open=!p;$("tblBox").open=!p;(p?$("trU"):seat).append($("unit"));seat.parentElement.hidden=p};PH.addEventListener("change",()=>{fit();if(TR.rows&&!$("v-price").hidden)render()});fit()}
 $("trK").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.k===st.tr.k)return;const R=TR.R;st.tr.k=b.dataset.k;
  if(R&&st.tr.k==="date"){st.tr.a=ds(TR.G?.[0][0]??R.a);st.tr.b=ds(Math.min(TR.G?.at(-1)[1]??R.b,lastDay()))} // 보던 기간에서 이어서 고르게
  render()};
@@ -1205,13 +1254,13 @@ function drawOver(o){
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">${o.legend.some(q=>q.nt)?"거래 없음":"자료 없음"}</text>`;return}
  let mn=o.zero?0:Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.06||1,step=niceStep((mx-mn+(o.zero?1:2)*pad)/4);mn=Math.max(0,Math.floor((mn-(o.zero?0:pad))/step)*step);mx=Math.ceil((mx+pad)/step)*step;
- const l=58,R=10,T=20,Bt=24,pw=W-l-R,ph=H-T-Bt,K=o.pack,ix=K&&new Map(K.map((k,i)=>[k,i])),at=k=>K?ix.get(k):k-lo,N=(K?K.length-1:hi-lo)||1,x=k=>l+at(k)/N*pw,y=p=>T+ph-(p-mn)/(mx-mn)*ph;
- let g="";for(let t=mn;t<=mx+1e-9;t+=step)g+=`<line x1="${l}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="${t===mn?"":"2 4"}"/><text x="${l-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(t,step<1?1:0)}</text>`;
- for(const [k,t] of o.ticks(pw))g+=`<text x="${x(k)}" y="${H-6}" text-anchor="${x(k)>W-24?"end":"middle"}" font-size="11" fill="var(--mute)">${t}</text>`;
+ const P=PH.matches,FS=P?13:11,l=P?46:58,R=10,T=20,Bt=P?28:24,pw=W-l-R,ph=H-T-Bt,K=o.pack,ix=K&&new Map(K.map((k,i)=>[k,i])),at=k=>K?ix.get(k):k-lo,N=(K?K.length-1:hi-lo)||1,x=k=>l+at(k)/N*pw,y=p=>T+ph-(p-mn)/(mx-mn)*ph;
+ let g="";for(let t=mn;t<=mx+1e-9;t+=step)g+=`<line x1="${l}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="${t===mn?"":"2 4"}"/><text x="${l-8}" y="${y(t)+4}" text-anchor="end" font-size="${FS}" fill="var(--mute)">${axis(t,step,mx)}</text>`;
+ for(const [k,t] of o.ticks(pw))g+=`<text x="${x(k)}" y="${H-6}" text-anchor="${x(k)>W-24?"end":"middle"}" font-size="${FS}" fill="var(--mute)">${t}</text>`;
  if(o.mark)g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T-6}" y2="${T+ph}" stroke="var(--mute)"/><text x="${x(0)}" y="${T-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink2)">${o.mark}</text>`;
  // 빈 기간이 o.gap칸보다 길면 선을 끊음 (제철이 아닌 때)
  for(const q of o.lines){const seg=[];q.pts.forEach((p,i)=>{if(!i||at(p[0])-at(q.pts[i-1][0])>o.gap)seg.push([]);seg.at(-1).push(p)});
-  for(const s of seg)g+=s.length>1?`<path d="${s.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" style="stroke:${q.c}" stroke-width="${q.w}"${q.dash?` stroke-dasharray="${q.dash}" class="fade"`:' pathLength="1" class="draw"'} stroke-linejoin="round" stroke-linecap="${q.dash?"butt":"round"}"/>`:`<circle cx="${x(s[0][0])}" cy="${y(s[0][1])}" r="${q.w+1}" class="fade" style="fill:${q.c}"/>`}
+  for(const s of seg)g+=s.length>1?`<path d="${s.map((p,i)=>`${i?"L":"M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" style="stroke:${q.c}" stroke-width="${q.w*(P?1.3:1)}"${q.dash?` stroke-dasharray="${q.dash}" class="fade"`:' pathLength="1" class="draw"'} stroke-linejoin="round" stroke-linecap="${q.dash?"butt":"round"}"/>`:`<circle cx="${x(s[0][0])}" cy="${y(s[0][1])}" r="${q.w+1}" class="fade" style="fill:${q.c}"/>`}
  // 가장 최근 해의 마지막 값에 점 (가격동향 그래프와 같음)
  const top=o.lines.at(-1),lp=top.pts.at(-1);if(lp)g+=`<circle class="fade dot" cx="${x(lp[0])}" cy="${y(lp[1])}" r="4.5" style="fill:${top.c}" stroke="var(--card)" stroke-width="2"/>`;
  g+=`<line class="cx" y1="${T}" y2="${T+ph}" stroke="var(--mute)" opacity="0"/>${o.lines.map(q=>`<circle class="cd" r="${q.norm?3.5:5}" style="fill:${q.c}" stroke="var(--card)" stroke-width="2" opacity="0"/>`).join("")}<rect class="hit" x="${l}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
@@ -1222,7 +1271,7 @@ function drawOver(o){
   o.lines.forEach((z,i)=>{const p=z.pts.find(p=>p[0]===k);if(p){cds[i].setAttribute("cx",x(k));cds[i].setAttribute("cy",y(p[1]))}cds[i].setAttribute("opacity",p?"1":"0")});
   tip.innerHTML=`<b>${o.title(k)}</b>`+o.legend.map((z,i)=>{const p=z.pts.find(p=>p[0]===k),t=`${swatch(z)}${esc(z.name)}${z.sub?` (${z.sub(k)})`:""} ${p?o.val(p[1]):z.none?z.none(k):"–"}`;return i?t:`<strong>${t}</strong>`}).join("<br>");
   tip.style.display="block";const tx=x(k)/W*q.width;tip.style.left=Math.min(q.width-tip.offsetWidth,Math.max(0,tx>q.width/2?tx-tip.offsetWidth-12:tx+12))+"px";tip.style.top="0px"};
- hit.onpointerleave=()=>{tip.style.display="none";for(const c of [cx,...cds])c.setAttribute("opacity","0")};
+ hit.onpointerleave=e=>{if(e.pointerType==="touch")return;tip.style.display="none";for(const c of [cx,...cds])c.setAttribute("opacity","0")};
 }
 // 그래프에 넣을 순서: 범례는 최근 해부터, 그리는 순서는 평년 → 오래된 해 → 최근 해
 const overSet=(sel,mk,norm)=>{const L=sel.ys.map((y,i)=>({name:y+"년",...yStyle(y),w:i?1.8:2.6,...mk(y)}));if(sel.norm)L.push({name:sel.normL,c:"var(--norm)",dash:"4 4",w:1.8,norm:true,pts:norm});return{legend:L,lines:L.slice().reverse()}};
@@ -1592,7 +1641,7 @@ function renderLock(){
   const vs=[...new Set([...LK.items,...st.fav].map(parseKey).filter(([f,v])=>f===id&&v).map(x=>x[1]).concat(homeVars(id).slice(0,6)))];
   return`<div class="lkfr"><div class="lkrow"><span style="flex-direction:row;align-items:center"><img src="${IMG(id)}" alt=""><b>${name}</b><span class="eyebrow">&nbsp;${esc(vn(mainVar(id)))}</span>${i>=0?`<span class="lkord">${i+1}</span>`:""}</span><label class="sw"><input type="checkbox" data-lk="${esc(k)}"${i>=0?" checked":""} aria-label="${name} 대표 품종"><span></span></label></div>
   ${vs.length?`<div class="vchips">${vs.map(v=>{const kk=keyOf(id,v),j=LK.items.indexOf(kk);return`<button type="button" data-lk="${esc(kk)}" aria-pressed="${j>=0}"><img src="${VIMG(id,v)}" alt="">${esc(vn(v))}${j>=0?` ${j+1}`:""}</button>`}).join("")}</div>`:""}</div>`}).join("");
- const it=lkNames();$("wgOut").value=it.join(", ");$("wgOut").placeholder="비워 두면 6개 품목 전체";
+ const it=lkNames();$("wgPick").innerHTML=[...new Set([...FRUITS.map(f=>f[1]),...it])].map(n=>`<button type="button" data-p="${esc(n)}">${esc(n)}</button>`).join("");
 }
 let lkTimer=null;
 function lockChanged(){save();renderLock();if(LK.on&&localStorage.getItem("fd-push")){clearTimeout(lkTimer);$("pushMsg").textContent="저장하는 중…";lkTimer=setTimeout(()=>pushSubscribe(true).catch(e=>$("pushMsg").textContent="저장 실패: "+e.message),1200)}}
@@ -1632,7 +1681,9 @@ async function pushOff(){const code=localStorage.getItem("fd-push");
  let removed=false;if(code)try{removed=await (await adminApi()).removePush(code)}catch(e){}
  localStorage.removeItem("fd-push");LK.on=false;save();renderLock();$("pushCodeBox").hidden=true;
  $("pushMsg").textContent=removed?"알림 꺼짐":"알림 꺼짐"}
-$("wgParam").onclick=()=>copyText($("wgOut").value,$("wgOut").value?"설정값 복사 완료":"빈 값: 6개 품목 전체");
+$("wgPick").onclick=e=>{const b=e.target.closest("button");if(b)copyText(b.dataset.p,`${b.dataset.p} 복사 완료`)};
+// 쓰는 휴대폰에 맞는 설치 방법만 보임. PC에서는 둘 다
+{const os=/Android/.test(navigator.userAgent)?"android":/iPhone|iPad/.test(navigator.userAgent)?"ios":"";if(os)document.querySelectorAll("#v-lock [data-os]").forEach(x=>x.hidden=x.dataset.os!==os)}
 let wgSrc=null;function loadWg(){if(wgSrc==null)fetch("widget/krei-widget.js",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>wgSrc=t).catch(()=>{})}
 $("wgScript").onclick=()=>{if(wgSrc)copyText(wgSrc,"스크립트 복사 완료");else location.href="widget/krei-widget.js"};
 $("pushCopy").onclick=()=>copyText($("pushCode").value,"코드 복사 완료");
@@ -1681,6 +1732,7 @@ async function route(){
  const my=++routeN,h=location.hash.slice(1);let v=VIEWS.includes(h)?h:"home";
  if(h.startsWith("fruit-")&&IDS.includes(h.slice(6))){st.fruit=h.slice(6);v="price"}
  if(h.startsWith("volume-")&&IDS.includes(h.slice(7))){st.fruit=h.slice(7);v="volume"}
+ if(h==="data"&&PH.matches)return location.replace("#auction"); // 휴대폰에는 내려받기 화면이 없음
  if(h==="auction")v="data";if(h==="years")v="compare"; // 예전 연도 비교 주소
  if(!IDS.includes(st.fruit))st.fruit=IDS[0];
  // 화면에 필요한 자료만 받기 (자료 화면은 고른 품목만 스스로 받음)

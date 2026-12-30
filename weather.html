@@ -74,6 +74,14 @@ details#cond>summary{list-style:none;cursor:pointer;font-size:14px;display:flex;
 details#cond>summary::-webkit-details-marker{display:none}
 details#cond>summary::after{content:'접기';color:var(--accent);font-weight:600;white-space:nowrap}
 details#cond:not([open])>summary::after{content:'조건 바꾸기'}
+/* 아래 탭 바에 가리지 않게 그 위에 둠 */
+@media(max-width:899px){.sticky-actions{bottom:calc(61px + env(safe-area-inset-bottom));padding-bottom:10px}}
+/* 휴대폰: 조건은 접어 두고 그래프를 먼저 */
+@media(max-width:640px){
+ .page{padding-left:12px;padding-right:12px}.chart-box{height:300px}.ctitle{font-size:17px}
+ .sticky-actions{display:none}body:has(#cond[open]) .sticky-actions{display:flex}
+ #chartCard{order:1}#summaryCard{order:2}#chartCard~.card{order:3}#favCard{order:4}.foot{order:5}
+}
 </style>
 </head>
 <body>
@@ -83,20 +91,20 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
   <div class="title"><h1>기상 관측자료</h1><p>기상청 종관(ASOS)·방재(AWS) 일자료</p></div>
 
   <!-- 즐겨찾기 -->
-  <section class="card">
+  <section class="card" id="favCard">
     <h2>내 즐겨찾기</h2>
     <div class="presets" id="presets"></div>
     <div class="row" style="margin-top:10px">
       <input type="text" id="presetName" placeholder="예: 홍길동-사과 주산지" style="flex:1;min-width:180px">
       <button id="savePreset" class="btn primary">현재 선택 저장</button>
     </div>
-    <div class="row" style="margin-top:6px">
+    <div class="row pc-only" style="margin-top:6px">
       <button class="link" id="copyLink">링크 복사</button>
       <button class="link" id="exportPresets">내보내기</button>
       <button class="link" id="importPresetsBtn">가져오기</button>
       <input type="file" id="importPresets" accept=".json" class="hidden">
     </div>
-    <p class="muted" style="margin:6px 0 0">이 기기에만 저장 · 링크나 파일로 이동</p>
+    <p class="muted pc-only" style="margin:6px 0 0">이 기기에만 저장 · 링크나 파일로 이동</p>
   </section>
 
   <details id="cond" open>
@@ -158,7 +166,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
     <div class="tbl-wrap" style="max-height:none"><table id="summary"></table></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="chartCard">
     <h2>그래프</h2>
     <div class="charts" id="charts"></div>
   </section>
@@ -174,7 +182,7 @@ details#cond:not([open])>summary::after{content:'조건 바꾸기'}
 
 <div class="sticky-actions">
   <button id="refresh" class="btn primary">조회</button>
-  <button id="excel" class="btn">엑셀</button>
+  <button id="excel" class="btn pc-only">엑셀</button>
 </div>
 
 <script src="assets/nav.js"></script>
@@ -468,6 +476,7 @@ function drawCharts(series, prevSeries, P, keys){
   charts.forEach(c=>c.destroy()); charts = [];
   const box = $('#charts'); box.innerHTML = '';
   const {from, to} = result, now = yearsOf(from,to), before = yearsOf(from,to,1);
+  const phone = matchMedia('(max-width:640px)').matches, tick = {size: phone?13:12};
   const text2 = css('--mute'), grid = css('--line'), surface = css('--card');
   for (const it of state.items){
     const ks = Object.keys(series[it]); if (!ks.length) continue;
@@ -479,7 +488,7 @@ function drawCharts(series, prevSeries, P, keys){
     for (const k of ks){
       const col = css(colorOf[k]);
       ds.push({label: stName(k)+(state.prev?' '+now:''), data: P.map(p=>series[it][k].get(p) ?? null), borderColor: col, backgroundColor: col,
-        borderWidth: k==='avg'?3:2, borderDash: k==='avg'&&!isBar?[]:undefined, pointRadius: P.length>60?0:3, pointHoverRadius:5, spanGaps:false, type: isBar?'bar':'line',
+        borderWidth: (k==='avg'?3:2)+(phone?1:0), borderDash: k==='avg'&&!isBar?[]:undefined, pointRadius: P.length>60?0:3, pointHoverRadius:5, spanGaps:false, type: isBar?'bar':'line',
         borderRadius: isBar?4:0, borderSkipped: isBar?'start':false});
       if (state.prev && prevSeries[it][k]) ds.push({label: stName(k)+' '+before, data: P.map(p=>prevSeries[it][k].get(p) ?? null),
         borderColor: col, backgroundColor: alpha(col,.35), borderDash:[5,4], borderWidth: 1.5, pointRadius:0, type:'line', spanGaps:true});
@@ -493,8 +502,8 @@ function drawCharts(series, prevSeries, P, keys){
         plugins:{ legend:{display: ds.length>1, position:'bottom', labels:{color:text2, boxWidth:10, boxHeight:10, usePointStyle:true}},
           tooltip:{backgroundColor:surface, titleColor:css('--ink'), bodyColor:css('--ink'), borderColor:css('--line'), borderWidth:1,
             callbacks:{label: c => `${c.dataset.label}: ${f1(c.parsed.y)} ${ITEMS[it].u}`}} },
-        scales:{ x:{ticks:{color:text2, maxRotation:0, autoSkip:true, maxTicksLimit:6}, grid:{display:false}},
-                 y:{ticks:{color:text2}, grid:{color:grid}, beginAtZero:isBar} }
+        scales:{ x:{ticks:{color:text2, font:tick, maxRotation:0, autoSkip:true, maxTicksLimit:phone?4:6}, grid:{display:false}},
+                 y:{ticks:{color:text2, font:tick}, grid:{color:grid}, beginAtZero:isBar} }
       }
     }));
   }
@@ -595,6 +604,7 @@ $('#stList').addEventListener('change', e => {
   else state.st = state.st.filter(x=>x!==k);
   renderChips(); renderItems();
 });
+if (matchMedia('(max-width:640px)').matches) $('#cond').open = false;
 $('#itemsMore').onclick = e => { const open = !$('#items').classList.toggle('fold'); e.target.textContent = open ? '접기' : '전체 항목'; e.target.setAttribute('aria-expanded', open); };
 $('#items').addEventListener('change', e => { const k = e.target.value; state.items = e.target.checked ? [...state.items.filter(x=>x!==k), k].sort((a,b)=>Object.keys(ITEMS).indexOf(a)-Object.keys(ITEMS).indexOf(b)) : state.items.filter(x=>x!==k); });
 $('#stSearch').addEventListener('input', renderStations);
