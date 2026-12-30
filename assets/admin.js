@@ -342,21 +342,22 @@
     $("cmPreview").innerHTML = `<div class="sec"><div class="h"><span><b>전국 평균 ${F.national(m).toFixed(1)}%</b> <span class="eyebrow">${esc([m.variety, m.from && (m.from === m.to ? m.from : `${m.from} ~ ${m.to}`)].filter(Boolean).join(" · "))}</span></span></div>
       <div class="eyebrow">사진 ${m.photos}장 · 시·도 ${Object.keys(m.regions).length}곳 · 시·군 ${places.length}곳${m.unknown ? ` · 위치를 몰라 뺀 사진 ${m.unknown}장` : ""}</div>
       <div class="eyebrow">${esc(places.slice().sort((a, b) => b.n - a.n).slice(0, 5).map(p => `${p.name} ${p.avg.toFixed(1)}% (${p.n}장)`).join(", "))}${places.length > 5 ? " …" : ""}</div></div>`;
+    if (m.variety && $("apVar").value !== NEW && m.variety !== $("apVar").value) $("cmPreview").insertAdjacentHTML("beforeend", `<p class="eyebrow" role="alert" style="color:var(--up)">엑셀에 적힌 품종(${esc(m.variety)})과 위에서 고른 품종(${esc($("apVar").value)})이 다릅니다. 확인해 주세요.</p>`);
     $("cmMsg").textContent = !connected() ? "올리려면 먼저 위에서 GitHub에 연결해 주세요." : !canWrite() ? "이 토큰에는 쓰기 권한이 없습니다." : "";
   }
   async function pickColor() {
     const file = $("cmFile").files[0]; colorMap = null; renderColor();
     if (!file) { $("cmMsg").textContent = ""; return; }
     $("cmMsg").textContent = "읽는 중…";
-    try { const m = await readColor(file); if ($("cmFile").files[0] !== file) return; colorMap = m; setVariety("cm", m.variety); $("cmYear").value = (m.to || "").slice(0, 4) || $("cmYear").value; renderColor(); }
+    try { const m = await readColor(file); if ($("cmFile").files[0] !== file) return; colorMap = m; if (m.to) $("apYear").value = m.to.slice(0, 4); renderColor(); }
     catch (e) { if ($("cmFile").files[0] === file) $("cmMsg").textContent = e.message; }
   }
   async function uploadColor() {
-    const { variety, year } = whichSet("cm", 2020), { v, ...rest } = colorMap, m = { ...rest, variety, year, updated: today() };
+    const { variety, year } = whichSet(2020), { v, ...rest } = colorMap, m = { ...rest, variety, year, updated: today() };
     $("cmMsg").textContent = "올리는 중…";
     await commitFiles(`착색률 자료 올리기: ${variety} ${year}년`, async read => [{ path: COLOR, text: json(window.FDColor.putSet(await readOr(read, COLOR), m)) }]);
     colorMap = null; $("cmFile").value = ""; renderColor();
-    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("착색률 결과를 올렸습니다"); loadSets();
+    $("cmMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("착색률 결과를 올렸습니다"); loadSets(variety);
   }
   /* 사과 실측 분석의 품종·연도: 착색률과 크기·무게가 같은 이름표를 씁니다 */
   const COLOR = "data/color/map.json", SIZE = "data/size/apple.json", NEW = "\u0001new";
@@ -364,19 +365,19 @@
   // 첫 자료이면 파일이나 폴더가 아직 없습니다. 다른 까닭으로 못 읽으면 이전 자료를 덮어쓰지 않도록 멈춥니다
   const readOr = (read, path) => read(path).catch(e => { if (/^404|저장소에 파일이 없습니다/.test(e.message)) return null; throw e; });
   let sets = [];
-  function setVariety(k, name) {
+  function setVariety(name) {
     const list = [...new Set([...sets.map(s => s.variety), "홍로", "후지", name].filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
-    $(k + "Var").innerHTML = list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("") + `<option value="${NEW}">+ 새 품종 추가</option>`;
-    $(k + "Var").value = name || (list.includes("홍로") ? "홍로" : list[0]); $(k + "NewBox").hidden = true;
+    $("apVar").innerHTML = list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("") + `<option value="${NEW}">+ 새 품종 추가</option>`;
+    $("apVar").value = name || "홍로"; $("apNewBox").hidden = true; $("apNew").value = "";
   }
-  function whichSet(k, first) {
-    const now = new Date().getFullYear(), year = +$(k + "Year").value, pick = $(k + "Var").value;
-    const variety = window.FDColor.cleanVariety(pick === NEW ? $(k + "New").value : pick);
+  function whichSet(first) {
+    const now = new Date().getFullYear(), year = +$("apYear").value, pick = $("apVar").value;
+    const variety = window.FDColor.cleanVariety(pick === NEW ? $("apNew").value : pick);
     if (!variety) throw new Error("품종 이름을 한글, 영문, 숫자로 12자까지 넣어 주세요");
     if (!Number.isInteger(year) || year < first || year > now) throw new Error(`연도를 ${first}~${now} 사이로 넣어 주세요`);
     return { variety, year };
   }
-  async function loadSets() {
+  async function loadSets(show) {
     try {
       if (!window.FDColor) await script("assets/colormap.js");
       const load = async p => { if (connected()) return readFile(p); const r = await fetch(p, { cache: "no-cache" }); if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(r.status); };
@@ -385,22 +386,27 @@
         ...window.FDColor.sets(s).map(x => ({ path: SIZE, kind: "크기·무게", variety: x.variety, year: x.year, note: x.note, info: `필지 ${x.places.reduce((n, p) => n + p.sites, 0)}곳` }))];
       $("stMsg").textContent = "";
     } catch (e) { $("stMsg").textContent = "올린 자료를 읽지 못했습니다. 새로고침해 주세요."; }
-    for (const k of ["cm", "sz"]) if ($(k + "Var").value !== NEW) setVariety(k, $(k + "Var").value);
+    if (show || $("apVar").value !== NEW) setVariety(show || $("apVar").value);
     renderSets();
   }
   async function readFile(path) {
     try { return JSON.parse(u64((await gh(`/repos/${repo}/contents/${path}`)).content)); } catch (e) { if (/^404/.test(e.message)) return null; throw e; }
   }
+  // 고른 품종의 자료를 연도별로 모두 보여 줍니다
   function renderSets() {
-    $("stSave").disabled = !sets.length || !connected() || !canWrite();
-    $("stList").innerHTML = sets.map((s, i) => `<div class="sec" data-set="${i}"><div class="h"><span><b>${esc(s.kind)}</b> <span class="eyebrow">${esc([s.info, s.note].filter(Boolean).join(" · "))}</span></span><label class="chk"><input type="checkbox" data-del> 지우기</label></div>
-      <div class="two"><label class="inp"><span>품종</span><input data-v maxlength="12" value="${esc(s.variety)}"></label><label class="inp"><span>연도</span><input data-y type="number" min="2020" max="2100" value="${s.year}"></label></div></div>`).join("") || '<p class="eyebrow">아직 올린 자료가 없습니다</p>';
+    const v = $("apVar").value, mine = sets.map((s, i) => ({ ...s, i })).filter(s => s.variety === v), years = [...new Set(mine.map(s => s.year))].sort((a, b) => b - a);
+    $("apNewBox").hidden = v !== NEW; $("stEdit").hidden = !mine.length;
+    $("stSave").disabled = !mine.length || !connected() || !canWrite();
+    const cell = (y, path) => { const s = mine.find(s => s.year === y && s.path === path); return s ? esc([s.info, s.note].filter(Boolean).join(" · ")) : "없음"; };
+    $("stList").innerHTML = v === NEW ? "" : years.length ? `<table><thead><tr><th>${esc(v)}</th><th>크기·무게</th><th>착색률</th></tr></thead><tbody>${years.map(y => `<tr><td><b>${y}년</b></td><td>${cell(y, SIZE)}</td><td>${cell(y, COLOR)}</td></tr>`).join("")}</tbody></table>` : `<p class="eyebrow">${esc(v)} · 아직 올린 자료가 없습니다</p>`;
+    $("stForm").innerHTML = !mine.length ? "" : `<label class="inp"><span>품종 이름 (이 품종의 모든 연도에 적용)</span><input id="stName" maxlength="12" value="${esc(v)}"></label>` +
+      mine.sort((a, b) => b.year - a.year).map(s => `<div class="two" data-set="${s.i}" style="align-items:end"><label class="inp"><span>${esc(s.kind)} · ${esc(s.info)}</span><input data-y type="number" min="2020" max="2100" value="${s.year}" aria-label="${s.year}년 ${esc(s.kind)} 연도"></label><label class="chk"><input type="checkbox" data-del> 지우기</label></div>`).join("");
   }
   async function saveSets() {
-    const now = new Date().getFullYear(), C = window.FDColor;
-    const next = sets.map((s, i) => { const b = document.querySelector(`[data-set="${i}"]`); return { ...s, del: b.querySelector("[data-del]").checked, nv: C.cleanVariety(b.querySelector("[data-v]").value), ny: +b.querySelector("[data-y]").value }; });
+    const now = new Date().getFullYear(), C = window.FDColor, name = C.cleanVariety($("stName").value);
+    const next = sets.map((s, i) => { const b = document.querySelector(`[data-set="${i}"]`); return b ? { ...s, del: b.querySelector("[data-del]").checked, nv: name, ny: +b.querySelector("[data-y]").value } : { ...s, nv: s.variety, ny: s.year }; });
     const left = next.filter(s => !s.del), changed = next.filter(s => s.del || s.nv !== s.variety || s.ny !== s.year);
-    if (left.some(s => !s.nv || !Number.isInteger(s.ny) || s.ny < 2020 || s.ny > now)) throw new Error(`품종 이름(12자까지)과 연도(2020~${now})를 확인해 주세요`);
+    if (changed.some(s => !s.del && (!s.nv || !Number.isInteger(s.ny) || s.ny < 2020 || s.ny > now))) throw new Error(`품종 이름(12자까지)과 연도(2020~${now})를 확인해 주세요`);
     if (new Set(left.map(s => [s.path, s.nv, s.ny].join())).size < left.length) throw new Error("같은 자료에 품종과 연도가 같은 것이 둘 있습니다");
     if (!changed.length) { $("stMsg").textContent = "바뀐 내용이 없습니다."; return; }
     if (changed.some(s => s.del) && !confirm("고른 자료를 사이트에서 지울까요?")) return;
@@ -416,7 +422,7 @@
       }
       return out;
     });
-    await loadSets(); $("stMsg").textContent = "저장했습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("저장했습니다");
+    await loadSets(left.some(s => s.nv === name) ? name : null); $("stMsg").textContent = "저장했습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("저장했습니다");
   }
   async function sizeForm() {
     if (!window.XLSX) await script("assets/vendor/xlsx.full.min.js");
@@ -450,14 +456,14 @@
     } catch (e) { if (turn === sizeTurn) $("szMsg").textContent = e.message; }
   }
   async function uploadSize() {
-    const S = window.FDSize, { variety, year } = whichSet("sz", S.FIRST);
+    const S = window.FDSize, { variety, year } = whichSet(S.FIRST);
     const { places } = sizeSet, all = $("szAll").checked;
     $("szMsg").textContent = "올리는 중…";
     await commitFiles(`사과 크기·무게 자료 올리기: ${variety} ${year}년`, async read => {
       return [{ path: SIZE, text: json(S.merge(await readOr(read, SIZE), variety, year, places, all, today())) }];
     });
     sizeSet = null; $("szFile").value = ""; $("szAll").checked = false; renderSize();
-    $("szMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("크기·무게를 올렸습니다"); loadSets();
+    $("szMsg").textContent = "올렸습니다. 1~2분 뒤 사과 실측 분석에 나옵니다."; toast("크기·무게를 올렸습니다"); loadSets(variety);
   }
   function readForm() {
     if (!cfg) return;
@@ -569,10 +575,10 @@
   $("arGo").onclick = async e => { e.target.disabled = true; try { await release(); } catch (err) { $("arMsg").textContent = ""; toast("올리기 실패: " + err.message); } e.target.disabled = false; };
   $("cmFile").onchange = pickColor;
   $("cmGo").onclick = async () => { $("cmGo").disabled = true; try { await uploadColor(); } catch (err) { renderColor(); $("cmMsg").textContent = "올리기 실패: " + err.message; } };
-  $("szYear").value = $("cmYear").value = new Date().getFullYear();
-  for (const k of ["cm", "sz"]) { setVariety(k); $(k + "Var").onchange = e => { $(k + "NewBox").hidden = e.target.value !== NEW; }; }
+  $("apYear").value = new Date().getFullYear(); setVariety();
+  $("apVar").onchange = () => { $("stMsg").textContent = ""; renderSets(); renderColor(); };
   $("szForm").onclick = () => sizeForm().catch(e => toast(e.message));
-  $("stSave").onclick = async () => { $("stSave").disabled = true; try { await saveSets(); } catch (e) { $("stMsg").textContent = "저장 실패: " + e.message; } $("stSave").disabled = !sets.length || !connected() || !canWrite(); };
+  $("stSave").onclick = async () => { $("stSave").disabled = true; try { await saveSets(); } catch (e) { $("stMsg").textContent = "저장 실패: " + e.message; } $("stSave").disabled = !$("stName") || !connected() || !canWrite(); };
   $("szFile").onchange = $("szEach").onchange = pickSize;
   $("szGo").onclick = async () => { $("szGo").disabled = true; try { await uploadSize(); } catch (err) { renderSize(); $("szMsg").textContent = "올리기 실패: " + err.message; } };
   addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); } });
