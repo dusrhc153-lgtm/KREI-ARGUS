@@ -67,4 +67,5 @@ jobs:
           git add data/weather 2>/dev/null || true
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "기상 자료 갱신 $(TZ=Asia/Seoul date +%F)"
-          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
+          # usePathWalk: 바뀐 줄만 올림. 없으면 지점 파일 840개를 통째로 올려 하루 3MB씩 늘어남
+          for i in 1 2 3 4 5; do git pull --rebase && git -c pack.usePathWalk=true push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
