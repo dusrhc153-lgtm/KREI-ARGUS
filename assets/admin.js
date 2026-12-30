@@ -192,17 +192,17 @@
   /* 관리자 비밀번호 */
   let opened = false, forgot = false, lockSet = false;
   const view = $("v-admin");
-  view.insertAdjacentHTML("afterbegin", `<div class="card gate" id="adGate"><div class="eyebrow">관리자 전용</div><h2>관리자 메뉴가 잠겨 있습니다</h2>
+  view.insertAdjacentHTML("afterbegin", `<div class="card gate" id="adGate"><div class="eyebrow">관리자 전용</div><h2>관리자 메뉴가 LOCK 상태입니다</h2>
     <form id="adGateForm" class="field"><input type="text" name="username" value="admin" autocomplete="username" hidden><label class="inp"><span>관리자 비밀번호</span><input id="adGatePw" type="password" autocomplete="current-password" required></label>
     <div class="btns"><button class="btn primary" type="submit">열기</button><button class="btn" type="button" id="adForgot">비밀번호를 잊었어요</button></div></form>
     <div class="eyebrow" id="adGateMsg" role="alert"></div></div>`);
   $("adConn").closest(".card").id = "adConnCard";
-  $("adConnCard").insertAdjacentHTML("afterend", `<div class="card" id="adPwCard"><div class="eyebrow">잠금</div><h3 class="h3">관리자 비밀번호</h3>
+  $("adConnCard").insertAdjacentHTML("afterend", `<div class="card" id="adPwCard"><div class="eyebrow">LOCK</div><h3 class="h3">관리자 비밀번호</h3>
     <p class="eyebrow" id="adPwState" style="margin:0 0 8px"></p>
     <form id="adPwForm"><input type="text" name="username" value="admin" autocomplete="username" hidden><div class="two"><label class="inp"><span>새 비밀번호 (6자리 이상)</span><input id="adPw1" type="password" autocomplete="new-password"></label><label class="inp"><span>한 번 더</span><input id="adPw2" type="password" autocomplete="new-password"></label></div>
-    <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 잠그기</button></div></form>
+    <div class="btns"><button class="btn primary" type="submit" id="adPwGo">비밀번호 저장</button><button class="btn" type="button" id="adLockNow">지금 LOCK</button></div></form>
     <div class="eyebrow" id="adPwMsg" role="status"></div>
-    <details class="howto"><summary>무엇이 잠기나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>사과 실측 분석의 시·군·구 값</b>도 암호화해 둡니다. 비밀번호가 없으면 시·도 값만 보입니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일과 시·군·구 자료를 새 비밀번호로 다시 잠급니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일과 실측 엑셀을 다시 올려야 합니다.</li></ul></details></div>`);
+    <details class="howto"><summary>무엇이 LOCK 되나요</summary><ul class="steps"><li><b>앱 파일</b>은 비밀번호로 암호화해 올립니다. 파일 주소를 직접 열어도 비밀번호 없이는 쓸 수 없습니다.</li><li><b>사과 실측 분석의 시·군·구 값</b>도 암호화해 둡니다. 비밀번호가 없으면 시·도 값만 보입니다.</li><li><b>관리자 메뉴</b>는 화면을 가립니다. 설정을 바꾸는 힘은 GitHub 토큰에 있으니 토큰도 남에게 주지 마세요.</li><li>암호화된 파일은 누구나 받아 비밀번호를 맞혀 볼 수 있습니다. 숫자 6자리는 금방 뚫릴 수 있으니, 꼭 지켜야 할 파일이면 글자를 섞어 길게 정해 주세요.</li><li>비밀번호를 바꾸면 앱 파일과 시·군·구 자료를 새 비밀번호로 다시 LOCK 합니다. 예전 비밀번호를 아는 사람은 저장소 기록에 남은 예전 버전은 열 수 있습니다.</li><li>비밀번호는 어디에도 저장되지 않아 찾을 수 없습니다. 잊으면 GitHub 토큰으로 새로 정하고 앱 파일과 실측 엑셀을 다시 올려야 합니다.</li></ul></details></div>`);
   /* 운영 안내서: 담당자가 이 메뉴만 보고 관리할 수 있게 적습니다. 저장소가 공개이니 비밀번호·인증키·토큰 값은 쓰지 않습니다.
      data-go는 이 화면의 해당 칸으로 가는 링크, data-gh는 지금 저장소의 GitHub 화면 링크(저장소 이름이 바뀌어도 따라감) */
   const go = (id, t) => `<a href="#admin" data-go="${id}">${t}</a>`;
@@ -258,7 +258,7 @@
   function renderLock() {
     view.classList.toggle("unlocked", opened); view.classList.toggle("forgot", !opened && forgot);
     $("adGateMsg").textContent = !opened && forgot ? "아래에 GitHub 토큰을 넣고 연결하면 비밀번호를 새로 정할 수 있습니다." : "";
-    $("adPwState").textContent = !lockSet ? "아직 비밀번호가 없습니다. 지금은 누구나 이 메뉴를 볼 수 있습니다." : window.FDLock.key ? "설정됨 · 앱 내려받기와 이 메뉴가 잠겨 있습니다." : "설정됨 · 잊은 비밀번호로 잠근 앱 파일은 새 비밀번호를 정한 뒤 다시 올려야 합니다.";
+    $("adPwState").textContent = !lockSet ? "아직 비밀번호가 없습니다. 지금은 누구나 이 메뉴를 볼 수 있습니다." : window.FDLock.key ? "설정됨 · 앱 내려받기와 이 메뉴가 LOCK 상태입니다." : "설정됨 · 잊은 비밀번호로 LOCK 한 앱 파일은 새 비밀번호를 정한 뒤 다시 올려야 합니다.";
     $("adPwGo").disabled = !connected() || !canWrite(); $("adLockNow").disabled = !lockSet;
     if (!connected()) $("adPwMsg").textContent = "비밀번호를 정하려면 먼저 위에서 GitHub에 연결해 주세요.";
     else if (!canWrite()) $("adPwMsg").textContent = "이 토큰에는 쓰기 권한이 없습니다.";
@@ -266,7 +266,7 @@
   }
   async function setPassword(pw) {
     const K = window.FDLock, next = await K.create(pw), stale = [];
-    await commitFiles("관리자 비밀번호 설정, 앱 파일 다시 잠금", async (read, readBytes) => {
+    await commitFiles("관리자 비밀번호 설정, 앱 파일 다시 LOCK", async (read, readBytes) => {
       stale.length = 0;
       const cur = await read("config/lock.json"), apps = await read("config/apps.json"), out = [];
       if (cur.set && K.key && cur.kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
@@ -300,7 +300,7 @@
     const was = $("arApp").value;
     $("arApp").innerHTML = APPS.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.platform)})</option>`).join("");
     if (was) $("arApp").value = was;
-    $("arList").innerHTML = APPS.flatMap(a => (a.versions || []).map(v => `<div class="sec"><div class="h"><span><b>${esc(a.name)} ${esc(v.version)}</b>${v.pre ? ' <span class="eyebrow">시험판</span>' : ""}</span><span class="eyebrow">${esc(v.date)} · ${!v.kid ? "잠기지 않음" : v.kid === window.FDLock.kid ? "잠김" : "예전 비밀번호로 잠김, 다시 올려 주세요"}</span></div></div>`)).join("") || '<p class="eyebrow">아직 올린 버전이 없습니다</p>';
+    $("arList").innerHTML = APPS.flatMap(a => (a.versions || []).map(v => `<div class="sec"><div class="h"><span><b>${esc(a.name)} ${esc(v.version)}</b>${v.pre ? ' <span class="eyebrow">시험판</span>' : ""}</span><span class="eyebrow">${esc(v.date)} · ${!v.kid ? "LOCK 안 됨" : v.kid === window.FDLock.kid ? "LOCK" : "예전 비밀번호로 LOCK, 다시 올려 주세요"}</span></div></div>`)).join("") || '<p class="eyebrow">아직 올린 버전이 없습니다</p>';
   }
   async function release() {
     const K = window.FDLock, id = $("arApp").value, ver = $("arVer").value.trim().replace(/^v/i, ""), file = $("arFile").files[0];
@@ -376,7 +376,7 @@
      edit({ size, color, city }): 셋을 고칩니다. size·color는 공개 묶음, city.size·city.color는 잠긴 묶음 */
   async function commitApple(message, edit) {
     const K = window.FDLock;
-    if (!lockSet || !K?.key) throw new Error("시·군·구 값을 잠가야 해서 관리자 비밀번호가 필요합니다. 새로고침한 뒤 비밀번호로 열어 주세요");
+    if (!lockSet || !K?.key) throw new Error("시·군·구 값을 LOCK 해야 해서 관리자 비밀번호가 필요합니다. 새로고침한 뒤 비밀번호로 열어 주세요");
     await commitFiles(message, async (read, readBytes) => {
       if ((await read("config/lock.json")).kid !== K.kid) throw new Error("다른 곳에서 비밀번호가 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 열어 주세요");
       const old = await readBytes(K.cityPath(K.kid)).catch(none), was = { size: await readOr(read, SIZE), color: await readOr(read, COLOR) };
@@ -470,6 +470,10 @@
   async function pickSize() {
     const turn = ++sizeTurn, file = $("szFile").files[0]; sizeSet = null; renderSize();
     if (!file) { $("szMsg").textContent = ""; return; }
+    // 파일 이름이 '홍로_2026_….xlsx'처럼 되어 있으면 품종과 연도를 미리 골라 둡니다
+    const name = file.name.normalize("NFC"), y = /(?:^|\D)(20\d\d)(?:\D|$)/.exec(name)?.[1], v = [...$("apVar").options].map(o => o.value).find(x => x !== NEW && name.includes(x));
+    if (y) $("apYear").value = y;
+    if (v && $("apVar").value !== v) { setVariety(v); renderSets(); }
     $("szMsg").textContent = "읽는 중…";
     try {
       const sheets = await readSheets(file);
@@ -552,7 +556,7 @@
   $("adPwForm").onsubmit = async e => {
     e.preventDefault(); const p = $("adPw1").value, m = $("adPwMsg"), bad = window.FDLock.weak(p) || (p !== $("adPw2").value ? "두 칸의 비밀번호가 다릅니다" : "");
     if (bad) { m.textContent = bad; return; }
-    $("adPwGo").disabled = true; m.textContent = "앱 파일을 새 비밀번호로 잠그는 중…";
+    $("adPwGo").disabled = true; m.textContent = "앱 파일을 새 비밀번호로 LOCK 하는 중…";
     try {
       const stale = await setPassword(p); $("adPw1").value = $("adPw2").value = ""; render();
       m.textContent = "저장했습니다. 1~2분 뒤부터 사이트에 적용됩니다." + (stale.length ? ` 다시 올려야 하는 파일: ${stale.join(", ")}` : "");
@@ -616,7 +620,7 @@
     async addPush(code) { if (!(await ensure())) return false; await addPush(code); return true; },
   };
   async function needLock() {
-    if (!window.FDLock) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lock.js"; s.onload = ok; s.onerror = () => no(new Error("잠금 화면을 불러오지 못했습니다")); document.head.append(s); });
+    if (!window.FDLock) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "assets/lock.js"; s.onload = ok; s.onerror = () => no(new Error("LOCK 화면을 불러오지 못했습니다")); document.head.append(s); });
   }
   async function ensure() {
       await needLock();

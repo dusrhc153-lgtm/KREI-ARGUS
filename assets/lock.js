@@ -2,7 +2,7 @@
    - 비밀번호는 어디에도 저장하지 않습니다. config/lock.json에는 임의 값(salt)과 확인용 암호문만 있습니다.
    - 앱 파일은 비밀번호로 만든 열쇠(PBKDF2-SHA256 → AES-256-GCM)로 암호화해 저장소에 둡니다.
      파일 주소를 직접 열어도 암호문만 받아집니다.
-   - 열쇠는 이 탭(sessionStorage)에만 있고 탭을 닫으면 사라집니다. */
+   - 열쇠는 이 탭(sessionStorage)에만 있고, 열려 있는 이 사이트의 다른 탭과 나눠 씁니다. 탭을 모두 닫으면 사라집니다. */
 {
   const SS = "fd-lock-key", ITER = 600000, MIN = 6;
   const enc = new TextEncoder(), dec = new TextDecoder(), CHECK = "KREI-FAIOS lock v1";
@@ -26,18 +26,31 @@
   async function load() {
     if (pinned) return lock;
     const r = await fetch("config/lock.json", { cache: "no-cache" });
-    if (!r.ok) throw new Error("잠금 정보를 불러오지 못했습니다 (" + r.status + ")");
+    if (!r.ok) throw new Error("LOCK 정보를 불러오지 못했습니다 (" + r.status + ")");
     lock = await r.json();
     return lock;
   }
-  function remember(raw, kid) { try { sessionStorage.setItem(SS, JSON.stringify({ kid, raw: b64(raw) })); } catch (e) {} }
-  // 이 탭에서 이미 열었으면 true
-  async function resume() {
+  // 한 탭에서 로그인하거나 잠그면 다른 탭도 따라갑니다. 화면은 "fdlock" 이벤트를 받아 다시 그립니다
+  const tabs = "BroadcastChannel" in window ? new BroadcastChannel("fd-lock") : null, say = m => { try { tabs?.postMessage(m); } catch (e) {} };
+  const saved = () => { try { return JSON.parse(sessionStorage.getItem(SS) || "null"); } catch (e) { return null; } };
+  const store = v => { try { v ? sessionStorage.setItem(SS, JSON.stringify(v)) : sessionStorage.removeItem(SS); } catch (e) {} };
+  function remember(raw, kid) { const v = { kid, raw: b64(raw) }; store(v); say({ key: v }); }
+  let got = null; // 다른 탭의 열쇠를 기다리는 중이면 알릴 함수
+  if (tabs) tabs.onmessage = async e => {
+    const m = e.data || {};
+    if (m.ask) { const s = saved(); if (s) say({ key: s }); }
+    else if (m.forget) { if (!key && !saved()) return; key = null; keyKid = ""; store(null); dispatchEvent(new Event("fdlock")); }
+    else if (m.key && !key) { store(m.key); if (got) got(); else if (await resume(true).catch(() => false)) dispatchEvent(new Event("fdlock")); }
+  };
+  const askTabs = () => new Promise(ok => { if (!tabs) return ok(); const end = () => { got = null; clearTimeout(t); ok(); }, t = setTimeout(end, 250); got = end; say({ ask: true }); });
+  // 이 탭이나 열려 있는 다른 탭에서 이미 열었으면 true
+  async function resume(own) {
     const l = await load();
     if (!l.set) return false;
     if (key && keyKid === l.kid) return true;
+    if (own !== true && saved()?.kid !== l.kid) await askTabs();
     try {
-      const s = JSON.parse(sessionStorage.getItem(SS) || "null");
+      const s = saved();
       if (s && s.kid === l.kid) { const k = await aes(unb64(s.raw)); await open(k, unb64(l.check), CHECK); key = k; keyKid = l.kid; return true; }
     } catch (e) {}
     return false;
@@ -57,7 +70,7 @@
     const next = { v: 1, set: true, kid, iter: ITER, salt: b64(salt), check: b64(await seal(k, enc.encode(CHECK), CHECK)) };
     return { lock: next, key: k, use() { lock = next; pinned = true; key = k; keyKid = kid; remember(raw, kid); } };
   }
-  function forget() { key = null; keyKid = ""; try { sessionStorage.removeItem(SS); } catch (e) {} }
+  function forget() { key = null; keyKid = ""; store(null); say({ forget: true }); }
   function weak(pw) {
     if ([...pw].length < MIN) return `비밀번호는 ${MIN}자 이상으로 정해 주세요`;
     return "";
