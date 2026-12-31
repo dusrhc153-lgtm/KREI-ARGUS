@@ -1,8 +1,16 @@
 {
- "fetched_at": "2026-12-30T21:48+09:00",
+ "fetched_at": "2026-12-31T11:13+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "이마트, 한우 등심·대게 반값에 사과 20만봉...새해 첫 ‘고래잇 페스타’",
+    "d": "",
+    "u": "http://www.bizwnews.com/news/articleView.html?idxno=156968",
+    "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1YcTlvVGVHcTU3ZTBZQzRoWHJidURZQUJGdTFvLTZCbkNsaFZ1NC1vNUU3Z2dXd2V5V1RfUldQazUwLWRMRHlERG1NMzA1YmRrQXVnMmlYQlNyUVJQdERYcTFBN1p0enYzYkE?oc=5",
+    "s": "비즈월드",
+    "at": "2026-12-31T05:47+09:00"
+   },
    {
     "t": "경북 청송군, 서울 온기마켓서 청송사과 위상 입증",
     "d": "",
@@ -90,14 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5IRm5McnlCWnBpbEFlN3ZRcUx1aFkwY2V2WG81d2RBUnByejRDdzBNOXJBVGhTa0tlcWFSRTQ1R2FLTXBpR2NUVWhoek1RdDgtSU5RbDBqRjJPYW93NVZTRGZqNF9MYkhZNFl2WQ?oc=5",
     "s": "농업인신문",
     "at": "2026-12-24T10:51+09:00"
-   },
-   {
-    "t": "문경시, 사과 출하장려금 확대·유통시설 현대화로 3년 연속 수상",
-    "d": "",
-    "u": "https://www.news1.kr/local/daegu-gyeongbuk/6397661",
-    "n": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5oV00xODBPMXU5ZnpNWXJlRVVvbk1DUGN3ZWZlYXhNRG83eUx1NlJyRUtmMThxdGh3RjI0WV9aeDJ3ektNdDRxZkhPaFF0ZVZTdHlJWWxHUWxCdEswSUhr?oc=5",
-    "s": "뉴스1",
-    "at": "2026-12-24T10:32+09:00"
    }
   ],
   "pear": [
@@ -298,6 +298,30 @@
   ],
   "peach": [
    {
+    "t": "[청도 24시] 청도서 물꼬 튼 경북 복숭아 수출…산·학·연 협업 ‘결실’",
+    "d": "",
+    "u": "https://www.sisajournal.com/news/articleView.html?idxno=399292",
+    "n": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1FZU5VRlJQRmtWYWtUTDFuTHpORU5sRnliSV9BU216Rkp2YVlLbTBCa0xqc25QYnFKSUdIUEdUMW1jaVhDWU5teVhpaU9ZZi1kbzFpV3BxSGk4YTBpWTlIRkNJNGQtMFoyM2J3akEtc9IBc0FVX3lxTFBDYWE5RllYQzBSN2tjeVdOSDB1S09jZTFBOVVXODFmWEVXbzF2ZkFodVE1bmVhWTBCV0VnMnNvUm5DYUZuQmdBQzJKRVNyQ1E4b1FETFRVeVpaV05mYkpiUXRZZ1lyUVJSbTBHUjV0bV9tem8?oc=5",
+    "s": "시사저널",
+    "at": "2026-12-31T10:25+09:00"
+   },
+   {
+    "t": "하이퐁 과수원, 설날에 맞춰 복숭아꽃을 피우기 위해 분주하게 돌보기",
+    "d": "",
+    "u": "https://ko.laodong.vn/kinh-doanh/nha-vuon-hai-phong-tat-bat-cham-dao-cho-hoa-bung-no-dung-dip-tet-1825397.ldo",
+    "n": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQXzF3NEY1SUF1TFRZVmlfUUpMQURpcU4xcUt4ZWJEcDUzeDZLdEZkdDhyb2lVYmVONldiXzFDcUNEZV9RUVpIRGdtQkk1QjlKeFZMbGQ5TmRBbmx6VThBbFFsczk5bU4yd0FDRHdDRlgwajd1VWF6QVBXQkFlOGJkMjBVbUdIdUk0bDZSRjdDcFVWdzlsemtPV05ZZXpJR2xDWjA3emM0LTBYVW1BT1E?oc=5",
+    "s": "Laodong.vn",
+    "at": "2026-12-31T09:00+09:00"
+   },
+   {
+    "t": "[산지 힘 키우고, 유통비 낮추자] 충주 복숭아·성주 참외, 농가 뭉쳐 교섭력 높였다",
+    "d": "",
+    "u": "https://www.agrinet.co.kr/news/articleView.html?idxno=410060",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBYY1FtZ2d5Tk1zMXlmd0hZT25UaVRPTF9GTm5xaHBuaTJTMHluelNKWGNTWW5NaHoyZUJCTC1tVm5VWE1FbUMza0VGRUNleVhUUjJuZTVDUExYc0hZekZCWEV1Sjc1ZWtlUmdzMA?oc=5",
+    "s": "한국농어민신문",
+    "at": "2026-12-30T19:05+09:00"
+   },
+   {
     "t": "충주농업기술센터, 복숭아 정지전정 현장교육 추진",
     "d": "",
     "u": "https://www.ggilbo.com/news/articleView.html?idxno=1202512",
@@ -368,30 +392,6 @@
     "n": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE92YWhQMXNsdXhGQWRjZWU1eUpqMDZPY3dzYlhiYXpxUjlQUG8yV2N4Z1lRMUdmZnZ6cnQxZVN1UW5WcmdTUlozTEVhcDZNeUQ5ajZQYmVR?oc=5",
     "s": "뉴스21 통신",
     "at": "2026-12-11T23:57+09:00"
-   },
-   {
-    "t": "임실N복숭아, 올 매출 108억 ‘역대 최고’",
-    "d": "",
-    "u": "https://www.agrinet.co.kr/news/articleView.html?idxno=409575",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTFA2MmJ3NXItZEl6VTNwTFN1M0tmakc2ZWVqYnNnTFladVdYOUY1bk1yRmtGcDQwWkJmSHRmaXFSclRKZFZIaGtVdUNYdjFrcG0yRjdQb3dFX0o5Y0xOU2lsdkdHc0hRTVVhLWR2RA?oc=5",
-    "s": "한국농어민신문",
-    "at": "2026-12-11T09:47+09:00"
-   },
-   {
-    "t": "음성농협 복숭아 공선출하회, 이웃돕기 성금 200만원 기탁",
-    "d": "",
-    "u": "https://www.k-lifetv.co.kr/news/articleView.html?idxno=41241",
-    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5vY1V2d1RWUjJqT3IzT3pfQkthQWxsbnBIZnNTS1cwNHEyWVRJVlVUbWxKLTdadUFEdTJxd2hNSVNkMHpWRXRBOWZaTlU5LWxKdklKTV8wbHEzYzZvREhsS1lnMkYwdnRuaEVQTw?oc=5",
-    "s": "K-Life TV",
-    "at": "2026-12-11T09:45+09:00"
-   },
-   {
-    "t": "[영상] 임실 복숭아 급성장 비결은...출하량 15배, 매출액 27배 급증",
-    "d": "",
-    "u": "https://news.mtn.co.kr/article/2026120822592928505",
-    "n": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9MSGlERXBOTml6TllraTdkb1lmVzdNRmFYVlYyZ2tjR3kwV01pLTc4cGVoZDIxdXV3VGJWV2lnYW5OeldHcDVQTmVBc3dINF95c3dDdmlxc2FXdWpENEJV?oc=5",
-    "s": "MTN 머니투데이방송",
-    "at": "2026-12-09T17:00+09:00"
    }
   ],
   "mandarin": [
