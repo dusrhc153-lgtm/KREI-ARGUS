@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-31T22:04+09:00",
+ "fetched_at": "2027-01-01T11:27+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
@@ -34,6 +34,14 @@
     "n": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9JUkI3MmM4UDVpNGxFLTdvSmhYSmEzZFVXMm5TRmVELUtZYWFEV1BfdE5TRExta1k1dXFzaXhvWG5lLXFQN3hSV1dkNE9OVzhKUzVBMm5wN1o5MWVTNlA3WG44S2o2MnhOOUE?oc=5",
     "s": "도민연합뉴스",
     "at": "2026-12-29T19:02+09:00"
+   },
+   {
+    "t": "[현장] 강원 ‘펀치볼’서 키우는 ‘사과’…‘기후변화 맞설 신품종’ 청년들과 키운다",
+    "d": "",
+    "u": "https://www.nongmin.com/article/20261229500655",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9KUmM3eFdvOFV3QklOd2x0Mll0cTRIM3FGSWVfM0EtS3N2RVNpRDNieFNmWU10Z1JzS1dYbFl6ZmJlaTM2bkw1cnk1SHA3ZGRDQ29CVFpkTi1WZw?oc=5",
+    "s": "농민신문",
+    "at": "2026-12-29T17:00+09:00"
    },
    {
     "t": "청송 부사 사과 5t 베트남 수출…현지 대형 쇼핑몰서 판촉",
@@ -90,14 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE53Mi13bnVJby05RW9RNmt2ZmFub3lDTjA0dTNOUGFMYmpDdnVESG90MHFPX2ZkZ3lrclR6T18wekZBd2lPTU9EVzNrMUtJSXFfLWxXWG9IRlZadUFvWmNRQjRR?oc=5",
     "s": "충북일보",
     "at": "2026-12-27T14:55+09:00"
-   },
-   {
-    "t": "문경사과축제, 감홍사과 196.7톤 판매…23억 6000만원 실적",
-    "d": "",
-    "u": "https://www.nspna.com/news/?mode=view&newsid=842276",
-    "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE12NXpEOENKbXhubVNUVFVuNGJRTFIzVGdJQTJhcDh4YmlEVmpXMDdvVW1uXzdwR256Y0dadTlRem5UZE55d0pULTU5cERWWkN0c2thbDdseS1MRTJOSTdQRg?oc=5",
-    "s": "NSP통신",
-    "at": "2026-12-24T14:17+09:00"
    }
   ],
   "pear": [
@@ -396,6 +396,14 @@
   ],
   "mandarin": [
    {
+    "t": "우박에 찢긴 비닐하우스에도 희망은 익었다…제주 프리미엄 만감류 ‘써니트’ 1월 5일 출하",
+    "d": "",
+    "u": "https://www.wbcb.co.kr/news/articleView.html?idxno=109025",
+    "n": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1kQnRqb0gycVJNMFRybzBMSk44V0E2VUxaTlpqMXVUYU96Yk9ZbzhMTWVHcU5yTjFXVzJuakFvSUs0dGJUREYwMjFPQllTY1AzSk95UWVWRlZmWU1CTENKcU5XX2FXYW1N?oc=5",
+    "s": "복지TV부울경방송",
+    "at": "2027-01-01T03:21+09:00"
+   },
+   {
     "t": "홈플러스 익스프레스, 새해 장보기 행사…제철 만감류 5000원 할인",
     "d": "",
     "u": "https://www.newsquest.co.kr/news/articleView.html?idxno=308057",
@@ -482,14 +490,6 @@
     "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE94UERBM3lkczBCU2JKS05PeWt5bmFmejJ2Z1hJQzlVU2FISFh4WUlGUU40aWhlcGhkRE03bTdPSEduSE5yVVRLM3FncjllZjF0Q2tSVW1ZcEJsZw?oc=5",
     "s": "파이낸셜뉴스",
     "at": "2026-12-28T11:52+09:00"
-   },
-   {
-    "t": "겨울 만감류 한라봉, 2kg 1만5500원 공동구매 특가 진행",
-    "d": "",
-    "u": "https://dosyahaber.com/post/2kg-15500-044fd520-17537384627903",
-    "n": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5RTUQtNGVQVjZ0bldSV0FwOGEyZ3NUdDZSelNLNTJ0ZnhRNkx0U2pNUFV4OGQtRi12SnlVYVltLWpxbWpYYndVbzlCb0YtbUY2UjVmRjZHZUJaZnI1VUxHQkJsWHZJQ05ZSXVPZTZn?oc=5",
-    "s": "Dosya Haber",
-    "at": "2026-12-28T08:12+09:00"
    }
   ],
   "sweetpers": [
