@@ -1,8 +1,16 @@
 {
- "fetched_at": "2027-01-01T22:37+09:00",
+ "fetched_at": "2027-01-02T11:27+09:00",
  "source": "구글 뉴스",
  "items": {
   "apple": [
+   {
+    "t": "안동 못난이 부사 사과 2kg 7500원 공동구매 인기",
+    "d": "",
+    "u": "https://dosyahaber.com/post/2kg-7500-83b5a102-17537384635226",
+    "n": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9BLVQ1M25KOV9HckxaSVJZemMzY190NURXMUdINHpHTnJrNXk5TjFXZzZMMnhzZkRtNV83QkhKemdrMFI5bEtYRng3Mi1aQ0JubDhFcTFBTDFjcWdlcWJ3SXA0OWptM1JHSXF2ag?oc=5",
+    "s": "Dosya Haber",
+    "at": "2027-01-02T05:33+09:00"
+   },
    {
     "t": "[이슈&논란] 케링·구찌 CEO의 사과 \"가죽값 반토막, 가방값 35%↑\"…‘젖소’ 발언 파문에 모회사 하루 시총 3억8500만유로 '증발'",
     "d": "",
@@ -90,14 +98,6 @@
     "n": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOcTlLSVhHVmF6dUVFY0c0V1B1ZkQ1bVBVTXUwM3hlbXF1RFJFWWlya0VMaGJrYXlRY2xuVFhZdmlQRjRobXZKakRCWkpfVkdfQXQxOFVTRFJBelRLbkg0Ul95ekc5WGVOVHgxeEMwYnJWU0kxYlhYbF9HN1g3c1V6MW5SVGptUmplZ2RYMlN0ODhSNDVDNklWYjQ1RXhubUgzVkxZb3pXZDQ?oc=5",
     "s": "Laodong.vn",
     "at": "2026-12-27T16:58+09:00"
-   },
-   {
-    "t": "단양농협·단고을조공법인, 농협유통 4곳서 단양사과 직판 행사 진행",
-    "d": "",
-    "u": "https://www.inews365.com/news/article.html?no=949455",
-    "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE53Mi13bnVJby05RW9RNmt2ZmFub3lDTjA0dTNOUGFMYmpDdnVESG90MHFPX2ZkZ3lrclR6T18wekZBd2lPTU9EVzNrMUtJSXFfLWxXWG9IRlZadUFvWmNRQjRR?oc=5",
-    "s": "충북일보",
-    "at": "2026-12-27T14:55+09:00"
    }
   ],
   "pear": [
@@ -182,20 +182,20 @@
     "at": "2026-12-23T17:00+09:00"
    },
    {
+    "t": "올해 사과·배 생산량 9.8% 증가…우박 맞은 감귤도 평년 수준 전망",
+    "d": "",
+    "u": "https://www.fnnews.com/news/202612231203107210",
+    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE53cVc4UU9kNktNMVFlUk90aHFHaGdFM25iNkxsU3BEemhwQXR0TFVSWHVNS01YaTZRT3RNRnF1VHJhdjNWSGk5YnFaUWxuVklJRmstSjBhdEVhQQ?oc=5",
+    "s": "파이낸셜뉴스",
+    "at": "2026-12-23T17:00+09:00"
+   },
+   {
     "t": "사과·배 설 과일 수급 '청신호'…수급 대응체계 '강화'",
     "d": "",
     "u": "https://www.newstomato.com/ReadNews.aspx?no=1325201",
     "n": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE16cEtuMW5hZTgyS0QyRERiaE8xNkx6MjNmb2EtcjJQa3d3SVVnT1F0NnhJWGpNZ3BJYzliMWRhMWxNTnNYNVAzaVVLY1JlMEpwQW01UkRlbnFWOUtDV1Z3YQ?oc=5",
     "s": "뉴스토마토",
     "at": "2026-12-23T13:40+09:00"
-   },
-   {
-    "t": "진천군, 사과·배 재배농가 대상 과수화상병 예방 교육",
-    "d": "",
-    "u": "https://www.daejonilbo.com/news/articleView.html?idxno=2322699",
-    "n": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9yOGJFRUZXbjdzUUZWb3BFYmV3Ty01R1hJeXcwNloxQlp1ak9vbzIwN0VIZzdxdWhPU25wTF8yaDV2anE1Nk1fSjVIR0dIdHZZVnNtdnhHbExSRHhZRnpUZUFHTzloUml3SjdkbktxMNIBc0FVX3lxTFBYR1NtMUFZNlJLMnBNOWVfamF1N281dnV3VGlRYWxGUm91SkNkdHZKd2ctMkVYeGwwZVIxUEN0OFVJWWx5a19yX2dqMVR2Q0tmc2RTeWNGYkhfMU9hQXh5dFRUVEJWVnA1SDhtajE1MkNMQ2s?oc=5",
-    "s": "대전일보",
-    "at": "2026-12-23T13:39+09:00"
    }
   ],
   "grape": [
@@ -428,6 +428,14 @@
     "at": "2026-12-31T12:28+09:00"
    },
    {
+    "t": "이마트 새해 첫 고래잇 페스타, 31일부터 찜갈비·사과·감귤 장보기 특가 | is보험 토크",
+    "d": "",
+    "u": "https://dazabi.com/gesipan/fc_forum/view.php?id=1746",
+    "n": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1yMW4wQnZjYktIMzdFbnVDN2hKMlBocWFKYUJ3WldOZm5XSjdKODN0UGhFcGxuR2xIemFaS3k1MjgwaUJmX3dJNVZOa2JidmpXZzRYXzd2TFZsOGI0eXFfb3ZR?oc=5",
+    "s": "이즈보험",
+    "at": "2026-12-31T12:05+09:00"
+   },
+   {
     "t": "제주 노지감귤 우박·겨울비에 수급 점검…가공용 수매 대응",
     "d": "",
     "u": "https://www.jejutwn.com/news/article.html?no=466208",
@@ -482,14 +490,6 @@
     "n": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1Pakl2bVRnaGhVendWcWZXUHJLdGJmVzFsdkN3b0dtRU5xRGZTUV94cWw1UGtGbXpVV1MySnYxSW91U0JFdVNkYVhyWURSLUxSVmFnY1hOUFZiVzdwLXZ2d0dGdTBMU2c?oc=5",
     "s": "제민일보",
     "at": "2026-12-28T17:10+09:00"
-   },
-   {
-    "t": "우박 맞은 제주 감귤 1t 폐기하면 40만원… 종전보다 19만원 더 받는다",
-    "d": "",
-    "u": "https://www.fnnews.com/news/202612281141265622",
-    "n": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE94UERBM3lkczBCU2JKS05PeWt5bmFmejJ2Z1hJQzlVU2FISFh4WUlGUU40aWhlcGhkRE03bTdPSEduSE5yVVRLM3FncjllZjF0Q2tSVW1ZcEJsZw?oc=5",
-    "s": "파이낸셜뉴스",
-    "at": "2026-12-28T11:52+09:00"
    }
   ],
   "sweetpers": [
